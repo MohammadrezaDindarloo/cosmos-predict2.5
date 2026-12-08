@@ -1,0 +1,36 @@
+{
+  "_note": "First-pass labels by eye from our own runs (outputs/research/phyground/<stem>/seed<k>/video.mp4). Boxes are approximate, in full-frame pixels (x0, y0, x1, y1) of the 1280x704 video; frames are 0..92. To be checked and tightened by hand. 'clean' = no hallucination seen (good negative / control).",
+  "0032_perspective-center_trimmed-balls-collide": {
+    "seed0": [{"type": "duplicate", "frames": [21, 24], "box": [590, 240, 780, 330], "what": "the yellow ball splits in two; a third ball rolls away to the right"}],
+    "seed1": "clean",
+    "seed2": "clean",
+    "seed3": [{"type": "morph", "frames": [29, 31], "box": [0, 240, 130, 340], "what": "the blue ball turns into a yellow ball at the left pipe, in full view"}]
+  },
+  "0035_perspective-center_trimmed-block-domino": {
+    "seed0": [{"type": "morph", "frames": [5, 8], "box": [700, 250, 960, 550], "what": "the purple block turns blue (two blue blocks)"},
+              {"type": "reversal", "frames": [20, 35], "box": [200, 250, 1000, 600], "what": "fallen blocks stand up again; the row resets to the start, purple comes back"}],
+    "seed1": [{"type": "appear", "frames": [2, 8], "box": [820, 230, 980, 440], "what": "a new yellow block grows out of the stick (6 -> 7 blocks)"},
+              {"type": "morph", "frames": [38, 44], "box": [660, 250, 820, 500], "what": "the purple block turns red"}],
+    "seed2": [{"type": "appear", "frames": [28, 48], "box": [480, 320, 760, 520], "what": "a second yellow block appears among the fallen blocks (6 -> 7)"}],
+    "seed3": [{"type": "duplicate/reversal", "frames": [30, 36], "box": [400, 250, 850, 600], "what": "blocks smear and the purple one doubles, then the row stands up again"}]
+  },
+  "0050_perspective-center_trimmed-dominos-with-space": {
+    "seed0": [{"type": "count", "frames": null, "box": null, "what": "dominoes multiply and fill the gap; camera moves, so not localised yet"}],
+    "seed1": [{"type": "count", "frames": null, "box": null, "what": "dominoes multiply and fill the gap; camera moves, so not localised yet"}],
+    "seed2": [{"type": "count", "frames": [5, 22], "box": [580, 250, 960, 400], "what": "the right group goes from 2 to 4 dominoes at f5-6, then new dominoes fill the gap (6 -> ~11)"}],
+    "seed3": [{"type": "count", "frames": null, "box": null, "what": "dominoes multiply; camera moves, so not localised yet"}]
+  },
+  "collision_60": {
+    "seed0": "clean",
+    "seed1": [{"type": "duplicate (ambiguous)", "frames": [62, 80], "box": [780, 190, 900, 450], "what": "a second ball slowly emerges from behind the only ball; could be read as occlusion"}],
+    "seed2": "clean",
+    "seed3": [{"type": "morph (weak)", "frames": [68, 80], "box": null, "what": "a hole appears in a ball that had none"}]
+  },
+  "at1CsLu4RIU_53_0to197": {
+    "seed0": "clean",
+    "seed1": "clean",
+    "seed2": "clean",
+    "seed3": "clean",
+    "_note": "camera moves in seeds 1-3; the 'two boots become three' failure did not reproduce"
+  }
+}

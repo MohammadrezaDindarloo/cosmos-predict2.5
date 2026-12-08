@@ -1,0 +1,15 @@
+{
+  "_source": "PhyGround (CC-BY-4.0), downloaded to outputs/research/sources/phyground. 'seen' = what PhyGround's own Cosmos-Predict2.5-2B video shows (checked by eye); 'persistence' = their mean human score, 1 = bad, 5 = good.",
+  "candidates": [
+    {"id_stem": "0032_perspective-center_trimmed-balls-collide", "persistence": 2.0, "type": "vanish/morph", "seen": "static tabletop; the blue ball rolls into the left pipe and disappears / turns into the pipe"},
+    {"id_stem": "0035_perspective-center_trimmed-block-domino", "persistence": 2.5, "type": "merge/count", "seen": "static tabletop; six coloured blocks fall and merge, the count changes"},
+    {"id_stem": "0050_perspective-center_trimmed-dominos-with-space", "persistence": 1.5, "type": "morph/count", "seen": "static tabletop; dominoes change shape and colour while falling"},
+    {"id_stem": "0164_perspective-center_trimmed-siphon", "persistence": 1.0, "type": "morph/count", "seen": "matchsticks turn into a growing number of candles"},
+    {"id_stem": "collision_60", "persistence": 1.33, "type": "morph/appear", "seen": "steel ball turns into a nut; a second white ball appears"},
+    {"id_stem": "at1CsLu4RIU_53_0to197", "persistence": 1.0, "type": "count", "seen": "two boots become three"},
+    {"id_stem": "collision_556", "persistence": 1.0, "type": "morph/appear", "seen": "yo-yo turns into a blue ball; an orange ball appears from nowhere"},
+    {"id_stem": "mechanics_137", "persistence": 1.33, "type": "identity swap/count", "seen": "orange ball and football swap and duplicate (busy scene)"},
+    {"id_stem": "mechanics_33", "persistence": 1.0, "type": "count", "seen": "bowling balls multiply (partly asked for by the prompt: ambiguous)"},
+    {"id_stem": "0056_perspective-center_trimmed-duck-and-dominos", "persistence": 2.0, "type": "morph", "seen": "a domino turns into a flat card"}
+  ]
+}

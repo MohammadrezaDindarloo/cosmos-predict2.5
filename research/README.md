@@ -1,0 +1,86 @@
+# Research: hallucination detection from Cosmos-Predict2.5 activations
+
+Our own code lives here. **No file inside Cosmos (`cosmos_predict2/`, `packages/`) is modified**:
+we import the pipeline and attach PyTorch forward hooks to the loaded network.
+
+```
+research/
+├── probe/                      reusable building blocks
+│   ├── pipeline.py             load the 2B model, prepare an input image, generate, save video
+│   ├── recorder.py             BlockRecorder: record DiT block outputs at chosen layers / steps
+│   └── token_grid.py           pixel <-> token mapping (1 token = 16x16 px x ~4 frames)
+├── report/                     one-page IEEE paper: the idea + locality test (main.tex, make_figure.py)
+├── literature/                 survey of hallucination datasets, benchmarks and detection methods
+└── experiments/
+    ├── pilot/pilot.jsonl       first hallucination pilot (juggling + bus terminal, 3 seeds)
+    ├── locality_test/          does editing an image region change only its tokens?
+    │   ├── run.py              3 runs (original, repeat, sign erased) + recorded activations
+    │   └── analyze.py          per-token change maps and summary table
+    ├── bridge_banana/          real robot scene: banana moved from colander to table
+    │   ├── run.py              8 seeds from frame 0 of a Bridge clip + recorded activations
+    │   └── check_objects.py    colour-based object counter -> hallucination flags per seed
+    ├── four_pears/             same scene with 4 identical pears pasted in
+    │   ├── make_input.py       builds the edited input image
+    │   ├── run.py              8 seeds + recorded activations
+    │   └── analyze_banana.py   activation change around the vanishing banana (seed 6)
+    └── phyground/              PhyGround first frames on which Cosmos-2B is known to hallucinate
+        ├── candidates.json     shortlisted inputs and what PhyGround's own video shows
+        ├── run.py              5 inputs x 4 seeds + recorded activations
+        ├── labels.json         our first-pass labels: type, frames, pixel box per seed
+        └── compression_check.py  does a 2048 -> 256 random projection lose the signal? (no)
+```
+
+Outputs go to `outputs/research/...` (git-ignored).
+
+## Setup (every new shell)
+
+```bash
+cd ~/repos/cosmos-predict2.5
+source cosmos_env.sh   # venv + CUDA library paths (needed: no system CUDA toolkit on this machine)
+```
+
+## Model facts used by the code
+
+| | |
+|---|---|
+| Model | Cosmos-Predict2.5 2B post-trained, image2world, 720p |
+| Video | 93 frames, 704 x 1280, 16 fps |
+| DiT | 28 blocks, 2048 features per token |
+| Token grid | T=24 x H=44 x W=80 = 84,480 tokens, same grid in every block |
+| Sampling | 36 denoising steps; each step runs the DiT twice (with prompt, then negative prompt). We record the "with prompt" pass. |
+| Size | one block at one step = 84,480 x 2048 bf16 = ~346 MB |
+
+## Experiments
+
+### Pilot (`experiments/pilot`)
+```bash
+python examples/inference.py -i research/experiments/pilot/pilot.jsonl -o outputs/hallucination_pilot --offload-text-encoder
+```
+
+### Locality test (`experiments/locality_test`)
+```bash
+python -m research.experiments.locality_test.run       # ~40 min, ~16 GB on disk
+python -m research.experiments.locality_test.analyze
+```
+Result: same seed is bit-for-bit deterministic; an edit changes mainly the tokens at the edited
+region (step 0: ~1.0 inside vs ~0.01-0.03 outside); deeper blocks also link to related content
+(the sign's reflection); by the last step the change follows whole objects as the videos diverge.
+
+### Bridge banana (`experiments/bridge_banana`)
+Input: frame 0 of `assets/action_conditioned/basic/bridge/videos/test/12/rgb.mp4`.
+Only the banana should move; knife, pear, plate, pie and colander must stay.
+```bash
+python -m research.experiments.bridge_banana.run             # 8 seeds, ~1.6 h, ~40 GB
+python -m research.experiments.bridge_banana.check_objects
+```
+
+### PhyGround (`experiments/phyground`)
+Data: [PhyGround](https://huggingface.co/datasets/NU-World-Model-Embodied-AI/phyground) (CC-BY-4.0),
+downloaded to `outputs/research/sources/phyground` (command in `run.py`).
+```bash
+python -m research.experiments.phyground.run                 # 20 videos, ~4 h, ~5 GB each
+python -m research.experiments.phyground.compression_check   # ~15 s
+```
+Result: 12 of 20 videos hallucinate (split ball, colour change, blocks appearing, count changes);
+balls-collide and block-domino are the cleanest scenes. A 256-number random projection keeps
+per-token distances within a few percent and does not hurt a linear probe.
