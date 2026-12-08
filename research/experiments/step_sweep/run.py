@@ -22,7 +22,7 @@ from cosmos_oss.init import init_environment
 
 from research.probe.pipeline import generate, load_frame, load_pipeline, save_video
 from research.probe.prediction import PredictionRecorder, decode, text_encoder_on_cpu
-from research.probe.recorder import BlockRecorder, random_projection
+from research.probe.recorder import FEATURES, BlockRecorder, random_projection
 
 SOURCE = Path("outputs/research/sources/phyground")
 OUT = Path("outputs/research/step_sweep")
@@ -36,32 +36,38 @@ STEPS = [3, 7, 11, 15, 19, 23, 27, 31, 35]
 DIM, PROJECTION_SEED = 256, 0
 
 
-def main():
+def record(out: Path, steps: list[int], dim: int | None):
+    """Generate every INPUTS x SEEDS video, recording all blocks at `steps` and the predicted video.
+
+    dim: compress every token to this many numbers, or None to keep all 2048.
+    """
     init_environment()
     prompts = {p["id_stem"]: p["prompt"] for p in json.loads((SOURCE / "prompts/phyground.json").read_text())}
-    projection = random_projection(DIM, PROJECTION_SEED)
+    projection = random_projection(dim, PROJECTION_SEED) if dim else None
     pipe = load_pipeline()
     for stem in INPUTS:
         for seed in SEEDS:
-            run_dir = OUT / stem / f"seed{seed}"
+            run_dir = out / stem / f"seed{seed}"
             if (run_dir / "activations.pt").exists():
                 continue
             (run_dir / "predicted").mkdir(parents=True, exist_ok=True)
             frame = load_frame(SOURCE / "first_images" / f"{stem}.jpg")
             with (
-                BlockRecorder(pipe.model.net, BLOCKS, STEPS, projection) as blocks,
-                PredictionRecorder(pipe.model.net, STEPS) as predictions,
+                BlockRecorder(pipe.model.net, BLOCKS, steps, projection) as blocks,
+                PredictionRecorder(pipe.model.net, steps) as predictions,
             ):
                 video = generate(pipe, frame, prompts[stem], seed=seed)
             save_video(video, run_dir / "video")
             with text_encoder_on_cpu(pipe):
                 for step, latent in predictions.latents.items():
                     save_video(decode(pipe, latent), run_dir / "predicted" / f"step{step:02d}")
-            torch.save(
-                {"activations": blocks.activations, "blocks": BLOCKS, "steps": STEPS, "dim": DIM, "projection_seed": PROJECTION_SEED},
-                run_dir / "activations.pt",
-            )
+            meta = {"blocks": BLOCKS, "steps": steps, "dim": dim or FEATURES, "projection_seed": PROJECTION_SEED if dim else None}
+            torch.save({"activations": blocks.activations, **meta}, run_dir / "activations.pt")
             print(f"[{stem} seed {seed}] saved", flush=True)
+
+
+def main():
+    record(OUT, STEPS, DIM)
 
 
 if __name__ == "__main__":

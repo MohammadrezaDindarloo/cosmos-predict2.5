@@ -31,9 +31,11 @@ research/
     │   ├── run.py              5 inputs x 4 seeds + recorded activations
     │   ├── labels.json         our first-pass labels: type, frames, pixel box per seed
     │   └── compression_check.py  does a 2048 -> 256 random projection lose the signal? (no)
-    └── step_sweep/             at which denoising step is the hallucination decided?
-        ├── run.py              2 scenes x 4 seeds: all 28 blocks at 9 steps (256-dim) + predicted videos
-        └── analyze.py          probe AUROC per (step, block) + crops of each hallucination per step
+    ├── step_sweep/             at which denoising step is the hallucination decided?
+    │   ├── run.py              2 scenes x 4 seeds: all 28 blocks at 9 steps (256-dim) + predicted videos
+    │   └── analyze.py          probe AUROC per (step, block) + crops of each hallucination per step
+    ├── four_steps/run.py       same 8 videos, all 28 blocks at full size, steps 1, 15, 20, 35
+    └── phyground_scan/run.py   videos only for 50 more PhyGround inputs: which ones hallucinate?
 ```
 
 Outputs go to `outputs/research/...` (git-ignored).
@@ -100,3 +102,18 @@ python -m research.experiments.step_sweep.analyze   # ~2 min -> analysis/auroc.c
 Result: hallucinations become visible in the predicted video at steps 11-19. A linear probe on
 token direction finds the hallucinated tokens from step 11 (within scene AUROC 0.86, 0.93-0.96 from
 step 15); training on balls and testing on dominoes peaks at steps 15-19 (~0.80).
+
+### Four steps (`experiments/four_steps`)
+The recording the detector is analysed on: the 8 step-sweep videos, all 28 blocks, all 2048 features,
+at steps 1 (nothing visible yet: shortcut check), 15 (earliest readable), 20 (best transfer), 35 (last).
+```bash
+python -m research.experiments.four_steps.run       # 8 videos, ~1.8 h, ~39 GB each
+```
+
+### PhyGround scan (`experiments/phyground_scan`)
+Stage 1 of collecting more hallucinations: generate (no recording) the 50 PhyGround inputs with the
+lowest human "persistence" score, seed 0. Inputs that hallucinate are labelled, then generated again
+with the same seed while recording (same seed -> same video).
+```bash
+python -m research.experiments.phyground_scan.run   # 50 videos, ~10 h
+```
