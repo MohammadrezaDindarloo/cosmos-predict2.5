@@ -13,14 +13,16 @@
 % IEEE two-column papers cannot place a wide figure on page 1, so it is put under the title.
 % (\IEEEaftertitletext is disabled in conference mode, so we set the macro it would set.)
 \makeatletter
-\def\@IEEEaftertitletext{\vspace{-0.6\baselineskip}
+\def\@IEEEaftertitletext{\vspace{-2.5\baselineskip}
 \centering
-\includegraphics[width=0.46\textwidth]{fig_locality.pdf}
+\includegraphics[width=0.5\textwidth]{fig_locality.pdf}
 \captionof{figure}{Locality test. Same seed and prompt, two inputs: the original image (row 1) and
 the image with the bus sign erased (row 2, cyan box; only the input image is edited, all later
 frames are generated). Rows 3--4: per token, how much the \emph{activations} (not the pixels) of the
-first and last DiT block differ between the two runs (bright = large). In block 0 only the erased
-sign changes. In block 27 the sign's reflection on the left lights up too, although its pixels are
+first and last DiT block differ between the two runs (bright = large), at the first denoising step.
+There, all generated frames are still the same random noise in both runs, so block 0 changes only
+at the sign in the input image, while block 27 has already carried the change forward in time
+through attention. In block 27 the sign's reflection on the left lights up too, although its pixels are
 identical: attention has linked it to the sign. As the prompt names the sign ``87D'', the model redraws
 it from frame 1 on with invented text (frame 92): a hallucination at the tokens that changed.}
 \label{fig:locality}

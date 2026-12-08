@@ -39,7 +39,7 @@ def main():
     h, w = pixel_box_to_tokens(x0, y0, x1, y1)
 
     fig, axes = plt.subplots(4, len(SHOW_T), figsize=(5.4, 3.6), gridspec_kw={"wspace": 0.03, "hspace": 0.04})
-    labels = ["Original", "Sign erased"] + [f"Block {b}" for b in BLOCKS]
+    labels = ["Original", "Sign erased"] + [f"Block {b}\nstep 1" for b in BLOCKS]  # denoising step 1 = index 0
     for col, t in enumerate(SHOW_T):
         frame = t * FRAMES_PER_TOKEN if t else 0
         for row, name in enumerate(videos):
