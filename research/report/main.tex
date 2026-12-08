@@ -16,24 +16,26 @@
 \makeatletter
 \def\@IEEEaftertitletext{\vspace{-0.6\baselineskip}
 \centering
-\includegraphics[width=0.57\textwidth]{fig_locality.pdf}
-\captionof{figure}{Locality test. Same seed, two inputs: the original image (top) and the image with
-the bus sign erased (middle, cyan box). Bottom: per token, how much the
-activations of the last DiT block differ between the two runs (bright = large). The change sits at
-the erased sign (and its reflection on the left) and stays there in later frames. The model also hallucinates: in the erased run it invents new text on
-the sign (frame 92).}
+\includegraphics[width=0.46\textwidth]{fig_locality.pdf}
+\captionof{figure}{Locality test. Same seed and prompt, two inputs: the original image (row 1) and
+the image with the bus sign erased (row 2, cyan box; only the input image is edited, all later
+frames are generated). Rows 3--4: per token, how much the \emph{activations} (not the pixels) of the
+first and last DiT block differ between the two runs (bright = large). In block 0 only the erased
+sign changes. In block 27 the sign's reflection on the left lights up too, although its pixels are
+identical: attention has linked it to the sign. As the prompt names the sign ``87D'', the model redraws
+it from frame 1 on with invented text (frame 92): a hallucination at the tokens that changed.}
 \label{fig:locality}
-\vspace{0.6\baselineskip}}
+\vspace{0.2\baselineskip}}
 \makeatother
 
 \maketitle
 
 \begin{abstract}
-Video world models sometimes \emph{hallucinate}: objects vanish, duplicate, or appear without a
-physical reason. We propose to detect hallucinations from inside the model, by treating the
+Video world models sometimes \emph{hallucinate}: objects vanish, duplicate, or appear.
+We propose to detect hallucinations from inside the model, by treating the
 activations of its diffusion transformer as features and flagging the ones that look unusual
-(out-of-distribution). A simple controlled experiment on Cosmos-Predict2.5 shows the key property this
-needs: a change in one part of the video stays in the activations of that same part.
+(out-of-distribution). An experiment on Cosmos-Predict2.5 shows the key property this needs: a change in
+one part of the video stays in the activations of that part (deeper layers also link related content).
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -42,10 +44,9 @@ world models, video generation, hallucination, out-of-distribution detection
 
 \section{Idea}
 A world model such as Cosmos-Predict2.5~\cite{cosmos} turns an image into a video by denoising it
-with a diffusion transformer (DiT). Inside the DiT the video is a grid of \emph{tokens}, each one
-a $16\times16$ pixel patch over about 4 frames ($24\times44\times80$ tokens for a 93-frame
-$704\times1280$ video). All 28 blocks keep this grid, giving each token one 2048-number
-activation vector per block.
+with a diffusion transformer (DiT). Inside the DiT the video is a $24\times44\times80$ grid of
+\emph{tokens}, each a $16\times16$ pixel patch over about 4 frames; each of the 28 blocks gives
+every token a 2048-number activation vector.
 
 We collect token activations from many \emph{clean} videos to learn what ``normal'' looks like.
 In a new video we score each token by its distance from normal, e.g.\ a Mahalanobis
@@ -54,33 +55,33 @@ hallucinated. The key assumption is \emph{locality}: a
 hallucination in one region must show up in the tokens of that region.
 
 \section{Example: Erasing a Bus Sign}
-To test locality we need two videos that differ in one known place: we erase the illuminated sign
-of a bus in an input image (Fig.~\ref{fig:locality}, $6\times2$ tokens) and generate a video from
+We need two videos that differ in one known place: we erase the illuminated sign
+of a bus in the input image (Fig.~\ref{fig:locality}, $6\times2$ tokens) and generate a video from
 the original and from the edited image with the same seed and prompt. For each token we compute the
 relative change $\lVert a_\text{orig}-a_\text{edit}\rVert / \lVert a_\text{orig}\rVert$ in five
 blocks at three denoising steps.
 
 \textbf{Results.} (1)~Running the original twice gives zero change, so all differences come from
-the edit. (2)~At the first denoising step the change is about $1.0$ inside the sign and only
-$0.006$--$0.03$ outside, in every block. (3)~Deeper blocks carry the change forward in time with the
-sign: in the first generated frames it grows from $0.19$ (block 7) to $0.87$ (block 27) inside the
-sign, but stays below $0.06$ outside. (4)~Deeper blocks also link related content: the sign's
-reflection lights up too (left spot in Fig.~\ref{fig:locality}).
+the edit. (2)~In the input frame at the first denoising step the change is $\approx1.0$ inside the sign in
+every block, $0.006$--$0.03$ outside on average. (3)~Deeper blocks carry the change forward in time: in
+the first generated frames it is $0.87$ inside the sign in block 27, below $0.06$ outside. (4)~Attention mixes tokens: the sign's reflection
+(pixels unchanged) changes by $0.006$ in block 0, like the background, but by $0.21$ in block 27
+(Fig.~\ref{fig:locality}, row 4). Early blocks locate sharply; deep blocks also mark related
+content, so the block choice matters.
 
 \section{Why the Example Helps}
-The example shows the intuition behind the method: \emph{the network thinks about a region of the
-video in the tokens of that region}. A small, local change in the picture caused a small, local,
-traceable change inside the network. A hallucination is also a local change, only one the model
-makes by itself, so it should leave the same local trace. The example even contains one: with the
-sign erased, the model invents new text exactly where the tokens light up.
+The intuition: \emph{the network thinks about a region of the video in the tokens of that
+region}. A local change in the picture caused a local change inside the network. A
+hallucination is also a local change, only one the model makes by itself, so it should leave the
+same trace; the invented sign text appears exactly where the tokens light up.
 
-It also gives the tools for the next step: any pixel box and frame maps to its tokens, so a
-hallucination labelled in pixels (a vanishing object, four pears becoming five) becomes a set of
-``hallucinated'' tokens, and detecting them is a standard out-of-distribution problem. Next, we build about 100 robot-scene videos with labelled,
-simple hallucinations to train and test this detector.
+Any pixel box maps to its tokens, so a hallucination labelled in pixels (a vanishing object, four
+pears becoming five) becomes a set of ``hallucinated'' tokens, and detecting them is a standard
+out-of-distribution problem. Next, we build about 100 robot-scene videos with labelled, simple
+hallucinations to test this.
 
 \begin{thebibliography}{1}
-\bibitem{cosmos} NVIDIA, ``Cosmos-Predict2.5: World foundation models for physical AI,'' 2025.
+\bibitem{cosmos} NVIDIA, ``Cosmos-Predict2.5,'' 2025.
 \bibitem{lee2018} K. Lee, K. Lee, H. Lee, and J. Shin, ``A simple unified framework for detecting
 out-of-distribution samples and adversarial attacks,'' in \emph{NeurIPS}, 2018.
 \end{thebibliography}
