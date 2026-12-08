@@ -11,6 +11,7 @@ research/
 │   │                           (optionally compressed 2048 -> 256 by a fixed random projection)
 │   ├── prediction.py           PredictionRecorder: the model's guess of the final video at each step
 │   ├── linear_probe.py         logistic-regression probe + AUROC (plain torch)
+│   ├── detectors.py            trajectory detectors: direction, region (k-means), motion (BiLSTM)
 │   └── token_grid.py           pixel <-> token mapping (1 token = 16x16 px x ~4 frames)
 ├── report/                     one-page IEEE paper: the idea + locality test (main.tex, make_figure.py)
 ├── literature/                 survey of hallucination datasets, benchmarks and detection methods
@@ -30,11 +31,17 @@ research/
     │   ├── candidates.json     shortlisted inputs and what PhyGround's own video shows
     │   ├── run.py              5 inputs x 4 seeds + recorded activations
     │   ├── labels.json         our first-pass labels: type, frames, pixel box per seed
+    │   ├── labels.py           labels -> token masks (events, ignore regions)
     │   └── compression_check.py  does a 2048 -> 256 random projection lose the signal? (no)
     ├── step_sweep/             at which denoising step is the hallucination decided?
     │   ├── run.py              2 scenes x 4 seeds: all 28 blocks at 9 steps (256-dim) + predicted videos
     │   └── analyze.py          probe AUROC per (step, block) + crops of each hallucination per step
-    ├── four_steps/run.py       same 8 videos, all 28 blocks at full size, steps 1, 15, 20, 35
+    ├── four_steps/             same 8 videos, all 28 blocks at full size, steps 1, 15, 20, 35
+    │   ├── run.py              recording
+    │   ├── labels.json         tight labels for this run + ignore regions
+    │   ├── dataset.py          token trajectories (hallucinated / moving / random tokens), 256-dim
+    │   ├── analyze.py          detectors and probes, tested on unseen videos and the other scene
+    │   └── figures.py          the result figures
     └── phyground_scan/run.py   videos only for 50 more PhyGround inputs: which ones hallucinate?
 ```
 
@@ -108,6 +115,9 @@ The recording the detector is analysed on: the 8 step-sweep videos, all 28 block
 at steps 1 (nothing visible yet: shortcut check), 15 (earliest readable), 20 (best transfer), 35 (last).
 ```bash
 python -m research.experiments.four_steps.run       # 8 videos, ~1.8 h, ~39 GB each
+python -m research.experiments.four_steps.dataset   # ~15 s per video
+python -m research.experiments.four_steps.analyze   # ~45 min on CPU -> analysis/*.csv
+python -m research.experiments.four_steps.figures   # analysis/fig*.png
 ```
 
 ### PhyGround scan (`experiments/phyground_scan`)

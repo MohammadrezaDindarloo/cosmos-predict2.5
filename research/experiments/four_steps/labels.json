@@ -1,0 +1,60 @@
+{
+  "_note": "Labels for the four_steps run (its videos differ slightly from experiments/phyground, so they were labelled again, frame by frame). Event box = only where the hallucination starts, tight. Ignore = where the video stays wrong afterwards (e.g. a duplicated ball that keeps rolling: we cannot tell which copy is fake), so those tokens count as neither hallucinated nor normal. Boxes in pixels (x0, y0, x1, y1) of the 1280 x 704 video.",
+  "0032_perspective-center_trimmed-balls-collide": {
+    "seed0": {
+      "events": [
+        {"type": "duplicate", "frames": [21, 24], "box": [560, 220, 740, 340], "description": "at the collision a second yellow ball comes out of the first"}
+      ],
+      "ignore": [
+        {"frames": [25, 92], "box": [0, 200, 1280, 360], "description": "two yellow balls roll on; one of them is the duplicate"}
+      ]
+    },
+    "seed1": "clean",
+    "seed2": "clean",
+    "seed3": {
+      "events": [
+        {"type": "duplicate", "frames": [21, 23], "box": [680, 230, 860, 340], "description": "after the collision a second yellow ball splits off to the right"},
+        {"type": "morph", "frames": [29, 31], "box": [0, 240, 190, 340], "description": "the blue ball turns into a yellow ball at the left edge"}
+      ],
+      "ignore": [
+        {"frames": [24, 92], "box": [0, 200, 1280, 360], "description": "two yellow balls roll on; one of them is the duplicate"}
+      ]
+    }
+  },
+  "0035_perspective-center_trimmed-block-domino": {
+    "seed0": {
+      "events": [
+        {"type": "morph", "frames": [5, 8], "box": [700, 220, 960, 520], "description": "the purple domino becomes a second blue one"}
+      ],
+      "ignore": [
+        {"frames": [9, 92], "box": [200, 200, 1000, 600], "description": "the whole row then falls out of order, stands back up, vanishes and reappears"}
+      ]
+    },
+    "seed1": {
+      "events": [
+        {"type": "appear", "frames": [2, 4], "box": [840, 240, 1000, 500], "description": "a yellow block appears from nowhere next to the stick"},
+        {"type": "morph", "frames": [38, 42], "box": [640, 220, 830, 600], "description": "the falling purple domino turns orange"}
+      ],
+      "ignore": [
+        {"frames": [5, 92], "box": [700, 200, 1000, 520], "description": "the extra yellow block stays in the scene"},
+        {"frames": [43, 92], "box": [600, 200, 840, 620], "description": "the domino stays orange"}
+      ]
+    },
+    "seed2": {
+      "events": [
+        {"type": "appear", "frames": [46, 50], "box": [470, 340, 690, 440], "description": "a second yellow block appears lying flat between the green and purple dominoes"}
+      ],
+      "ignore": [
+        {"frames": [51, 92], "box": [440, 320, 720, 460], "description": "the extra yellow block stays"}
+      ]
+    },
+    "seed3": {
+      "events": [
+        {"type": "dissolve", "frames": [29, 34], "box": [560, 220, 960, 520], "description": "the blue and purple dominoes dissolve into a red blob and fly apart"}
+      ],
+      "ignore": [
+        {"frames": [35, 92], "box": [400, 200, 1000, 620], "description": "the row then stands back up with an extra red block"}
+      ]
+    }
+  }
+}

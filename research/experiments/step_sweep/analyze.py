@@ -14,7 +14,6 @@ Labels come from experiments/phyground/labels.json (same inputs and seeds, so th
 Writes outputs/research/step_sweep/analysis/{auroc.csv, auroc.png, visible/*.jpg}
 """
 
-import json
 from pathlib import Path
 
 import imageio.v3 as iio
@@ -23,32 +22,15 @@ import numpy as np
 import torch
 from PIL import Image, ImageDraw
 
+from research.experiments.phyground.labels import LABELS, events, token_labels
 from research.experiments.step_sweep.run import BLOCKS, INPUTS, OUT, SEEDS, STEPS
 from research.probe.linear_probe import auroc, train_probe
-from research.probe.token_grid import GRID_H, GRID_T, GRID_W, frame_to_t, pixel_box_to_tokens
 
-LABELS = Path("research/experiments/phyground/labels.json")
 ANALYSIS = OUT / "analysis"
 BALLS, BLOCKS_SCENE = INPUTS
 WITHIN_FOLDS = [([0, 1], [3, 2]), ([3, 2], [0, 1])]  # (train, test) seeds of balls-collide
 NEGATIVE_FRACTION = 0.25  # keep a fixed random quarter of the normal tokens (AUROC is unchanged in expectation)
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-
-
-def events(stem: str, seed: int) -> list[dict]:
-    """Labelled hallucinations of one video ([] if clean)."""
-    label = json.loads(LABELS.read_text())[stem][f"seed{seed}"]
-    return [] if label == "clean" else [e for e in label if e["frames"] and e["box"]]
-
-
-def token_labels(stem: str, seed: int) -> torch.Tensor:
-    """(T-1, H, W) bool, True on hallucinated tokens. Slot 0 (the input image) is left out everywhere."""
-    y = torch.zeros(GRID_T, GRID_H, GRID_W, dtype=torch.bool)
-    for e in events(stem, seed):
-        h, w = pixel_box_to_tokens(*e["box"])
-        t = slice(frame_to_t(e["frames"][0]), frame_to_t(e["frames"][1]) + 1)
-        y[t, h, w] = True
-    return y[1:]
 
 
 class Video:
@@ -109,17 +91,19 @@ def plot(rows: list[dict]):
     fig.savefig(ANALYSIS / "auroc.png", dpi=150, bbox_inches="tight")
 
 
-def visibility_sheets(margin: int = 48, size: int = 200):
+def visibility_sheets(root: Path = OUT, steps: list[int] = STEPS, out: Path = ANALYSIS / "visible", labels: Path = LABELS, margin: int = 48, size: int = 200):
     """One image per labelled hallucination: crop at its middle frame, predicted video per step + final."""
-    (ANALYSIS / "visible").mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     for stem in INPUTS:
         for seed in SEEDS:
-            run_dir = OUT / stem / f"seed{seed}"
-            for i, e in enumerate(events(stem, seed)):
+            run_dir = root / stem / f"seed{seed}"
+            if not (run_dir / "video.mp4").exists():
+                continue
+            for i, e in enumerate(events(stem, seed, labels)):
                 frame = sum(e["frames"]) // 2
                 x0, y0, x1, y1 = e["box"]
                 crop = (max(x0 - margin, 0), max(y0 - margin, 0), min(x1 + margin, 1280), min(y1 + margin, 704))
-                paths = [(f"step {s}", run_dir / "predicted" / f"step{s:02d}.mp4") for s in STEPS] + [("final", run_dir / "video.mp4")]
+                paths = [(f"step {s}", run_dir / "predicted" / f"step{s:02d}.mp4") for s in steps] + [("final", run_dir / "video.mp4")]
                 tiles = [Image.fromarray(iio.imread(path, index=frame)).crop(crop) for _, path in paths]
                 for tile in tiles:
                     tile.thumbnail((size, size))
@@ -130,7 +114,7 @@ def visibility_sheets(margin: int = 48, size: int = 200):
                     sheet.paste(tile, (j * width, 16))
                     draw.text((j * width + 4, 2), name, fill="black")
                 kind = e["type"].split()[0].replace("/", "-")
-                sheet.save(ANALYSIS / "visible" / f"{stem[:40]}_seed{seed}_{i}_{kind}_f{frame}.jpg", quality=90)
+                sheet.save(out / f"{stem[:40]}_seed{seed}_{i}_{kind}_f{frame}.jpg", quality=90)
 
 
 def main():
