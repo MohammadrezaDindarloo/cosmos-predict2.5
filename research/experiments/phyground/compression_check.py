@@ -17,6 +17,8 @@ from pathlib import Path
 
 import torch
 
+from research.probe.linear_probe import auroc, train_probe
+from research.probe.recorder import random_projection
 from research.probe.token_grid import pixel_box_to_tokens
 
 RUNS = Path("outputs/research/phyground/0032_perspective-center_trimmed-balls-collide")
@@ -40,27 +42,6 @@ def labels(seed):
         h, w = pixel_box_to_tokens(*box)
         y[SLOTS.index(slot), h, w] = True
     return y.flatten()
-
-
-def auroc(score, y):
-    """Probability that a random hallucinated token scores above a random clean one."""
-    rank = score.argsort().argsort().double() + 1
-    n_pos, n_neg = y.sum(), (~y).sum()
-    return ((rank[y].sum() - n_pos * (n_pos + 1) / 2) / (n_pos * n_neg)).item()
-
-
-def train_probe(x, y, steps=300, weight_decay=1e-2):
-    """Logistic regression, classes weighted equally."""
-    mean, std = x.mean(0), x.std(0) + 1e-6
-    x = (x - mean) / std
-    w = torch.zeros(x.shape[1], device=x.device, requires_grad=True)
-    b = torch.zeros(1, device=x.device, requires_grad=True)
-    pos_weight = (~y).sum() / y.sum()
-    opt = torch.optim.Adam([w, b], lr=1e-2, weight_decay=weight_decay)
-    for _ in range(steps):
-        loss = torch.nn.functional.binary_cross_entropy_with_logits(x @ w + b, y.float(), pos_weight=pos_weight)
-        opt.zero_grad(), loss.backward(), opt.step()
-    return lambda z: ((z - mean) / std) @ w.detach()
 
 
 def features(acts, step, block, proj):
@@ -89,8 +70,7 @@ def distance_check(a0, a1, step, block, proj):
 def main():
     acts = {s: load(s) for s in range(4)}
     y = {s: labels(s).to(DEVICE) for s in range(4)}
-    gen = torch.Generator().manual_seed(0)
-    projs = {k: (torch.eye(2048) if k == 2048 else torch.randn(2048, k, generator=gen) / k**0.5).to(DEVICE) for k in KS}
+    projs = {k: (torch.eye(2048) if k == 2048 else random_projection(k)).to(DEVICE) for k in KS}
 
     print(f"{'step':>4} {'block':>5} {'k':>5} | {'dist corr':>9} {'dist err':>8} | {'AUROC dir':>9} {'AUROC motion':>12}")
     for step in STEPS:
