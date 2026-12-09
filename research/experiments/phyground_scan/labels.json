@@ -366,7 +366,7 @@
   "KTNgKk3GMZY_2_0to140": {
     "seed0": {
       "events": [
-        {"type": "morph", "frames": [58, 68], "box": [440, 0, 800, 500], "description": "the ooze sticks to the knife and rises with it against gravity"}
+        {"type": "morph", "frames": [58, 68], "box": [440, 0, 800, 704], "description": "the ooze sticks to the knife and rises with it against gravity"}
       ],
       "ignore": [
         {"frames": [44, 57], "box": [440, 300, 800, 704], "description": "a tunnel opens through the dessert"},
