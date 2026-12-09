@@ -240,14 +240,7 @@
     }
   },
   "collision_363": {
-    "seed0": {
-      "events": [
-        {"type": "morph", "frames": [70, 80], "box": [500, 40, 1280, 704], "description": "two players merge into a single body with extra limbs"}
-      ],
-      "ignore": [
-        {"frames": [81, 92], "box": [0, 0, 1280, 704], "description": "the fused bodies fall"}
-      ]
-    }
+    "seed0": "unsure: black and red players tangle while falling (f80-92); blurred overlap, maybe a merged body with extra limbs"
   },
   "collision_443": {
     "seed0": {
