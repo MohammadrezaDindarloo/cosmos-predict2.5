@@ -283,7 +283,7 @@
   "fluid_336": {
     "seed0": {
       "events": [
-        {"type": "appear", "frames": [14, 20], "box": [200, 280, 560, 600], "description": "a solid white ring materialises inside the bubble where the finger touches it"}
+        {"type": "appear", "frames": [14, 20], "box": [200, 220, 560, 540], "description": "a solid white ring materialises inside the bubble where the finger touches it"}
       ],
       "ignore": [
         {"frames": [21, 92], "box": [0, 0, 960, 704], "description": "the ring stays; the bubble never pops"}
