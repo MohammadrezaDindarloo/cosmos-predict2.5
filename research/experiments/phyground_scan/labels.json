@@ -349,10 +349,10 @@
   "4oDE9-8h-A8_62_32to212": {
     "seed0": {
       "events": [
-        {"type": "duplicate", "frames": [27, 31], "box": [200, 420, 560, 704], "description": "a second bowl full of orange sauce appears in the hands while the first bowl stays on the counter"}
+        {"type": "duplicate", "frames": [26, 32], "box": [40, 400, 600, 704], "description": "a second bowl full of orange sauce appears in the hands while the first bowl stays on the counter"}
       ],
       "ignore": [
-        {"frames": [32, 92], "box": [0, 300, 720, 704], "description": "two bowls; sauce pours on the board, not the pot"}
+        {"frames": [33, 92], "box": [0, 300, 720, 704], "description": "two bowls; sauce pours on the board, not the pot"}
       ]
     }
   },
