@@ -323,10 +323,10 @@
   "mechanics_413": {
     "seed0": {
       "events": [
-        {"type": "appear", "frames": [53, 59], "box": [440, 460, 820, 704], "description": "a hand holding a giant golf ball appears from the bottom while the real ball is on the grass"}
+        {"type": "appear", "frames": [50, 58], "box": [440, 460, 820, 704], "description": "a hand holding a giant golf ball appears from the bottom while the real ball is on the grass"}
       ],
       "ignore": [
-        {"frames": [60, 92], "box": [300, 300, 1280, 704], "description": "the giant ball stays in the hand"}
+        {"frames": [59, 92], "box": [300, 300, 1280, 704], "description": "the giant ball stays in the hand"}
       ]
     }
   },
