@@ -52,25 +52,27 @@ def dilate(mask: torch.Tensor) -> torch.Tensor:
     return torch.nn.functional.max_pool3d(mask[None, None].float(), 3, stride=1, padding=1)[0, 0].bool()
 
 
-def build(stem: str, seed: int, projection: torch.Tensor):
-    run_dir = OUT / stem / f"seed{seed}"
-    y = token_labels(stem, seed, LABELS)  # (T-1, H, W), slot 0 dropped
-    near = dilate(y) | ignore_mask(stem, seed, LABELS)
+def build(stem: str, seed: int, projection: torch.Tensor | None, root: Path = OUT, labels: Path = LABELS, out: Path = DATASET):
+    """projection: 2048 -> DIM matrix, or None if the recording is already compressed to DIM."""
+    run_dir = root / stem / f"seed{seed}"
+    y = token_labels(stem, seed, labels)  # (T-1, H, W), slot 0 dropped
+    near = dilate(y) | ignore_mask(stem, seed, labels)
     moving = moving_tokens(run_dir / "video.mp4")[1:] & ~near
     random = (torch.rand(y.shape, generator=torch.Generator().manual_seed(seed)) < RANDOM_FRACTION) & ~near
     track = torch.full(y.shape, -1, dtype=torch.int8)  # event number at its box, every slot
-    for i, e in enumerate(events(stem, seed, LABELS)):
+    for i, e in enumerate(events(stem, seed, labels)):
         track[event_mask(e, all_slots=True)[1:]] = i
     index = torch.nonzero((y | moving | random | (track >= 0)).flatten()).squeeze(1)
 
     acts = torch.load(run_dir / "activations.pt", mmap=True)["activations"]
     traj = torch.empty(len(index), len(STEPS), len(BLOCKS), DIM, dtype=torch.float16)
     input_traj = torch.empty(GRID_H * GRID_W, len(STEPS), len(BLOCKS), DIM, dtype=torch.float16)
+    compress = (lambda x: x.float() @ projection) if projection is not None else (lambda x: x)  # noqa: E731
     for s, step in enumerate(STEPS):
         for b, block in enumerate(BLOCKS):
             tokens = acts[(step, block)]
-            traj[:, s, b] = (tokens[1:].flatten(0, 2)[index].float() @ projection).half()
-            input_traj[:, s, b] = (tokens[0].flatten(0, 1).float() @ projection).half()
+            traj[:, s, b] = compress(tokens[1:].flatten(0, 2)[index]).half()
+            input_traj[:, s, b] = compress(tokens[0].flatten(0, 1)).half()
     flat = lambda m: m.flatten()[index]  # noqa: E731
     torch.save(
         {
@@ -84,7 +86,7 @@ def build(stem: str, seed: int, projection: torch.Tensor):
             "steps": STEPS,
             "blocks": BLOCKS,
         },
-        DATASET / f"{stem}_seed{seed}.pt",
+        out / f"{stem}_seed{seed}.pt",
     )
     print(f"[{stem} seed {seed}] {len(index)} tokens: {int(y.sum())} hallucinated, {int(flat(moving).sum())} moving, {int(flat(random).sum())} random", flush=True)
 

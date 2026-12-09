@@ -1,0 +1,97 @@
+"""PhyGround scan, stage 3: does the hallucination detector work on scenes it has never seen?
+
+Builds token datasets (as four_steps/dataset.py) from the stage-2 recordings, then tests the direction
+detector on every new scene with a detector trained on all other videos: the 8 four-step videos (2 scenes)
+plus every other scan video. Each scan input is its own scene (one seed each), so this is leave-one-scene-out.
+
+    new_scenes.csv   per (step, scan video): AUROC vs moving objects and vs random tokens,
+                     trained on everything else, and trained on the 2 four-step scenes only (transfer)
+    per_event.csv    per (step, scan event): its tokens against all moving-object tokens
+    video_level.csv  per (step, scan video): the 99th-percentile detector score (hallucinated or clean video?)
+
+    python -m research.experiments.phyground_scan.analyze     # CPU only; builds missing datasets first
+Output: outputs/research/phyground_scan/analysis/
+"""
+
+import json
+
+import torch
+
+from research.experiments.four_steps import analyze as four
+from research.experiments.four_steps.dataset import build
+from research.experiments.four_steps.run import STEPS
+from research.experiments.phyground.labels import events
+from research.experiments.phyground_scan.record import LABELS, RECORDED, SEED
+from research.experiments.phyground_scan.run import OUT
+from research.probe.detectors import fit_direction
+from research.probe.linear_probe import auroc
+
+DATASET = OUT / "dataset"
+ANALYSIS = OUT / "analysis"
+
+
+class ScanVideo(four.Video):
+    def __init__(self, stem: str):
+        self.stem, self.seed, self.name = stem, SEED, stem
+        self.data = torch.load(DATASET / f"{stem}_seed{SEED}.pt")
+        self.positive = self.data["hallucinated"]
+
+
+def build_missing():
+    """Datasets for recorded videos labelled as hallucinated (events) or "clean"; "unsure" ones are skipped."""
+    labels = {k: v.get(f"seed{SEED}") for k, v in json.loads(LABELS.read_text()).items() if k != "_note"}
+    log = RECORDED / "run.log"
+    saved = log.read_text(errors="ignore") if log.exists() else ""  # activations.pt exists before it is fully written
+    DATASET.mkdir(parents=True, exist_ok=True)
+    for stem, label in labels.items():
+        usable = isinstance(label, dict) or label == "clean"
+        if usable and f"[{stem} seed {SEED}] saved" in saved and not (DATASET / f"{stem}_seed{SEED}.pt").exists():
+            build(stem, SEED, None, RECORDED, LABELS, DATASET)
+
+
+def detector(train: list[four.Video], step: int):
+    x = torch.cat([v.traj(step)[v.labelled()] for v in train])
+    return fit_direction(x, torch.cat([v.positive[v.labelled()] for v in train]), four.STREAM_BLOCKS)
+
+
+def against(scores: torch.Tensor, video: four.Video, negatives: str) -> float:
+    keep = video.positive | video.data[negatives]
+    return auroc(scores[keep], video.positive[keep])
+
+
+def main():
+    torch.set_num_threads(8)  # leave cores for the generation run and other jobs
+    build_missing()
+    ANALYSIS.mkdir(parents=True, exist_ok=True)
+    old = four.load_videos()
+    scan = [ScanVideo(p.name.removesuffix(f"_seed{SEED}.pt")) for p in sorted(DATASET.glob("*.pt"))]
+    print("scan videos:", [v.name for v in scan], flush=True)
+    new_scenes, per_event, video_level = [], [], []
+    for step in STEPS:
+        transfer = detector(old, step)
+        for video in scan:
+            held_out = detector(old + [v for v in scan if v is not video], step)
+            scores = held_out(video.traj(step))
+            reference = torch.cat([held_out(v.traj(step)[v.data["moving"]]) for v in old]).quantile(0.99)
+            labelled = video.positive | video.data["moving"] | video.data["random"]
+            video_level.append({"step": step, "video": video.name, "hallucinated": bool(video.positive.any()),
+                                "share above 99th pct of training moving objects": (scores[labelled] > reference).float().mean().item()})
+            if not video.positive.any():
+                continue
+            transfer_scores = transfer(video.traj(step))
+            new_scenes.append({"step": step, "video": video.name,
+                               **{f"{train} vs {neg}": against(s, video, neg) for train, s in [("all others", scores), ("4-step scenes only", transfer_scores)] for neg in ["moving", "random"]}})
+            negatives = torch.cat([held_out(v.traj(step)[v.data["moving"]]) for v in old + scan])
+            for i, e in enumerate(events(video.stem, SEED, LABELS)):
+                positives = scores[video.positive & (video.data["track"] == i)]
+                y = torch.cat([torch.ones(len(positives), dtype=torch.bool), torch.zeros(len(negatives), dtype=torch.bool)])
+                per_event.append({"step": step, "video": video.name, "event": f"{e['type']} f{e['frames'][0]}-{e['frames'][1]}", "auroc": auroc(torch.cat([positives, negatives]), y)})
+        rows = [r for r in new_scenes if r["step"] == step]
+        print(f"step {step}:", {k: round(sum(r[k] for r in rows) / len(rows), 3) for k in rows[0] if " vs " in k} if rows else "no hallucinated scan video", flush=True)
+    four.write_csv(new_scenes, ANALYSIS / "new_scenes.csv")
+    four.write_csv(per_event, ANALYSIS / "per_event.csv")
+    four.write_csv(video_level, ANALYSIS / "video_level.csv")
+
+
+if __name__ == "__main__":
+    main()

@@ -46,6 +46,7 @@ research/
         ├── run.py              generation (seed 0, lowest PhyGround persistence first)
         ├── sheets.py           8-frame contact sheet per video, for screening by eye
         ├── record.py           stage 2: hallucinated (+ a few clean) inputs again, same seed, recorded (256-dim)
+        ├── analyze.py          stage 3: detector on unseen scenes (leave-one-scene-out, transfer, per event)
         └── labels.json         screening result: clean / unsure / events + ignore regions
 ```
 
