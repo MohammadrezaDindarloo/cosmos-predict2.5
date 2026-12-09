@@ -87,7 +87,8 @@ def main():
                 y = torch.cat([torch.ones(len(positives), dtype=torch.bool), torch.zeros(len(negatives), dtype=torch.bool)])
                 per_event.append({"step": step, "video": video.name, "event": f"{e['type']} f{e['frames'][0]}-{e['frames'][1]}", "auroc": auroc(torch.cat([positives, negatives]), y)})
         rows = [r for r in new_scenes if r["step"] == step]
-        print(f"step {step}:", {k: round(sum(r[k] for r in rows) / len(rows), 3) for k in rows[0] if " vs " in k} if rows else "no hallucinated scan video", flush=True)
+        mean = lambda k: torch.tensor([r[k] for r in rows]).nanmean().item()  # noqa: E731  (a video can lack a negative class)
+        print(f"step {step}:", {k: round(mean(k), 3) for k in rows[0] if " vs " in k} if rows else "no hallucinated scan video", flush=True)
     four.write_csv(new_scenes, ANALYSIS / "new_scenes.csv")
     four.write_csv(per_event, ANALYSIS / "per_event.csv")
     four.write_csv(video_level, ANALYSIS / "video_level.csv")

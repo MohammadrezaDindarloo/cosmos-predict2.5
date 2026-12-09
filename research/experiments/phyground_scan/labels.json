@@ -19,10 +19,10 @@
   "mechanics_253": {
     "seed0": {
       "events": [
-        {"type": "morph", "frames": [32, 40], "box": [440, 60, 1200, 440], "description": "the black rubber handle turns brown (the hammer also floats up instead of landing)"}
+        {"type": "morph", "frames": [36, 42], "box": [900, 160, 1220, 420], "description": "the black rubber handle end turns brown"}
       ],
       "ignore": [
-        {"frames": [41, 92], "box": [0, 0, 1280, 460], "description": "the brown handle stays"}
+        {"frames": [43, 92], "box": [0, 0, 1280, 460], "description": "handle stays brown"}
       ]
     }
   },
@@ -59,10 +59,10 @@
   "033zYstULZI_259_64to178": {
     "seed0": {
       "events": [
-        {"type": "appear", "frames": [1, 3], "box": [600, 380, 960, 640], "description": "a black winged insect appears from nothing in the grass (none is visible in the input)"}
+        {"type": "appear", "frames": [1, 3], "box": [600, 380, 1020, 660], "description": "a black winged insect appears from nothing in the grass (none is visible in the input)"}
       ],
       "ignore": [
-        {"frames": [4, 92], "box": [0, 0, 1280, 704], "description": "the insect keeps changing its look as it jumps"}
+        {"frames": [4, 92], "box": [300, 0, 1280, 704], "description": "the insect keeps changing its look as it jumps"}
       ]
     }
   },
