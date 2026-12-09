@@ -22,8 +22,8 @@ import numpy as np
 import torch
 from PIL import Image, ImageDraw
 
-from research.data.labels import LABELS, events, token_labels
 from research.archive.step_sweep.run import BLOCKS, INPUTS, OUT, SEEDS, STEPS
+from research.data.labels import LABELS, events, token_labels
 from research.probe.linear_probe import auroc, train_probe
 
 ANALYSIS = OUT / "analysis"

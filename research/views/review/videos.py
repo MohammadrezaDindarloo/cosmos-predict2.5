@@ -2,16 +2,16 @@
 
 Left:  the generated video with our labels: a green box (and its type) on the frames of each event, and a
        grey region where the video stays wrong afterwards (left out of training and testing).
-Right: the same frames, red where the direction detector (denoising step 20) finds a token more unusual
-       than 99% of the normal moving objects it was trained with. The detector never saw this video:
-       a four-step video is scored by a detector trained on the other 7; a scan video by one trained on
-       every other video, so never on its scene.
+Right: the same frames, red where the best detector so far (all 28 blocks at denoising step 20 + 3 pixel-motion
+       cues, detectors/checks.py) finds a token more unusual than 99% of the normal moving objects it was
+       trained with. The detector never saw this video's scene: it is trained on every other scene.
 Below: a timeline of the whole video, the share of each frame's tokens that are red, with our labelled
        frames shaded (green: hallucination, grey: left out) and a cursor at the current frame.
 
-    python -m research.views.review.videos      # CPU only, about 1 min per video
+    python -m research.views.review.videos      # GPU if free; about 1 min per video
 Output: outputs/research/results/review/<name>.mp4 (8 fps, half size), <name>.json (labels, AUROC) and index.html,
-a page that explains the detector and shows all of them (template: page.html here).
+a page that explains the detector, the latest results (results/checks, results/lstm) and shows every video
+(template: page.html here). Delete a video's .json to render it again (e.g. after a label change).
 """
 
 import csv
@@ -25,20 +25,15 @@ import torch
 from PIL import Image, ImageDraw, ImageFont
 
 from research.data.labels import entry
-from research.data.paths import FIRST_SCENES as FOUR_OUT
 from research.data.paths import RESULTS, SOURCE
 from research.data.record import BLOCKS
-from research.data.scan_record import LABELS as SCAN_LABELS
-from research.data.scan_record import RECORDED
-from research.data.tokens import DIM
-from research.data.tokens import LABELS as FOUR_LABELS
+from research.detectors import checks, lstm, relative, scan
 from research.detectors import first_scenes as four
-from research.detectors import scan
-from research.probe.recorder import random_projection
+from research.detectors.videos import FIRST_LABELS, STEP, sources
+from research.probe.linear_probe import train_probe
 from research.probe.token_grid import GRID_H, GRID_W, PIXELS_PER_TOKEN, frame_to_t
 
 OUT = RESULTS / "review"
-STEP = 20
 SCALE = 2  # panels at half size: 640 x 352
 FONT = ImageFont.load_default(size=15)
 GREEN, GREY, RED = (0, 200, 120), (150, 150, 150), (240, 40, 40)
@@ -46,29 +41,28 @@ FLAG = 0.99  # red: more unusual than 99% of the training videos' normal moving-
 STRIP = 80  # timeline height in pixels
 
 
-def sources():
-    """(video, labels file, recording folder, projection or None, training videos) for every labelled video."""
-    old = four.load_videos()
-    new = scan.load_scan()
-    projection = random_projection(DIM, seed=0)
-    for v in old:
-        yield v, FOUR_LABELS, FOUR_OUT / v.stem / f"seed{v.seed}", projection, [o for o in old if o is not v]
-    for v in new:
-        yield v, SCAN_LABELS, RECORDED / v.stem / f"seed{v.seed}", None, old + [o for o in new if o is not v]
+def best_features(video, rows) -> torch.Tensor:
+    """The best detector's input for token rows of a video's dataset: all 28 block directions + motion."""
+    return torch.cat([checks.directions(video, STEP, BLOCKS, rows), checks.motion(video, rows)], 1)
 
 
 def heat_maps(video, run_dir, projection, train) -> tuple[torch.Tensor, float | None]:
     """(T, H, W) share of the training videos' moving-object tokens each token beats (slot 0 = input: 0),
-    and the video's AUROC, hallucinated vs moving-object tokens (None for a clean video)."""
-    x = torch.cat([v.traj(STEP)[v.labelled()] for v in train])
-    score = four.fit_direction(x, torch.cat([v.positive[v.labelled()] for v in train]), four.STREAM_BLOCKS)
-    reference = torch.cat([score(v.traj(STEP)[v.data["moving"]]) for v in train]).sort().values
-    auc = scan.against(score(video.traj(STEP)), video, "moving") if video.positive.any() else None
+    and the video's AUROC, hallucinated vs moving-object tokens (None for a clean video).
+    `train`: {video: (features, labels, moving)} of the training rows of every other scene."""
+    x = torch.cat([t[0] for t in train.values()]).to(checks.DEVICE)
+    probe = train_probe(x, torch.cat([t[1] for t in train.values()]).to(checks.DEVICE))
+    del x
+    score = lambda z: probe(z.to(checks.DEVICE)).cpu()  # noqa: E731
+    reference = torch.cat([score(f[m]) for f, _, m in train.values()]).sort().values
+    auc = scan.against(score(best_features(video, slice(None))), video, "moving") if video.positive.any() else None
     acts = torch.load(run_dir / "activations.pt", mmap=True)["activations"]
+    motion = video.g["motion"].float()  # (23, H, W, 3), slot t -> t - 1
     maps = torch.zeros(acts[(STEP, 0)].shape[0], GRID_H, GRID_W)
     for t in range(1, len(maps)):
         z = torch.stack([acts[(STEP, b)][t].flatten(0, 1).float() for b in BLOCKS], 1)
         z = z @ projection if projection is not None else z
+        z = torch.cat([(z / z.norm(dim=-1, keepdim=True)).flatten(1), motion[t - 1].flatten(0, 1)], 1)
         maps[t] = (torch.searchsorted(reference, score(z)).float() / len(reference)).reshape(GRID_H, GRID_W)
     return maps, auc
 
@@ -124,13 +118,25 @@ def render(frames: np.ndarray, maps: torch.Tensor, label: dict, title: str) -> n
     return np.stack(out)
 
 
+def mean_by(rows, detector: str) -> dict:
+    mine = [r for r in rows if r["detector"] == detector and r.get("new scene", "True") == "True"]
+    keys = [k for k in mine[0] if k not in ("fold", "scene", "new scene", "detector")]
+    return {"detector": detector, "scenes": len(mine), **{k: float(np.mean([float(r[k]) for r in mine])) for k in keys}}
+
+
 def page():
-    """index.html from page.html: the per-video results (<name>.json), the four-step summary and the map figure."""
-    detectors = [r for r in csv.DictReader((four.ANALYSIS / "detectors.csv").open()) if r["detector"] == "direction"]
+    """index.html from page.html: the per-video results (<name>.json), the latest detector comparison
+    (results/checks, results/lstm) and the first scenes' map figure."""
+    checks_rows = list(csv.DictReader((checks.OUT / "per_scene.csv").open()))
+    lstm_rows = list(csv.DictReader((lstm.OUT / "per_scene.csv").open()))
+    compare = [mean_by(checks_rows, d) for d in ["motion", "blocks 4-24, step 20", "blocks 4-24, step 20 + motion",
+                                                 "deep 20-27, step 20", "all 28, step 20", "all 28, step 20 + motion"]]
+    compare += [mean_by(lstm_rows, d) for d in sorted({r["detector"] for r in lstm_rows}) if "lstm" in d.lower()]
     data = {
         "step": STEP,
         "videos": [json.loads(p.read_text()) for p in sorted(OUT.glob("*.json"))],
-        "by_step": [{k: (float(v) if k != "detector" else v) for k, v in r.items()} for r in detectors],
+        "compare": compare,
+        "by_step": [mean_by(checks_rows, f"all 28, step {s}") for s in [1, 15, 20, 35]],
     }
     for figure in ["fig5_maps.png"]:
         shutil.copy(four.ANALYSIS / figure, OUT / figure)
@@ -139,20 +145,32 @@ def page():
 
 
 def main():
-    torch.set_num_threads(8)  # leave cores for the generation run
+    torch.set_num_threads(8)
     OUT.mkdir(parents=True, exist_ok=True)
     scan.build_missing()  # datasets of newly recorded or relabelled scan videos
     prompts = {p["id_stem"]: p["prompt"] for p in json.loads((SOURCE / "prompts/phyground.json").read_text())}
-    for video, labels, run_dir, projection, train in sources():
+    videos = list(sources())
+    rows = {}
+    for video, _, _, _, _ in videos:
+        name = f"{video.stem}_seed{video.seed}.pt"
+        video.f = torch.load(relative.FEATURES / name, mmap=True)
+        video.g = torch.load(lstm.GRIDS / name, mmap=True)
+        r = relative.training_rows(video)
+        rows[video] = (best_features(video, r), video.positive[r], video.data["moving"][r] & ~video.positive[r])
+    keep = {f"{v.name.replace(' ', '_')}.json" for v, *_ in videos}
+    for old in OUT.glob("*.json"):  # videos no longer labelled (excluded) leave the page
+        if old.name not in keep:
+            old.unlink(), old.with_suffix(".mp4").unlink(missing_ok=True)
+    for video, labels, run_dir, projection, _ in videos:
         name = video.name.replace(" ", "_")
-        if (OUT / f"{name}.json").exists():  # delete it to render the video again (e.g. after a label change)
+        if (OUT / f"{name}.json").exists():
             continue
         label = entry(video.stem, video.seed, labels)
-        maps, auc = heat_maps(video, run_dir, projection, train)
+        maps, auc = heat_maps(video, run_dir, projection, {v: t for v, t in rows.items() if v.stem != video.stem})
         frames = iio.imread(run_dir / "video.mp4")
         iio.imwrite(OUT / f"{name}.mp4", render(frames, maps, label, video.name), fps=8, codec="libx264")
-        scene = "seen" if labels == FOUR_LABELS else "new"  # four-step: the same scene's other seeds were in training
-        (OUT / f"{name}.json").write_text(json.dumps({"name": video.name, "file": f"{name}.mp4", "scene": scene,
+        group = "first scenes" if labels == FIRST_LABELS else "PhyGround scan"
+        (OUT / f"{name}.json").write_text(json.dumps({"name": video.name, "file": f"{name}.mp4", "group": group,
                                                       "prompt": prompts.get(video.stem, ""), "auc": auc, **label}))
         print(f"[{video.name}] saved, AUROC {auc}", flush=True)
     page()

@@ -23,10 +23,10 @@ import torch
 from research.data.paths import RESULTS
 from research.data.tokens import MOTION_THRESHOLD
 from research.detectors import first_scenes as four
+from research.detectors.videos import STEP, sources
 from research.probe.detectors import direction
 from research.probe.linear_probe import auroc, train_probe
 from research.probe.token_grid import FRAMES_PER_TOKEN, GRID_H, GRID_T, GRID_W, PIXELS_PER_TOKEN
-from research.views.review.videos import STEP, sources
 
 OUT = RESULTS / "shortcut"
 SURFACE = ["moving share", "change vs background", "change vs previous frame", "brightness", "texture",

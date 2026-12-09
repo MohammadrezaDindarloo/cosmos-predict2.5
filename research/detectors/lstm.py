@@ -27,9 +27,9 @@ from research.data.paths import CACHE, RESULTS
 from research.detectors import first_scenes as four
 from research.detectors import relative, scan
 from research.detectors.shortcut import surface_features
+from research.detectors.videos import sources
 from research.probe.linear_probe import auroc, train_probe
 from research.probe.token_grid import GRID_H, GRID_W
-from research.views.review.videos import sources
 
 OUT = RESULTS / "lstm"
 GRIDS = CACHE / "lstm_grids"

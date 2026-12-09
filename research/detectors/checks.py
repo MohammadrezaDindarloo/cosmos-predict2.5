@@ -20,8 +20,8 @@ import torch
 from research.data.paths import RESULTS
 from research.detectors import first_scenes as four
 from research.detectors import lstm, relative
+from research.detectors.videos import sources
 from research.probe.linear_probe import auroc, train_probe
-from research.views.review.videos import sources
 
 OUT = RESULTS / "checks"
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")

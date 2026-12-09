@@ -60,6 +60,11 @@ button:focus-visible{outline:3px solid var(--slab);outline-offset:2px}
 .ex header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:6px}
 .tag{font-size:13px;padding:2px 9px;border-radius:11px;background:var(--panel);white-space:nowrap}
 .auc{font-weight:800;white-space:nowrap}
+table{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;min-width:640px}
+th,td{padding:8px 14px;border-bottom:1px solid var(--rule);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13.5px;color:var(--soft);font-weight:600}
+tr.best td{font-weight:800;background:color-mix(in srgb,var(--slab) 35%,transparent)}
 .ex ul{margin:6px 0 12px;padding-left:20px;max-width:90ch}
 video{width:100%;max-width:1296px;border-radius:6px;background:#000;display:block}
 @media(max-width:900px){.top,.two{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:minmax(0,1fr);gap:4px}.route::before{left:10px;right:auto;top:12px;bottom:12px;border-top:0;border-left:4px solid var(--ink)}.stop{padding:0 0 8px 40px}}
@@ -75,7 +80,7 @@ video{width:100%;max-width:1296px;border-radius:6px;background:#000;display:bloc
   </div>
   <div>
     <h2>Score per video</h2>
-    <p class="soft">How well the detector separates our labelled hallucination from normal moving objects in that video (AUROC, step <span class="stepn"></span>). The dashed line is chance (0.5). Click a name to see the video.</p>
+    <p class="soft">How well the detector separates our labelled hallucination from normal moving objects in that video (AUROC, step <span class="stepn"></span>). Each video is scored by a detector trained on every <i>other</i> scene. The dashed line is chance (0.5). Click a name to see the video.</p>
     <div class="bars" id="bars"></div>
   </div>
 </div></section>
@@ -87,24 +92,31 @@ video{width:100%;max-width:1296px;border-radius:6px;background:#000;display:bloc
     <div class="stop"><h3>1. Input</h3><p>One first frame and a text prompt from PhyGround, a physics benchmark whose Cosmos videos people have already rated.</p></div>
     <div class="stop"><h3>2. Generation</h3><p>Cosmos-Predict2.5 2B turns noise into 93 frames in 36 denoising steps. At step <span class="stepn"></span> we record the output of all 28 transformer blocks.</p></div>
     <div class="stop"><h3>3. Tokens</h3><p>The model works on patches, not pixels: one token = 16&times;16 pixels over 4 frames, 3,520 tokens per moment. Each token carries 2,048 numbers per block (we keep 256).</p></div>
-    <div class="stop det"><h3>4. Detector</h3><p>A linear classifier reads which way each token's vector points at blocks 4, 8, 12, 16, 20, 24. Trained on tokens in our green boxes (hallucinated) against normal moving objects and background.</p></div>
+    <div class="stop det"><h3>4. Detector</h3><p>A linear classifier reads which way each token's vector points in all 28 blocks, plus 3 numbers of how much that patch moves in the video. Trained on tokens in our green boxes (hallucinated) against normal moving objects and background.</p></div>
     <div class="stop"><h3>5. Map</h3><p>Each token's score is compared with normal moving objects from training. Red = more unusual than 99% of them. A timeline under each video shows how much of every frame is red.</p></div>
   </div>
   <h3 style="margin-top:26px">What the detector is trained on, in one frame</h3>
   <p>Every 16&times;16 patch is one example. Green patches (inside our label box, on its frames) are taught as &ldquo;hallucination&rdquo;; blue patches on objects that move normally and yellow random background patches are taught as &ldquo;normal&rdquo;; grey outlines are left out; everything else is not used. The box is coarse: some table inside it is also taught as hallucination.</p>
   <img src="training_tokens.png" alt="One domino frame with its patches coloured by their role in training" loading="lazy">
   <div class="two" style="margin-top:26px">
-    <div class="panel" style="background:var(--bg)"><h3>Testing is always on unseen videos</h3><p style="margin:0"><b>Same scene</b>: balls and domino were each generated with 4 random seeds; the detector for one video is trained on the other 7. <b>New scene</b>: a PhyGround input it never saw in any form; trained on every other video.</p></div>
+    <div class="panel" style="background:var(--bg)"><h3>Testing is always on unseen scenes</h3><p style="margin:0">The detector for a video is trained on every other scene, never on this one (for balls and domino, none of the 4 seeds). The results table uses 5 groups of scenes: each group is held out once, so every scene is tested exactly once.</p></div>
     <div class="panel" style="background:var(--bg)"><h3>Reading AUROC</h3><p style="margin:0">Pick one hallucinated token and one normal moving-object token: AUROC is how often the hallucinated one scores higher. 0.5 = coin flip, 0.7 = useful hint, 0.9 = reliable, 1.0 = perfect.</p></div>
   </div>
 </div></section>
 
 <section class="band"><div class="wrap">
+  <h2>Latest results: which detector works best</h2>
+  <p>Averages over the new scenes, each tested once by a detector that never saw it. <b>Pairs score</b> (AUROC): pick one hallucinated and one normal moving patch; how often the hallucinated one scores higher. <b>As a yes/no classifier</b> (cut-off set on the training scenes): the share of hallucinated patches caught, the share of normal moving patches wrongly flagged, and of the flagged patches how many really are hallucinated.</p>
+  <div style="overflow-x:auto"><table id="compare"></table></div>
+  <p class="soft" style="margin-top:10px">Not 80% accuracy: normal patches outnumber hallucinated ones about 20 to 1, so plain accuracy would reward a detector that never says &ldquo;hallucination&rdquo;. The spread between scenes is wide (best near 0.99, worst near 0.58), and ~37 labelled events are behind these numbers.</p>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--rule)"><div class="wrap">
   <h2 id="when-title">When in the generation is the mistake readable?</h2>
-  <p>Same detector, trained and tested at different denoising steps (of 36), balls and domino videos. AUROC against normal moving objects.</p>
+  <p>The all-28-blocks detector (without motion), trained and tested at different denoising steps (of 36), new scenes. AUROC against normal moving objects. For comparison, pixel motion of the <i>finished</i> video scores <span id="motion-ref"></span>.</p>
   <div class="two">
     <div class="bars" id="steps"></div>
-    <div><p>Step 1 is almost pure noise, yet the detector already does better than chance: the model's first pass leans toward the error. By step 15 the signal is nearly as strong as it will get, long before the frames look finished.</p><p class="soft">The figure below shows the same thing as pictures: each row is one labelled hallucination, each column a denoising step; the background is the model's guess of the final frame at that step.</p></div>
+    <div><p>Step 1 is almost pure noise, yet the detector already does about as well as pixel motion on the finished video: the model's first pass leans toward the error. By step 15 the signal is as strong as it gets, long before the frames look finished.</p><p class="soft">The figure below shows the same thing as pictures for the first scenes (balls, domino), with the first detector: each row is one labelled hallucination, each column a denoising step; the background is the model's guess of the final frame at that step.</p></div>
   </div>
   <img src="fig5_maps.png" alt="Grid of predicted frames per hallucination and denoising step, with the detector's red map and the green label box" style="margin-top:18px" loading="lazy">
 </div></section>
@@ -116,8 +128,7 @@ video{width:100%;max-width:1296px;border-radius:6px;background:#000;display:bloc
   <p class="soft">Under each video: a timeline of the whole clip. Red bars = how much of that frame the detector flags (scaled to the clip's peak); green shading = the frames we labelled as hallucination, grey = left out; the black line follows the video. A good detector puts its red bars inside the green shading. Scattered single red squares are noise.</p>
   <div class="filters" role="group" aria-label="Filter videos">
     <button id="f-all" data-f="all" aria-pressed="true">All</button>
-    <button id="f-seen" data-f="seen" aria-pressed="false">Same scene</button>
-    <button id="f-new" data-f="new" aria-pressed="false">New scenes</button>
+    <button id="f-hall" data-f="hallucinated" aria-pressed="false">Hallucinated</button>
     <button id="f-clean" data-f="clean" aria-pressed="false">Clean videos</button>
   </div>
   <div id="exhibits"></div>
@@ -132,39 +143,43 @@ const id = v => "v-" + v.file.replace(/\W/g, "-");
 const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
 const step = D.step;
 document.querySelectorAll(".stepn").forEach(e => e.textContent = step);
-const row = D.by_step.find(r => r.step === step) || {};
 const vids = D.videos;
 const scored = vids.filter(v => v.auc != null);
-const seen = scored.filter(v => v.scene === "seen"), fresh = scored.filter(v => v.scene === "new");
-const mSeen = row["leave-one-out vs moving"], mCross = row["cross-scene vs moving"], mNew = mean(fresh.map(v => v.auc));
-const good = fresh.filter(v => v.auc >= 0.7).length;
+const C = Object.fromEntries(D.compare.map(r => [r.detector, r]));
+const best = C["all 28, step 20 + motion"], motion = C["motion"];
+const pct = x => x == null ? "–" : Math.round(x * 100) + "%";
+const good = scored.filter(v => v.auc >= 0.7).length;
 document.getElementById("answer").textContent =
-  `Yes, on scenes the detector has seen: it ranks a hallucinated patch above a normal moving object ${Math.round(mSeen * 100)}% of the time. ` +
-  `On scenes it has never seen, only partly: ${f2(mNew)} on average, with ${good} of ${fresh.length} new scenes at 0.7 or better. Large objects that appear or get replaced are found; subtle colour and shape changes are not.`;
+  `Partly. On ${best.scenes} scenes it never saw, the best detector ranks a hallucinated patch above a normal moving one ${Math.round(best["vs moving"] * 100)}% of the time (pixel motion alone: ${Math.round(motion["vs moving"] * 100)}%). ` +
+  `As a yes/no detector it catches ${pct(best.caught)} of hallucinated patches and wrongly flags ${pct(best["moving flagged"])} of normal moving ones. ${good} of ${scored.length} videos score 0.7 or better.`;
 document.getElementById("figs").innerHTML = [
-  [mSeen, "same scene, other seed", "key"],
-  [mCross, "trained on balls, tested on domino (and back)", ""],
-  [mNew, `${fresh.length} new scenes, average`, ""],
-].map(([x, t, k]) => `<div class="fig-n ${k}"><b>${f2(x)}</b><span>${esc(t)}</span></div>`).join("");
+  [f2(best["vs moving"]), "pairs score, new scenes (all 28 blocks + motion)", "key"],
+  [f2(motion["vs moving"]), "pixel motion alone", ""],
+  [pct(best.caught), "hallucinated patches caught", ""],
+  [pct(best["moving flagged"]), "normal moving patches wrongly flagged", ""],
+].map(([x, t, k]) => `<div class="fig-n ${k}"><b>${x}</b><span>${esc(t)}</span></div>`).join("");
+const names = {"motion": "Pixel motion only (3 numbers)", "blocks 4-24, step 20": "Activations, blocks 4–24", "blocks 4-24, step 20 + motion": "Activations, blocks 4–24 + motion",
+  "deep 20-27, step 20": "Activations, deep blocks 20–27", "all 28, step 20": "Activations, all 28 blocks", "all 28, step 20 + motion": "Activations, all 28 blocks + motion"};
+document.getElementById("compare").innerHTML = `<thead><tr><th>Detector</th><th>Pairs score</th><th>Caught</th><th>Moving flagged</th><th>Flagged that are hallucinated</th></tr></thead><tbody>` +
+  D.compare.map(r => `<tr class="${r === best ? "best" : ""}"><td>${esc(names[r.detector] || r.detector.replace(/lstm/i, "Time LSTM"))}</td><td>${f2(r["vs moving"])}</td><td>${pct(r.caught)}</td><td>${pct(r["moving flagged"])}</td><td>${pct(r["flagged that are hallucinated"])}</td></tr>`).join("") + "</tbody>";
+document.getElementById("motion-ref").textContent = f2(motion["vs moving"]);
 
 const bar = (label, x, colour, target) => `<span class="lab" ${target ? `data-go="${target}"` : ""} title="${esc(label)}">${esc(label)}</span>` +
   `<span class="track"><i style="width:${x == null ? 0 : Math.max(0, (x - 0.5) / 0.5 * 100)}%;background:${colour}"></i></span><span class="val">${f2(x)}</span>`;
 const group = (title, list) => `<span class="lab head">${esc(title)}</span><span></span><span></span>` +
   list.slice().sort((a, b) => b.auc - a.auc).map(v => bar(v.name, v.auc, v.auc >= 0.7 ? "var(--ink)" : "var(--grey)", id(v))).join("");
-document.getElementById("bars").innerHTML = group("Same scene (balls, domino)", seen) + group("New scenes", fresh) +
+document.getElementById("bars").innerHTML = group("PhyGround scan", scored.filter(v => v.group !== "first scenes")) + group("First scenes (balls, domino)", scored.filter(v => v.group === "first scenes")) +
   `<span></span><span class="axis"><span>0.5 chance</span><span>0.75</span><span>1.0</span></span><span></span>`;
 
-document.getElementById("steps").innerHTML = D.by_step.slice().sort((a, b) => a.step - b.step).map(r =>
-  `<span class="lab head">step ${r.step}</span><span></span><span></span>` +
-  bar("same scene", r["leave-one-out vs moving"], "var(--ink)") + bar("other scene", r["cross-scene vs moving"], "var(--grey)")).join("") +
+document.getElementById("steps").innerHTML = D.by_step.map(r => bar(`step ${r.detector.split("step ")[1]}`, r["vs moving"], "var(--ink)")).join("") +
   `<span></span><span class="axis"><span>0.5</span><span>0.75</span><span>1.0</span></span><span></span>`;
 
-const kind = v => v.events.length ? v.scene : "clean";
+const kind = v => v.events.length ? "hallucinated" : "clean";
 const range = f => f[0] === f[1] ? `frame ${f[0]}` : `frames ${f[0]}–${f[1]}`;
 document.getElementById("exhibits").innerHTML = vids.slice().sort((a, b) => (kind(a) === "clean") - (kind(b) === "clean") || (b.auc ?? 0) - (a.auc ?? 0)).map(v => {
   const ev = v.events.filter(e => e.frames && e.box).map(e => `<li><b>${esc(e.type)}</b>, ${range(e.frames)}: ${esc(e.description)}</li>`).join("");
   const ig = (v.ignore || []).map(r => `<li class="soft">left out, ${range(r.frames)}: ${esc(r.description)}</li>`).join("");
-  const tag = kind(v) === "clean" ? "clean: no hallucination" : v.scene === "seen" ? "same scene" : "new scene";
+  const tag = kind(v) === "clean" ? "clean: no hallucination" : v.group;
   return `<article class="ex" id="${id(v)}" data-k="${kind(v)}"><header><h3>${esc(v.name)}</h3><span class="tag">${tag}</span>` +
     (v.auc != null ? `<span class="auc">AUROC ${f2(v.auc)}</span>` : "") + `</header>` +
     (v.prompt ? `<p class="soft">Prompt: ${esc(v.prompt)}</p>` : "") +

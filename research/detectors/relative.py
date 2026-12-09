@@ -23,8 +23,8 @@ from research.data.paths import CACHE, RESULTS
 from research.detectors import first_scenes as four
 from research.detectors import scan
 from research.detectors.shortcut import surface_features
+from research.detectors.videos import STEP, sources
 from research.probe.linear_probe import auroc, train_probe
-from research.views.review.videos import STEP, sources
 
 OUT = RESULTS / "relative"
 FEATURES = CACHE / "relative_features"
