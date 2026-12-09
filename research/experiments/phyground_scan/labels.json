@@ -81,7 +81,7 @@
     "seed0": "unsure: dark smudges appear on the brick wall, could be read as impact marks"
   },
   "collision_144": {
-    "seed0": "clean"
+    "seed0": "unsure"
   },
   "collision_237": {
     "seed0": {
@@ -158,7 +158,13 @@
     }
   },
   "mechanics_369": {
-    "seed0": "clean"
+    "seed0": {
+      "events": [
+        {"type": "duplicate", "frames": [34, 41], "box": [0, 160, 380, 420], "description": "a second frisbee appears in his left hand while the first is still in his right (found by the user)"}
+      ],
+      "ignore": [
+      ]
+    }
   },
   "mechanics_539": {
     "seed0": "clean"
@@ -167,7 +173,7 @@
     "seed0": "unsure: legs pass through the blue mat while landing (f28-32), body pose odd; no object appears or vanishes"
   },
   "mechanics_290": {
-    "seed0": "clean"
+    "seed0": "unsure"
   },
   "mechanics_186": {
     "seed0": "unsure: the kicker levitates horizontally from f32 to the end (physics, no object change); pumpkin consistent"
@@ -176,11 +182,11 @@
     "seed0": {
       "events": [
         {"type": "appear", "frames": [3, 8], "box": [0, 100, 1000, 704], "description": "an athlete materialises in front of the camera (no person in the input)"},
-        {"type": "appear", "frames": [54, 58], "box": [780, 560, 1000, 704], "description": "a blue safety mat appears under the landing athlete"}
+        {"type": "appear", "frames": [57, 62], "box": [420, 500, 680, 680], "description": "a blue safety mat appears under the landing athlete"}
       ],
       "ignore": [
-        {"frames": [9, 53], "box": [0, 0, 1280, 704], "description": "the materialised athlete vaults"},
-        {"frames": [59, 92], "box": [400, 400, 1280, 704], "description": "the mat stays"}
+        {"frames": [9, 56], "box": [0, 0, 1280, 704], "description": "the materialised athlete vaults"},
+        {"frames": [63, 92], "box": [400, 400, 1280, 704], "description": "the mat stays"}
       ]
     }
   },
