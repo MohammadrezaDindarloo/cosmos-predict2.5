@@ -227,10 +227,10 @@
   "mechanics_257": {
     "seed0": {
       "events": [
-        {"type": "morph", "frames": [52, 62], "box": [620, 120, 880, 380], "description": "her face flips to the other side of the head (spotted by the user)"}
+        {"type": "morph", "frames": [52, 62], "box": [600, 100, 900, 520], "description": "her face flips to the other side of the head and the torso jumps abruptly to a new pose (spotted by the user)"}
       ],
       "ignore": [
-        {"frames": [63, 92], "box": [560, 40, 960, 420], "description": "the head keeps the flipped face"}
+        {"frames": [63, 92], "box": [560, 40, 960, 560], "description": "head and torso keep the flipped orientation"}
       ]
     }
   },
