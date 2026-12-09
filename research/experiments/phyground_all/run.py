@@ -8,6 +8,7 @@ while the disk has room (MIN_FREE, MAX_GB), so a shared scratch filesystem is ne
 
     python -m research.experiments.phyground_all.run --list                 # the inputs, in order
     python -m research.experiments.phyground_all.run --shard 3 --shards 8   # inputs 3, 11, 19, ...; skips done ones
+    ... --work /disk/scratch/me/job      # record on the node's local disk, move each finished input to OUT
 On Slurm the shard comes from the job array (SLURM_ARRAY_TASK_ID / _COUNT): see research/cluster/.
 Output: outputs/research/phyground_all/<stem>/seed0/
 """
@@ -47,6 +48,23 @@ def while_room(stems: list[str]):
         yield stem
 
 
+def staged(stems, work: Path):
+    """The stems not finished in OUT, each recorded in `work` and moved to OUT once the next one is asked
+    for (record() iterates lazily), so the shared filesystem only sees whole finished files."""
+    previous = None
+    for stem in stems:
+        if previous:
+            shutil.move(work / previous, OUT / previous)
+            previous = None
+        if (OUT / stem / f"seed{SEED}" / "activations.pt").exists():
+            continue
+        shutil.rmtree(OUT / stem, ignore_errors=True)  # an unfinished copy from an interrupted move
+        previous = stem
+        yield stem
+    if previous:
+        shutil.move(work / previous, OUT / previous)
+
+
 def inputs() -> list[str]:
     """PhyGround inputs not run on the PC, lowest human persistence score first."""
     done = set(FIRST) | set(lowest_persistence(COUNT))
@@ -58,6 +76,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--list", action="store_true", help="print the inputs and exit")
     parser.add_argument("--shard", type=int, default=int(os.environ.get("SLURM_ARRAY_TASK_ID", 0)))
+    parser.add_argument("--work", type=Path, help="record here (node-local disk) and move finished inputs to OUT")
     parser.add_argument("--shards", type=int, default=int(os.environ.get("SLURM_ARRAY_TASK_COUNT", 1)))
     args = parser.parse_args()
     stems = inputs()
@@ -67,7 +86,11 @@ def main():
     mine = stems[args.shard :: args.shards]
     print(f"shard {args.shard}/{args.shards}: {len(mine)} inputs", flush=True)
     OUT.mkdir(parents=True, exist_ok=True)
-    record(OUT, STEPS, DIM, while_room(mine), [SEED])
+    if args.work:
+        args.work.mkdir(parents=True, exist_ok=True)
+        record(args.work, STEPS, DIM, staged(while_room(mine), args.work), [SEED])
+    else:
+        record(OUT, STEPS, DIM, while_room(mine), [SEED])
 
 
 if __name__ == "__main__":

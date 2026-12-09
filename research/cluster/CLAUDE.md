@@ -9,8 +9,9 @@ activations, to find where and when the model hallucinates. On the cluster you o
 ## Rules (on top of the cluster's own CLAUDE.md one folder up)
 - Never edit Cosmos files (everything outside `research/`). Edit `research/` only if the task says so,
   and never commit or push unless told to.
-- Everything heavy goes through Slurm (`research/cluster/record.sbatch`); the login node is only for
-  `git`, `uv sync`, `sbatch`, `squeue`, reading logs.
+- Everything heavy goes through Slurm; the login node is only for `git`, `sbatch`, `squeue`, `scancel`,
+  reading single log files (and `uv sync` on dmog). Never scan the shared filesystem recursively
+  (`du`, `find`, `ls -R` over `~` or `$COSMOS_SCRATCH`): on mlp it loads the head node and Lustre for everyone.
 - Keep the cluster clean: this project owns exactly the paths in **Footprint** below. Create
   nothing anywhere else (no files in `~`, `~/repos`, the scratch top level, no new conda envs
   or global installs); temporary files go to the job's `$TMPDIR` or under `$COSMOS_SCRATCH/tmp` and are
@@ -25,15 +26,23 @@ activations, to find where and when the model hallucinates. On the cluster you o
         dmog ~/sharedscratch/cosmos-predict2.5/    mlp ~/cosmos-predict2.5-data/
         outputs/research/...              inputs (sources/phyground) and recordings (phyground_all)
         hf-cache/                         model weights, copied from the PC
-        ffmpeg6/                          conda-forge FFmpeg 6 for decord
+        ffmpeg6/                          conda-forge FFmpeg 6 for decord (dmog)
+        node-env.tar                      mlp: venv + Python + FFmpeg 6 in one file (setup_node.sbatch)
+    mlp compute nodes, /disk/scratch/$USER/ (node-local disk, used only by jobs):
+        cosmos-env/                       node-env.tar unpacked + the weights; reused by later jobs on the node
+        cosmos-job-<jobid>/               one job's work folder, deleted when the job exits
     ~/.cache/uv                           uv's download cache (shared with other uv projects)
 `git status` stays empty: `outputs` and `logs/` are in `.git/info/exclude`.
 Remove everything: `rm -rf ~/repos/cosmos-predict2.5 $COSMOS_SCRATCH` (only when the user asks, after
 collecting). Conda installs use `CONDA_PKGS_DIRS=$COSMOS_SCRATCH/tmp/pkgs` and delete that folder after,
 so no download cache is left elsewhere (on dmog an older 2.3 GB cache in ~/miniconda3/pkgs stays: the
-user decided to keep it for now).
+user decided to keep it for now). On mlp also run `cleanup_node.sbatch` on every node used (see its header).
 
 ## Setup (once per cluster; skip the steps already done)
+mlp: its home is a slow shared Lustre, so nothing is built there: only the light steps below (`mkdir`, `ln`,
+`.git/info/exclude`), then `sbatch --partition=ICF-Free --gres=gpu:nvidia_l40s:1 research/cluster/setup_node.sbatch`
+builds the environment on a compute node into `$COSMOS_SCRATCH/node-env.tar`; record jobs use `NODE_LOCAL=1`.
+dmog:
     cd ~/repos/cosmos-predict2.5
     uv sync --extra=cu130                         # Python 3.13, torch 2.9 + CUDA 13 wheels
     source research/cluster/env.sh                # sets $COSMOS_SCRATCH
