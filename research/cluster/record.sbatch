@@ -1,5 +1,5 @@
 #!/bin/bash
-# One array task = one shard of experiments/phyground_all (~13 min per input on an RTX 5090, ~27 on an A40).
+# One array task = one shard of research/data/cluster.py (~13 min per input on an RTX 5090, ~27 on an A40).
 # The 195 inputs are split into 24 shards; each cluster takes its own shards (no shared disk between them):
 #   dmog: sbatch --array=0-11 --export=ALL,SHARDS=24 research/cluster/record.sbatch
 #   mlp:  sbatch --array=12-23%4 --export=ALL,SHARDS=24,NODE_LOCAL=1 --partition=ICF-Free --gres=gpu:nvidia_l40s:1 research/cluster/record.sbatch
@@ -38,5 +38,5 @@ if [ "${NODE_LOCAL:-0}" = 1 ]; then
 fi
 source research/cluster/env.sh
 nvidia-smi -L
-python -m research.experiments.phyground_all.run --shard "$SLURM_ARRAY_TASK_ID" --shards "${SHARDS:-$SLURM_ARRAY_TASK_COUNT}" "${WORK[@]}" &
+python -m research.data.cluster --shard "$SLURM_ARRAY_TASK_ID" --shards "${SHARDS:-$SLURM_ARRAY_TASK_COUNT}" "${WORK[@]}" &
 wait $!  # in the background so the EXIT trap also runs when Slurm stops the job

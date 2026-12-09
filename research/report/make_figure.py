@@ -18,10 +18,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import torch
 
-from research.experiments.locality_test.analyze import relative_change
+from research.archive.locality_test.analyze import relative_change
+from research.data.paths import ARCHIVE
 from research.probe.token_grid import FRAMES_PER_TOKEN, pixel_box_to_tokens
 
-RUNS = Path("outputs/research/locality_test")
+RUNS = ARCHIVE / "locality_test"
 OUT = Path(__file__).parent / "fig_locality.pdf"
 SHOW_T = [0, 6, 23]  # token time slots (t=0 is the input image, t=23 the last frames)
 STEP, BLOCKS = 0, [0, 27]

@@ -17,7 +17,7 @@ def random_projection(dim: int, seed: int = 0) -> torch.Tensor:
     """Fixed random matrix (2048, dim) that compresses a token to `dim` numbers.
 
     Distances and angles between tokens are kept up to ~1/sqrt(dim) (Johnson-Lindenstrauss);
-    see research/experiments/phyground/compression_check.py. The same seed gives the same matrix,
+    see research/archive/phyground/compression_check.py. The same seed gives the same matrix,
     so videos recorded with the same (dim, seed) can be compared directly.
     """
     gen = torch.Generator().manual_seed(seed)

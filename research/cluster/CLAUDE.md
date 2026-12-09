@@ -24,7 +24,7 @@ activations, to find where and when the model hallucinates. On the cluster you o
     ~/repos/cosmos-predict2.5/            the repo; .venv (uv), logs/slurm/; outputs -> $COSMOS_SCRATCH/outputs
     $COSMOS_SCRATCH (set by research/cluster/env.sh):
         dmog ~/sharedscratch/cosmos-predict2.5/    mlp ~/cosmos-predict2.5-data/
-        outputs/research/...              inputs (sources/phyground) and recordings (phyground_all)
+        outputs/research/...              inputs (data/sources/phyground) and recordings (phyground_all)
         hf-cache/                         model weights, copied from the PC
         ffmpeg6/                          conda-forge FFmpeg 6 for decord (dmog)
         node-env.tar                      mlp: venv + Python + FFmpeg 6 in one file (setup_node.sbatch)
@@ -48,14 +48,17 @@ dmog:
     source research/cluster/env.sh                # sets $COSMOS_SCRATCH
     mkdir -p logs/slurm $COSMOS_SCRATCH/outputs && ln -sfn $COSMOS_SCRATCH/outputs outputs
     printf 'outputs\nlogs/\n' >> .git/info/exclude
-    ls outputs/research/sources/phyground/first_images | wc -l    # 250: the inputs, copied from the PC
+    ls outputs/research/data/sources/phyground/first_images | wc -l    # 250: the inputs, copied from the PC
+Moving to a checkout where the recorder is `research/data/cluster.py` (it was `experiments/phyground_all/run.py`):
+the inputs moved too, so with no job of ours running: `mkdir -p outputs/research/data && mv outputs/research/sources
+outputs/research/data/sources` (a rename, no copy). Recordings stay in `outputs/research/phyground_all`.
 `decord` needs FFmpeg 6 shared libraries (`libavformat.so.60`). If `python -c "import decord"` fails
 for that reason, install FFmpeg 6 at user level into `$COSMOS_SCRATCH/ffmpeg6` (conda-forge `ffmpeg=6`;
 `env.sh` adds its `lib/` to `LD_LIBRARY_PATH`). On the login node `import decord` still fails (no `libcuda.so.1`):
 check it inside a GPU job.
 
 ## Jobs
-    python -m research.experiments.phyground_all.run --list       # the 195 inputs (login node is fine)
+    python -m research.data.cluster --list       # the 195 inputs (login node is fine)
     sbatch --array=0 --export=ALL,SHARDS=195 research/cluster/record.sbatch   # test: input 0 alone
 The 195 inputs are 24 shards; each cluster records its own (they share no disk), see the commands at
 the top of `record.sbatch`: dmog shards 0-11 (2 GPUs per user), mlp shards 12-23 (L40S, ICF-Free).
@@ -64,7 +67,7 @@ A finished input has `outputs/research/phyground_all/<stem>/seed0/activations.pt
 same array after a crash or time-out is safe. Logs: `logs/slurm/`.
 
 ## Storage: never fill the shared disk, delete after collecting
-- One input is ~4.6 GB; all 195 are ~0.9 TB, split over two clusters. `phyground_all/run.py` checks before
+- One input is ~4.6 GB; all 195 are ~0.9 TB, split over two clusters. `research/data/cluster.py` checks before
   every input and stops when the filesystem has <10% free or this project holds 1.1 TB. Never raise
   those limits, never copy recordings around on the cluster, and report the free space in every report
   (`df -h $COSMOS_SCRATCH`, `du -sh $COSMOS_SCRATCH`).
