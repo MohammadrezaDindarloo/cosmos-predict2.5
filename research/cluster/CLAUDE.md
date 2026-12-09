@@ -14,7 +14,9 @@ activations, to find where and when the model hallucinates. On the cluster you o
 - Large data lives on scratch, not in the home quota: `outputs/` in this repo is a symlink to
   `~/sharedscratch/cosmos-predict2.5/outputs`, and model weights go to `$HF_HUB_CACHE` (set by
   `research/cluster/env.sh`).
-- Never print, copy or move the Hugging Face token (`~/.cache/huggingface/token`).
+- There is no Hugging Face token on the cluster: the weights were copied from the PC into
+  `$HF_HUB_CACHE` and jobs run with `HF_HUB_OFFLINE=1`. If a file is missing, report it; do not
+  log in to Hugging Face.
 
 ## Setup (once per cluster; skip the steps already done)
     cd ~/repos/cosmos-predict2.5

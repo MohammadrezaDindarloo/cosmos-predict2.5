@@ -6,7 +6,7 @@
     fig3_video_time.png  detector score at each event's place, per slot    (when in the video?)
     fig4_shared.png      same hallucination direction in both scenes?
     fig6_visible.jpg     each event cropped from the model's predicted video at every step (when is it visible?)
-    fig5_maps.png        detector map on the predicted frame, per event and step (what it looks like)
+    _maps.png        detector map on the predicted frame, per event and step (what it looks like)
 
     python -m research.experiments.four_steps.figures
 """
@@ -176,7 +176,7 @@ def fig_maps(videos: list[Video]):
         print(f"maps step {step} done", flush=True)
     fig.suptitle("Detector map on the model's predicted frame at the event (green box = label; red = more unusual than 80-100% of normal moving objects)", x=0.01, y=1.0, ha="left")
     fig.tight_layout()
-    fig.savefig(ANALYSIS / "fig5_maps.png", dpi=130, bbox_inches="tight")
+    fig.savefig(ANALYSIS / "_maps.png", dpi=130, bbox_inches="tight")
 
 
 def fig_visible():
