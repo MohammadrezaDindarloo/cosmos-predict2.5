@@ -370,7 +370,7 @@
   "mechanics_236": {
     "seed0": {
       "events": [
-        {"type": "morph", "frames": [18, 24], "box": [380, 180, 840, 540], "description": "the jumping thrower turns into the flying discus blob and is never seen again"}
+        {"type": "morph", "frames": [18, 24], "box": [380, 180, 900, 560], "description": "the jumping thrower turns into the flying discus blob and is never seen again"}
       ],
       "ignore": [
         {"frames": [25, 92], "box": [500, 200, 1280, 704], "description": "the blob crashes into the sand"}
