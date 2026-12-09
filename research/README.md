@@ -15,6 +15,10 @@ research/
 │   └── token_grid.py           pixel <-> token mapping (1 token = 16x16 px x ~4 frames)
 ├── report/                     one-page IEEE paper: the idea + locality test (main.tex, make_figure.py)
 ├── literature/                 survey of hallucination datasets, benchmarks and detection methods
+├── cluster/                    recording on a Slurm cluster (dmog), driven by its Claude Code agent
+│   ├── CLAUDE.md               setup and job rules for that agent
+│   ├── env.sh                  cosmos_env.sh for the cluster (CUDA 13 wheels, weights on scratch)
+│   └── record.sbatch           one array task = one shard of phyground_all
 └── experiments/
     ├── pilot/pilot.jsonl       first hallucination pilot (juggling + bus terminal, 3 seeds)
     ├── locality_test/          does editing an image region change only its tokens?
@@ -42,12 +46,14 @@ research/
     │   ├── dataset.py          token trajectories (hallucinated / moving / random tokens), 256-dim
     │   ├── analyze.py          detectors and probes, tested on unseen videos and the other scene
     │   └── figures.py          the result figures
-    └── phyground_scan/         videos only for 50 more PhyGround inputs: which ones hallucinate?
-        ├── run.py              generation (seed 0, lowest PhyGround persistence first)
-        ├── sheets.py           8-frame contact sheet per video, for screening by eye
-        ├── record.py           stage 2: hallucinated (+ a few clean) inputs again, same seed, recorded (256-dim)
-        ├── analyze.py          stage 3: detector on unseen scenes (leave-one-scene-out, transfer, per event)
-        └── labels.json         screening result: clean / unsure / events + ignore regions
+    ├── phyground_scan/         videos only for 50 more PhyGround inputs: which ones hallucinate?
+    │   ├── run.py              generation (seed 0, lowest PhyGround persistence first)
+    │   ├── sheets.py           8-frame contact sheet per video, for screening by eye
+    │   ├── record.py           stage 2: hallucinated (+ a few clean) inputs again, same seed, recorded (256-dim)
+    │   ├── analyze.py          stage 3: detector on unseen scenes (leave-one-scene-out, transfer, per event)
+    │   └── labels.json         screening result: clean / unsure / events + ignore regions
+    └── phyground_all/
+        └── run.py              the other 195 PhyGround inputs, recorded like stage 2, sharded for a cluster
 ```
 
 Outputs go to `outputs/research/...` (git-ignored).

@@ -87,7 +87,7 @@
     "seed0": {
       "events": [
         {"type": "vanish", "frames": [8, 12], "box": [200, 80, 460, 320], "description": "the batter's bat shrinks and disappears"},
-        {"type": "duplicate", "frames": [15, 18], "box": [620, 360, 860, 600], "description": "the ball doubles: one at hand height, one on the ground"}
+        {"type": "duplicate", "frames": [18, 20], "box": [560, 300, 880, 600], "description": "the ball doubles: one at hand height, one on the ground"}
       ],
       "ignore": [
         {"frames": [13, 92], "box": [0, 150, 1280, 704], "description": "bat comes back later, two balls keep moving"}
