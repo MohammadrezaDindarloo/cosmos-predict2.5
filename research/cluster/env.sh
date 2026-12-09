@@ -5,7 +5,8 @@ source .venv/bin/activate
 _CU13="$(python -c 'import nvidia, os; print(os.path.join(nvidia.__path__[0], "cu13"))')"
 export CUDA_HOME="$_CU13"
 export LD_LIBRARY_PATH="$_CU13/lib${FFMPEG_LIB:+:$FFMPEG_LIB}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-export HF_HUB_CACHE="${HF_HUB_CACHE:-$HOME/sharedscratch/hf-cache}"
+_SCRATCH="$HOME/sharedscratch/cosmos-predict2.5"  # everything big lives under this one folder
+export HF_HUB_CACHE="${HF_HUB_CACHE:-$_SCRATCH/hf-cache}"
 export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"  # weights were copied from the PC: no token on the cluster
 export PYTORCH_ALLOC_CONF=expandable_segments:True
-unset _CU13
+unset _CU13 _SCRATCH

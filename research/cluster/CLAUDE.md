@@ -11,12 +11,24 @@ activations, to find where and when the model hallucinates. On the cluster you o
   and never commit or push unless told to.
 - Everything heavy goes through Slurm (`research/cluster/record.sbatch`); the login node is only for
   `git`, `uv sync`, `sbatch`, `squeue`, reading logs.
-- Large data lives on scratch, not in the home quota: `outputs/` in this repo is a symlink to
-  `~/sharedscratch/cosmos-predict2.5/outputs`, and model weights go to `$HF_HUB_CACHE` (set by
-  `research/cluster/env.sh`).
+- Keep the cluster clean: this project owns exactly the paths in **Footprint** below. Create
+  nothing anywhere else (no files in `~`, `~/repos`, `~/sharedscratch` top level, no new conda envs
+  or global installs); temporary files go to the job's `$TMPDIR` or under `$SCRATCH/tmp` and are
+  deleted when done. If something new is needed, put it under `$SCRATCH` and add it to Footprint.
 - There is no Hugging Face token on the cluster: the weights were copied from the PC into
   `$HF_HUB_CACHE` and jobs run with `HF_HUB_OFFLINE=1`. If a file is missing, report it; do not
   log in to Hugging Face.
+
+## Footprint (everything this project has on the cluster)
+    ~/repos/cosmos-predict2.5/            the repo; .venv (uv), logs/slurm/; outputs -> $SCRATCH/outputs
+    $SCRATCH = ~/sharedscratch/cosmos-predict2.5/   (only a name in this file, not a variable)
+        outputs/research/...              inputs (sources/phyground) and recordings (phyground_all)
+        hf-cache/                         model weights, copied from the PC
+        ffmpeg6/                          conda-forge FFmpeg 6 for decord
+    ~/.cache/uv                           uv's download cache (shared with other uv projects)
+`git status` stays empty: `outputs` and `logs/` are in `.git/info/exclude`.
+Remove everything: `rm -rf ~/repos/cosmos-predict2.5 ~/sharedscratch/cosmos-predict2.5` (only when
+the user asks, after copying the recordings off).
 
 ## Setup (once per cluster; skip the steps already done)
     cd ~/repos/cosmos-predict2.5
@@ -25,9 +37,9 @@ activations, to find where and when the model hallucinates. On the cluster you o
     ln -sfn ~/sharedscratch/cosmos-predict2.5/outputs outputs
     ls outputs/research/sources/phyground/first_images | wc -l    # 250: the inputs, copied from the PC
 `decord` needs FFmpeg 6 shared libraries (`libavformat.so.60`). If `python -c "import decord"` fails
-for that reason, install FFmpeg 6 at user level (e.g. micromamba into `~/sharedscratch/ffmpeg6`) and
-export `FFMPEG_LIB=<that env>/lib` before sourcing `research/cluster/env.sh` (add the export to the
-sbatch file's environment, not to `env.sh`).
+for that reason, install FFmpeg 6 at user level into `$SCRATCH/ffmpeg6` (conda-forge; `record.sbatch` exports
+`FFMPEG_LIB=$SCRATCH/ffmpeg6/lib`). On the login node `import decord` still fails (no `libcuda.so.1`):
+check it inside a GPU job.
 
 ## Jobs
     python -m research.experiments.phyground_all.run --list       # the 195 inputs (login node is fine)

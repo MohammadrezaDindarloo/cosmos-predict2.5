@@ -11,7 +11,7 @@
 #SBATCH --time=12:00:00
 #SBATCH --output=logs/slurm/%x-%A_%a.out
 set -euo pipefail
-export FFMPEG_LIB="${FFMPEG_LIB:-$HOME/sharedscratch/ffmpeg6/lib}"  # FFmpeg 6 for decord (conda-forge, user level)
+export FFMPEG_LIB="${FFMPEG_LIB:-$HOME/sharedscratch/cosmos-predict2.5/ffmpeg6/lib}"  # FFmpeg 6 for decord (conda-forge, user level)
 source research/cluster/env.sh
 nvidia-smi -L
 python -m research.experiments.phyground_all.run --shard "$SLURM_ARRAY_TASK_ID" --shards "${SHARDS:-$SLURM_ARRAY_TASK_COUNT}"
