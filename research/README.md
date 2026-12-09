@@ -45,6 +45,7 @@ research/
     └── phyground_scan/         videos only for 50 more PhyGround inputs: which ones hallucinate?
         ├── run.py              generation (seed 0, lowest PhyGround persistence first)
         ├── sheets.py           8-frame contact sheet per video, for screening by eye
+        ├── record.py           stage 2: hallucinated (+ a few clean) inputs again, same seed, recorded (256-dim)
         └── labels.json         screening result: clean / unsure / events + ignore regions
 ```
 

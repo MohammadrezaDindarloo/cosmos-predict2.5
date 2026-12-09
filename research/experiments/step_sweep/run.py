@@ -36,8 +36,8 @@ STEPS = [3, 7, 11, 15, 19, 23, 27, 31, 35]
 DIM, PROJECTION_SEED = 256, 0
 
 
-def record(out: Path, steps: list[int], dim: int | None):
-    """Generate every INPUTS x SEEDS video, recording all blocks at `steps` and the predicted video.
+def record(out: Path, steps: list[int], dim: int | None, inputs: list[str] = INPUTS, seeds: list[int] = SEEDS):
+    """Generate every inputs x seeds video, recording all blocks at `steps` and the predicted video.
 
     dim: compress every token to this many numbers, or None to keep all 2048.
     """
@@ -45,8 +45,8 @@ def record(out: Path, steps: list[int], dim: int | None):
     prompts = {p["id_stem"]: p["prompt"] for p in json.loads((SOURCE / "prompts/phyground.json").read_text())}
     projection = random_projection(dim, PROJECTION_SEED) if dim else None
     pipe = load_pipeline()
-    for stem in INPUTS:
-        for seed in SEEDS:
+    for stem in inputs:
+        for seed in seeds:
             run_dir = out / stem / f"seed{seed}"
             if (run_dir / "activations.pt").exists():
                 continue
