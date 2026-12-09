@@ -107,7 +107,7 @@
   "collision_432": {
     "seed0": {
       "events": [
-        {"type": "morph", "frames": [30, 35], "box": [200, 20, 640, 400], "description": "the racket head turns from white strings into a solid glowing orange disc"}
+        {"type": "morph", "frames": [30, 35], "box": [140, 20, 640, 400], "description": "the racket head turns from white strings into a solid glowing orange disc"}
       ],
       "ignore": [
         {"frames": [36, 92], "box": [0, 0, 1280, 704], "description": "orange racket persists; the ball vanishes"}
@@ -127,7 +127,7 @@
   "collision_594": {
     "seed0": {
       "events": [
-        {"type": "morph", "frames": [50, 57], "box": [560, 0, 1280, 704], "description": "the player's body contorts in mid-air with extra legs and shoes"}
+        {"type": "morph", "frames": [52, 57], "box": [560, 40, 1180, 704], "description": "the player's body contorts in mid-air with extra legs and shoes"}
       ],
       "ignore": [
         {"frames": [58, 92], "box": [0, 0, 1280, 704], "description": "the body stays chaotic"}
