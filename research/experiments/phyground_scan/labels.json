@@ -225,7 +225,14 @@
     }
   },
   "mechanics_257": {
-    "seed0": "clean"
+    "seed0": {
+      "events": [
+        {"type": "morph", "frames": [52, 62], "box": [620, 120, 880, 380], "description": "her face flips to the other side of the head (spotted by the user)"}
+      ],
+      "ignore": [
+        {"frames": [63, 92], "box": [560, 40, 960, 420], "description": "the head keeps the flipped face"}
+      ]
+    }
   },
   "A3y_x1XMu-4_17_227to407": {
     "seed0": "clean"
