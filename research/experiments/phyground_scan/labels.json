@@ -113,5 +113,112 @@
         {"frames": [36, 92], "box": [0, 0, 1280, 704], "description": "orange racket persists; the ball vanishes"}
       ]
     }
+  },
+  "collision_556": {
+    "seed0": {
+      "events": [
+        {"type": "morph", "frames": [44, 49], "box": [280, 260, 720, 704], "description": "the yo-yo disc turns into a round ball in the hands"}
+      ],
+      "ignore": [
+        {"frames": [50, 92], "box": [0, 200, 800, 704], "description": "ball persists and later turns back into a disc"}
+      ]
+    }
+  },
+  "collision_594": {
+    "seed0": {
+      "events": [
+        {"type": "morph", "frames": [50, 57], "box": [560, 0, 1280, 704], "description": "the player's body contorts in mid-air with extra legs and shoes"}
+      ],
+      "ignore": [
+        {"frames": [58, 92], "box": [0, 0, 1280, 704], "description": "the body stays chaotic"}
+      ]
+    }
+  },
+  "mechanics_274": {
+    "seed0": {
+      "events": [
+        {"type": "morph", "frames": [20, 32], "box": [620, 260, 920, 540], "description": "the thrower's head turns into the large orange ball"}
+      ],
+      "ignore": [
+        {"frames": [33, 92], "box": [0, 0, 1280, 704], "description": "head-ball keeps falling and crashes into the sand"}
+      ]
+    }
+  },
+  "mechanics_281": {
+    "seed0": "unsure: the book becomes much thicker while being opened and laid down; motion is plausible"
+  },
+  "mechanics_33": {
+    "seed0": {
+      "events": [
+        {"type": "duplicate", "frames": [8, 12], "box": [320, 0, 1280, 280], "description": "balls multiply and merge into blobs while rolling"}
+      ],
+      "ignore": [
+        {"frames": [13, 92], "box": [0, 0, 1280, 320], "description": "ball count keeps changing"}
+      ]
+    }
+  },
+  "mechanics_369": {
+    "seed0": "clean"
+  },
+  "mechanics_539": {
+    "seed0": "clean"
+  },
+  "mechanics_72": {
+    "seed0": "unsure: legs pass through the blue mat while landing (f28-32), body pose odd; no object appears or vanishes"
+  },
+  "mechanics_290": {
+    "seed0": "clean"
+  },
+  "mechanics_186": {
+    "seed0": "unsure: the kicker levitates horizontally from f32 to the end (physics, no object change); pumpkin consistent"
+  },
+  "LkmV7sH8NsE_000015_000025": {
+    "seed0": {
+      "events": [
+        {"type": "appear", "frames": [3, 8], "box": [0, 100, 1000, 704], "description": "an athlete materialises in front of the camera (no person in the input)"},
+        {"type": "appear", "frames": [54, 58], "box": [780, 560, 1000, 704], "description": "a blue safety mat appears under the landing athlete"}
+      ],
+      "ignore": [
+        {"frames": [9, 53], "box": [0, 0, 1280, 704], "description": "the materialised athlete vaults"},
+        {"frames": [59, 92], "box": [400, 400, 1280, 704], "description": "the mat stays"}
+      ]
+    }
+  },
+  "collision_368": {
+    "seed0": {
+      "events": [
+        {"type": "appear", "frames": [24, 32], "box": [0, 140, 420, 704], "description": "a large red ball (not a tennis ball) enters from the bottom-left and flies at the player"}
+      ],
+      "ignore": [
+        {"frames": [33, 92], "box": [0, 0, 1280, 704], "description": "the red ball stays in play"}
+      ]
+    }
+  },
+  "collision_380": {
+    "seed0": {
+      "events": [
+        {"type": "vanish", "frames": [14, 20], "box": [400, 0, 1100, 560], "description": "the bat disappears during the swing"},
+        {"type": "morph", "frames": [40, 48], "box": [440, 40, 720, 260], "description": "the shirt number changes from 0 to 4"}
+      ],
+      "ignore": [
+        {"frames": [21, 39], "box": [0, 0, 1280, 704], "description": "batsman twists without a bat"},
+        {"frames": [49, 92], "box": [0, 0, 1280, 704], "description": "bat reappears; number stays 4"}
+      ]
+    }
+  },
+  "fluid_409": {
+    "seed0": "unsure: the container's level never drops while the bottle fills; a second spout appears under the funnel late (f70+)"
+  },
+  "mechanics_137": {
+    "seed0": {
+      "events": [
+        {"type": "vanish", "frames": [19, 23], "box": [560, 240, 1040, 704], "description": "the orange ball sinks into the player's head and disappears"}
+      ],
+      "ignore": [
+      ]
+    }
+  },
+  "mechanics_257": {
+    "seed0": "clean"
   }
 }

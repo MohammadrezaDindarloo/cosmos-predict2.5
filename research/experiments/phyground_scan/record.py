@@ -25,11 +25,12 @@ CLEAN_COUNT = 6
 
 
 def todo() -> list[str]:
-    """Inputs still to record: hallucinated ones first, then a few clean ones."""
+    """Inputs still to record: 8 hallucinated ones, the clean ones, then the remaining hallucinated ones
+    (so an early stop still leaves clean scenes to compare against)."""
     labels = {k: v[f"seed{SEED}"] for k, v in json.loads(LABELS.read_text()).items() if k != "_note"}
     hallucinated = [stem for stem, v in labels.items() if isinstance(v, dict) and v["events"]]
     clean = [stem for stem, v in labels.items() if v == "clean"][:CLEAN_COUNT]
-    return [stem for stem in hallucinated + clean if not (RECORDED / stem / f"seed{SEED}" / "activations.pt").exists()]
+    return [stem for stem in hallucinated[:8] + clean + hallucinated[8:] if not (RECORDED / stem / f"seed{SEED}" / "activations.pt").exists()]
 
 
 def main():
