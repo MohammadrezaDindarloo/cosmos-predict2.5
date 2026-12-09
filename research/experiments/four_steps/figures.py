@@ -5,6 +5,7 @@
     fig2_network.png     linear probe AUROC for every (step, block)        (where in the network?)
     fig3_video_time.png  detector score at each event's place, per slot    (when in the video?)
     fig4_shared.png      same hallucination direction in both scenes?
+    fig6_visible.jpg     each event cropped from the model's predicted video at every step (when is it visible?)
     fig5_maps.png        detector map on the predicted frame, per event and step (what it looks like)
 
     python -m research.experiments.four_steps.figures
@@ -17,11 +18,13 @@ import imageio.v3 as iio
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
+from PIL import Image
 
 from research.experiments.four_steps.analyze import ANALYSIS, Video, held_out_detector, load_videos
 from research.experiments.four_steps.dataset import DIM, LABELS
 from research.experiments.four_steps.run import OUT, STEPS
 from research.experiments.phyground.labels import events
+from research.experiments.step_sweep.analyze import visibility_sheets
 from research.experiments.step_sweep.run import BLOCKS
 from research.probe.recorder import random_projection
 from research.probe.token_grid import GRID_H, GRID_W, PIXELS_PER_TOKEN, frame_to_t
@@ -176,6 +179,18 @@ def fig_maps(videos: list[Video]):
     fig.savefig(ANALYSIS / "fig5_maps.png", dpi=130, bbox_inches="tight")
 
 
+def fig_visible():
+    """Stack the per-event crops (predicted video at each step + final video) into one image."""
+    visibility_sheets(OUT, STEPS, ANALYSIS / "visible", LABELS, margin=96)
+    sheets = [Image.open(p) for p in sorted((ANALYSIS / "visible").glob("*.jpg"))]
+    out = Image.new("RGB", (max(s.width for s in sheets), sum(s.height for s in sheets)), "white")
+    y = 0
+    for sheet in sheets:
+        out.paste(sheet, (0, y))
+        y += sheet.height
+    out.save(ANALYSIS / "fig6_visible.jpg", quality=90)
+
+
 def main():
     torch.set_num_threads(8)
     fig_shortcut()
@@ -183,6 +198,7 @@ def main():
     fig_network()
     fig_video_time()
     fig_shared()
+    fig_visible()
     fig_maps(load_videos())
 
 

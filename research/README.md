@@ -42,7 +42,10 @@ research/
     │   ├── dataset.py          token trajectories (hallucinated / moving / random tokens), 256-dim
     │   ├── analyze.py          detectors and probes, tested on unseen videos and the other scene
     │   └── figures.py          the result figures
-    └── phyground_scan/run.py   videos only for 50 more PhyGround inputs: which ones hallucinate?
+    └── phyground_scan/         videos only for 50 more PhyGround inputs: which ones hallucinate?
+        ├── run.py              generation (seed 0, lowest PhyGround persistence first)
+        ├── sheets.py           8-frame contact sheet per video, for screening by eye
+        └── labels.json         screening result: clean / unsure / events + ignore regions
 ```
 
 Outputs go to `outputs/research/...` (git-ignored).
@@ -119,6 +122,10 @@ python -m research.experiments.four_steps.dataset   # ~15 s per video
 python -m research.experiments.four_steps.analyze   # ~45 min on CPU -> analysis/*.csv
 python -m research.experiments.four_steps.figures   # analysis/fig*.png
 ```
+Result (`outputs/research/four_steps/analysis/REPORT.md`): all 8 hallucinations are absent at step 1 and present
+(blurred) at step 15. A detector trained on other videos separates hallucinated from normal moving-object tokens
+with AUROC 0.90 (unseen video) / 0.85 (other scene) at step 20, best in blocks 5-20. Both scenes share a
+"hallucination direction" at steps 15-20 only.
 
 ### PhyGround scan (`experiments/phyground_scan`)
 Stage 1 of collecting more hallucinations: generate (no recording) the 50 PhyGround inputs with the

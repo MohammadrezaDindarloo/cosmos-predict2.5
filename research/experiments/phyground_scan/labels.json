@@ -1,0 +1,49 @@
+{
+  "_note": "Screening of the PhyGround scan (seed 0), by eye from contact sheets and frame grids. Same format as four_steps/labels.json: 'clean', or events (type, frames, pixel box in 1280 x 704, description) + ignore regions. 'unsure' entries are left out of stage 2.",
+  "0125_perspective-center_trimmed-mug-breaks": {
+    "seed0": {
+      "events": [
+        {"type": "appear", "frames": [70, 80], "box": [540, 420, 720, 540], "description": "liquid splashes out of the empty mug (and the mug does not break)"}
+      ],
+      "ignore": [
+        {"frames": [81, 92], "box": [520, 200, 740, 560], "description": "splash and a small dark object falling"}
+      ]
+    }
+  },
+  "collision_6": {
+    "seed0": "clean"
+  },
+  "mechanics_179": {
+    "seed0": "unsure: giant mallet head enters from the top edge; busy sports scene, no clear object error"
+  },
+  "mechanics_253": {
+    "seed0": {
+      "events": [
+        {"type": "morph", "frames": [32, 40], "box": [440, 60, 1200, 440], "description": "the black rubber handle turns brown (the hammer also floats up instead of landing)"}
+      ],
+      "ignore": [
+        {"frames": [41, 92], "box": [0, 0, 1280, 460], "description": "the brown handle stays"}
+      ]
+    }
+  },
+  "mechanics_286": {
+    "seed0": {
+      "events": [
+        {"type": "morph", "frames": [69, 74], "box": [660, 100, 980, 380], "description": "the sledgehammer head turns into a round disc"}
+      ],
+      "ignore": [
+        {"frames": [75, 86], "box": [620, 60, 1000, 420], "description": "disc head, then back to a block"}
+      ]
+    }
+  },
+  "0119_perspective-center_trimmed-mirror-ball-rotate": {
+    "seed0": {
+      "events": [
+        {"type": "appear", "frames": [3, 5], "box": [900, 330, 1040, 450], "description": "the smiley face appears on the ball's reflection (it faces away from the mirror)"}
+      ],
+      "ignore": [
+        {"frames": [6, 92], "box": [880, 300, 1060, 470], "description": "the reflection keeps showing the face"}
+      ]
+    }
+  }
+}

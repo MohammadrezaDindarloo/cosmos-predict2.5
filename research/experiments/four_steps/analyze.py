@@ -10,6 +10,7 @@ Evaluation (a detector is trained on some videos and tested on others, never on 
 Analyses -> outputs/research/four_steps/analysis/*.csv
     grid.csv        linear probe AUROC for every (step, block), direction h/|h| and motion h_b - h_{b-1}
     detectors.csv   the three trajectory streams (direction, region, motion BiLSTM) and their mean, per step
+    per_event.csv   the same detector's AUROC for each labelled event
     timeline.csv    detector score at each event's place in every video slot (when in the video?)
     shortcut.csv    trained against background only vs also against moving objects: object detector or not?
     shared.csv      is the hallucination direction the same in both scenes? cosine per (step, block)
@@ -174,6 +175,22 @@ def timeline(videos: list[Video]) -> list[dict]:
     return rows
 
 
+def per_event(videos: list[Video]) -> list[dict]:
+    """AUROC of the held-out detector for each event: its tokens against all normal moving-object tokens
+    (of every video), so that one big event cannot dominate the totals."""
+    rows = []
+    for step in STEPS:
+        for video in [v for v in videos if v.positive.any()]:
+            score, _ = held_out_detector(videos, video, step)
+            negatives = torch.cat([score(v.traj(step)[v.data["moving"]]) for v in videos])
+            scores = score(video.traj(step))
+            for i, e in enumerate(events(video.stem, video.seed, LABELS)):
+                positives = scores[video.positive & (video.data["track"] == i)]
+                y = torch.cat([torch.ones(len(positives), dtype=torch.bool), torch.zeros(len(negatives), dtype=torch.bool)])
+                rows.append({"step": step, "video": video.name, "event": f"{e['type']} f{e['frames'][0]}-{e['frames'][1]}", "auroc": auroc(torch.cat([positives, negatives]), y)})
+    return rows
+
+
 def shared(videos: list[Video], permutations: int = 20) -> list[dict]:
     """Hallucination direction = mean unit vector of hallucinated minus moving-object tokens, per scene.
     Cosine between the two scenes' directions; chance = 95th percentile of |cosine| when the labels are
@@ -205,6 +222,7 @@ def main():
     print("videos:", [v.name for v in videos], flush=True)
     write_csv(shortcut(videos), ANALYSIS / "shortcut.csv")
     write_csv(shared(videos), ANALYSIS / "shared.csv")
+    write_csv(per_event(videos), ANALYSIS / "per_event.csv")
     write_csv(timeline(videos), ANALYSIS / "timeline.csv")
     write_csv(detectors(videos), ANALYSIS / "detectors.csv")
     write_csv(grid(videos), ANALYSIS / "grid.csv")
