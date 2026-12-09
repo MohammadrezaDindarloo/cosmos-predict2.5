@@ -49,6 +49,17 @@ A finished input has `outputs/research/phyground_all/<stem>/seed0/activations.pt
 `[<stem> seed 0] saved` line in its Slurm log; a rerun skips finished inputs, so resubmitting the
 same array after a crash or time-out is safe. Logs: `logs/slurm/`.
 
+## Storage: never fill the shared disk, delete after collecting
+- One input is ~4.6 GB; all 195 are ~0.9 TB on a 185 TB filesystem. `phyground_all/run.py` checks before
+  every input and stops when the filesystem has <10% free or this project holds 1.1 TB. Never raise
+  those limits, never copy recordings around on the cluster, and report the free space in every report
+  (`df -h ~/sharedscratch`, `du -sh ~/sharedscratch/cosmos-predict2.5`).
+- Collecting (driven from the PC): the small files first (each `video.mp4`, ~1 MB) for screening; then,
+  for the inputs the user labels, small token datasets built here by a CPU job; those go to the PC.
+- When the PC has confirmed it holds what it needs, delete the recordings
+  (`outputs/research/phyground_all`), then, when the user says the cluster work is finished, the whole
+  footprint (`rm -rf` the two folders above, and `~/.cache/uv` only if nothing else uses uv).
+
 ## Report
 End every task with: jobs submitted (ids), inputs finished so far (count of `activations.pt`),
 failures with the error lines from the log, and what you need from the user.

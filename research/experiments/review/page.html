@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hallucination detector review</title>
+<meta name="claude:search" content="A review page for a video hallucination detector: what it reads inside the video model, how it is tested, its score per video, and every generated video shown with the hand-drawn labels beside the detector's red heat map, frame by frame. Like a lab notebook or an audit report with video evidence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research audit, plain and exact
+   IDEA an audit report with exhibits: finding first, the evidence (videos) last, each claim checkable
+   PICTURE the per-video score chart, labels and detector shown side by side in every exhibit
+   COLOUR white, ink #101418, warm yellow slab behind the key figure, green = our label, red = detector
+   TYPE Manrope 800 for titles and figures, Manrope for text
+   LAYOUT finding + key figures + chart on the first screen; then how it works, when, and the exhibits */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e8ecf1);--soft:light-dark(#5b6570,#9aa5b1);--rule:light-dark(#dfe3e8,#2a323b);--panel:light-dark(#f4f6f8,#171d24);--slab:#ffd84a;--green:#00a86b;--red:#e5383b;--grey:#8a939c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;font-weight:800}
+h2{font-size:28px;line-height:1.1;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance;font-weight:800}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18px;max-width:62ch}
+.soft{color:var(--soft)}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:start}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:20px 0 0}
+.fig-n{padding:12px 14px;border:1px solid var(--rule);border-radius:8px}
+.fig-n b{display:block;font-size:clamp(30px,3.4vw,40px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.fig-n.key{background:var(--slab);color:#101418;border-color:var(--slab)}
+.fig-n span{font-size:13.5px;display:block;margin-top:6px}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) 3.2em;gap:6px 10px;align-items:center;font-size:14px}
+.bars .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:15em;cursor:pointer;text-decoration:underline dotted var(--soft)}
+.bars .lab.head{text-decoration:none;cursor:default;font-weight:700;margin-top:8px}
+.track{position:relative;height:18px;background:var(--panel);border-radius:3px}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:3px}
+.track::after{content:"";position:absolute;left:0;top:-3px;bottom:-3px;border-left:2px dashed var(--soft)}
+.val{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);grid-column:2}
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;position:relative;margin-top:22px}
+.route::before{content:"";position:absolute;left:12px;right:12px;top:12px;border-top:4px solid var(--ink)}
+.stop{position:relative;padding-top:38px}
+.stop::before{content:"";position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}
+.stop.det::before{background:var(--slab)}
+.stop p{font-size:15px}
+.panel{background:var(--panel);border-radius:10px;padding:18px 20px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+img{max-width:100%;height:auto;display:block;border-radius:6px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px;margin:6px 0 14px}
+.sw{display:inline-block;width:16px;height:16px;border-radius:3px;vertical-align:-3px;margin-right:6px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+button{font:600 15px Manrope,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--slab);outline-offset:2px}
+.ex{border-top:1px solid var(--rule);padding:22px 0}
+.ex header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:6px}
+.tag{font-size:13px;padding:2px 9px;border-radius:11px;background:var(--panel);white-space:nowrap}
+.auc{font-weight:800;white-space:nowrap}
+.ex ul{margin:6px 0 12px;padding-left:20px;max-width:90ch}
+video{width:100%;max-width:1296px;border-radius:6px;background:#000;display:block}
+@media(max-width:900px){.top,.two{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:minmax(0,1fr);gap:4px}.route::before{left:10px;right:auto;top:12px;bottom:12px;border-top:0;border-left:4px solid var(--ink)}.stop{padding:0 0 8px 40px}}
+@media(prefers-reduced-motion:no-preference){.track i{transition:width .6s ease-out}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap top">
+  <div>
+    <h1 id="finding">Can Cosmos's own activations show where its video goes wrong?</h1>
+    <p class="lead" id="answer"></p>
+    <div class="figs" id="figs"></div>
+  </div>
+  <div>
+    <h2>Score per video</h2>
+    <p class="soft">How well the detector separates our labelled hallucination from normal moving objects in that video (AUROC, step <span class="stepn"></span>). The dashed line is chance (0.5). Click a name to see the video.</p>
+    <div class="bars" id="bars"></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>How the detector works</h2>
+  <p>A detector reads the numbers inside the video model while it generates, and gives every small patch of the video a score. It never looks at the finished pixels.</p>
+  <div class="route">
+    <div class="stop"><h3>1. Input</h3><p>One first frame and a text prompt from PhyGround, a physics benchmark whose Cosmos videos people have already rated.</p></div>
+    <div class="stop"><h3>2. Generation</h3><p>Cosmos-Predict2.5 2B turns noise into 93 frames in 36 denoising steps. At step <span class="stepn"></span> we record the output of all 28 transformer blocks.</p></div>
+    <div class="stop"><h3>3. Tokens</h3><p>The model works on patches, not pixels: one token = 16&times;16 pixels over 4 frames, 3,520 tokens per moment. Each token carries 2,048 numbers per block (we keep 256).</p></div>
+    <div class="stop det"><h3>4. Detector</h3><p>A linear classifier reads which way each token's vector points at blocks 4, 8, 12, 16, 20, 24. Trained on tokens in our green boxes (hallucinated) against normal moving objects and background.</p></div>
+    <div class="stop"><h3>5. Map</h3><p>Each token's score is compared with normal moving objects from training. Red = more unusual than 90% of them; the stronger the red, the closer to 100%.</p></div>
+  </div>
+  <div class="two" style="margin-top:26px">
+    <div class="panel" style="background:var(--bg)"><h3>Testing is always on unseen videos</h3><p style="margin:0"><b>Same scene</b>: balls and domino were each generated with 4 random seeds; the detector for one video is trained on the other 7. <b>New scene</b>: a PhyGround input it never saw in any form; trained on every other video.</p></div>
+    <div class="panel" style="background:var(--bg)"><h3>Reading AUROC</h3><p style="margin:0">Pick one hallucinated token and one normal moving-object token: AUROC is how often the hallucinated one scores higher. 0.5 = coin flip, 0.7 = useful hint, 0.9 = reliable, 1.0 = perfect.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 id="when-title">When in the generation is the mistake readable?</h2>
+  <p>Same detector, trained and tested at different denoising steps (of 36), balls and domino videos. AUROC against normal moving objects.</p>
+  <div class="two">
+    <div class="bars" id="steps"></div>
+    <div><p>Step 1 is almost pure noise, yet the detector already does better than chance: the model's first pass leans toward the error. By step 15 the signal is nearly as strong as it will get, long before the frames look finished.</p><p class="soft">The figure below shows the same thing as pictures: each row is one labelled hallucination, each column a denoising step; the background is the model's guess of the final frame at that step.</p></div>
+  </div>
+  <img src="fig5_maps.png" alt="Grid of predicted frames per hallucination and denoising step, with the detector's red map and the green label box" style="margin-top:18px" loading="lazy">
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--rule)"><div class="wrap">
+  <h2>Every video: check our labels and the detector yourself</h2>
+  <p>Left half: the generated video with our labels. Right half: the same frames with the detector's map. Played at half speed; use the controls to pause and step.</p>
+  <div class="legend"><span><i class="sw" style="border:3px solid var(--green)"></i>our label: hallucination, on its frames</span><span><i class="sw" style="background:var(--grey);opacity:.7"></i>video stays wrong here; left out of training and testing</span><span><i class="sw" style="background:var(--red)"></i>detector: more unusual than 90&ndash;100% of normal moving objects</span></div>
+  <div class="filters" role="group" aria-label="Filter videos">
+    <button id="f-all" data-f="all" aria-pressed="true">All</button>
+    <button id="f-seen" data-f="seen" aria-pressed="false">Same scene</button>
+    <button id="f-new" data-f="new" aria-pressed="false">New scenes</button>
+    <button id="f-clean" data-f="clean" aria-pressed="false">Clean videos</button>
+  </div>
+  <div id="exhibits"></div>
+</div></section>
+
+<script>
+{
+const D = /*DATA*/null;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f2 = x => x == null ? "–" : x.toFixed(2);
+const id = v => "v-" + v.file.replace(/\W/g, "-");
+const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+const step = D.step;
+document.querySelectorAll(".stepn").forEach(e => e.textContent = step);
+const row = D.by_step.find(r => r.step === step) || {};
+const vids = D.videos;
+const scored = vids.filter(v => v.auc != null);
+const seen = scored.filter(v => v.scene === "seen"), fresh = scored.filter(v => v.scene === "new");
+const mSeen = row["leave-one-out vs moving"], mCross = row["cross-scene vs moving"], mNew = mean(fresh.map(v => v.auc));
+const good = fresh.filter(v => v.auc >= 0.7).length;
+document.getElementById("answer").textContent =
+  `Yes, on scenes the detector has seen: it ranks a hallucinated patch above a normal moving object ${Math.round(mSeen * 100)}% of the time. ` +
+  `On scenes it has never seen, only partly: ${f2(mNew)} on average, with ${good} of ${fresh.length} new scenes at 0.7 or better. Large objects that appear or get replaced are found; subtle colour and shape changes are not.`;
+document.getElementById("figs").innerHTML = [
+  [mSeen, "same scene, other seed", "key"],
+  [mCross, "trained on balls, tested on domino (and back)", ""],
+  [mNew, `${fresh.length} new scenes, average`, ""],
+].map(([x, t, k]) => `<div class="fig-n ${k}"><b>${f2(x)}</b><span>${esc(t)}</span></div>`).join("");
+
+const bar = (label, x, colour, target) => `<span class="lab" ${target ? `data-go="${target}"` : ""} title="${esc(label)}">${esc(label)}</span>` +
+  `<span class="track"><i style="width:${x == null ? 0 : Math.max(0, (x - 0.5) / 0.5 * 100)}%;background:${colour}"></i></span><span class="val">${f2(x)}</span>`;
+const group = (title, list) => `<span class="lab head">${esc(title)}</span><span></span><span></span>` +
+  list.slice().sort((a, b) => b.auc - a.auc).map(v => bar(v.name, v.auc, v.auc >= 0.7 ? "var(--ink)" : "var(--grey)", id(v))).join("");
+document.getElementById("bars").innerHTML = group("Same scene (balls, domino)", seen) + group("New scenes", fresh) +
+  `<span></span><span class="axis"><span>0.5 chance</span><span>0.75</span><span>1.0</span></span><span></span>`;
+
+document.getElementById("steps").innerHTML = D.by_step.slice().sort((a, b) => a.step - b.step).map(r =>
+  `<span class="lab head">step ${r.step}</span><span></span><span></span>` +
+  bar("same scene", r["leave-one-out vs moving"], "var(--ink)") + bar("other scene", r["cross-scene vs moving"], "var(--grey)")).join("") +
+  `<span></span><span class="axis"><span>0.5</span><span>0.75</span><span>1.0</span></span><span></span>`;
+
+const kind = v => v.events.length ? v.scene : "clean";
+const range = f => f[0] === f[1] ? `frame ${f[0]}` : `frames ${f[0]}–${f[1]}`;
+document.getElementById("exhibits").innerHTML = vids.slice().sort((a, b) => (kind(a) === "clean") - (kind(b) === "clean") || (b.auc ?? 0) - (a.auc ?? 0)).map(v => {
+  const ev = v.events.filter(e => e.frames && e.box).map(e => `<li><b>${esc(e.type)}</b>, ${range(e.frames)}: ${esc(e.description)}</li>`).join("");
+  const ig = (v.ignore || []).map(r => `<li class="soft">left out, ${range(r.frames)}: ${esc(r.description)}</li>`).join("");
+  const tag = kind(v) === "clean" ? "clean: no hallucination" : v.scene === "seen" ? "same scene" : "new scene";
+  return `<article class="ex" id="${id(v)}" data-k="${kind(v)}"><header><h3>${esc(v.name)}</h3><span class="tag">${tag}</span>` +
+    (v.auc != null ? `<span class="auc">AUROC ${f2(v.auc)}</span>` : "") + `</header>` +
+    (v.prompt ? `<p class="soft">Prompt: ${esc(v.prompt)}</p>` : "") +
+    `<ul>${ev || "<li>Our screening found no hallucination. Any red on the right is a false alarm.</li>"}${ig}</ul>` +
+    `<video src="${esc(v.file)}" controls loop muted playsinline preload="metadata"></video></article>`;
+}).join("");
+
+const buttons = [...document.querySelectorAll(".filters button")];
+const show = f => {
+  buttons.forEach(b => b.setAttribute("aria-pressed", b.dataset.f === f));
+  document.querySelectorAll(".ex").forEach(a => a.hidden = !(f === "all" || a.dataset.k === f));
+};
+buttons.forEach(b => b.addEventListener("click", () => show(b.dataset.f)));
+document.getElementById("bars").addEventListener("click", e => {
+  const t = e.target.closest("[data-go]");
+  if (!t) return;
+  show("all");
+  const el = document.getElementById(t.dataset.go);
+  el.scrollIntoView({behavior: "smooth"});
+  el.querySelector("video").play().catch(() => {});
+});
+}
+</script>
+</body>
+</html>
