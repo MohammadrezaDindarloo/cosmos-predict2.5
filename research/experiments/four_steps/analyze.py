@@ -42,7 +42,7 @@ class Video:
     def __init__(self, stem: str, seed: int):
         self.stem, self.seed = stem, seed
         self.name = f"{'balls' if stem == BALLS else 'domino'} s{seed}"
-        self.data = torch.load(DATASET / f"{stem}_seed{seed}.pt")
+        self.data = torch.load(DATASET / f"{stem}_seed{seed}.pt", mmap=True)  # read on demand: ~2 GB each
         self.positive = self.data["hallucinated"]
 
     def labelled(self, negatives: tuple[str, ...] = ("random", "moving")) -> torch.Tensor:

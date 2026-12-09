@@ -33,7 +33,7 @@ ANALYSIS = OUT / "analysis"
 class ScanVideo(four.Video):
     def __init__(self, stem: str):
         self.stem, self.seed, self.name = stem, SEED, stem
-        self.data = torch.load(DATASET / f"{stem}_seed{SEED}.pt")
+        self.data = torch.load(DATASET / f"{stem}_seed{SEED}.pt", mmap=True)
         self.positive = self.data["hallucinated"]
 
 
