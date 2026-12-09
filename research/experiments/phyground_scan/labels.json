@@ -17,14 +17,7 @@
     "seed0": "unsure: giant mallet head enters from the top edge; busy sports scene, no clear object error"
   },
   "mechanics_253": {
-    "seed0": {
-      "events": [
-        {"type": "morph", "frames": [36, 42], "box": [900, 160, 1220, 420], "description": "the black rubber handle end turns brown"}
-      ],
-      "ignore": [
-        {"frames": [43, 92], "box": [0, 0, 1280, 460], "description": "handle stays brown"}
-      ]
-    }
+    "seed0": "unsure"
   },
   "mechanics_286": {
     "seed0": {
