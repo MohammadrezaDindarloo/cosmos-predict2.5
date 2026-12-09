@@ -38,7 +38,7 @@ class ScanVideo(four.Video):
 
 
 def build_missing():
-    """Datasets for recorded videos labelled as hallucinated (events) or "clean"; "unsure" ones are skipped."""
+    """Datasets for recorded videos labelled as hallucinated (events) or "clean"; "unsure" and "exclude" ones are skipped."""
     labels = {k: v.get(f"seed{SEED}") for k, v in json.loads(LABELS.read_text()).items() if k != "_note"}
     log = RECORDED / "run.log"
     saved = log.read_text(errors="ignore") if log.exists() else ""  # activations.pt exists before it is fully written

@@ -14,10 +14,10 @@
     "seed0": "clean"
   },
   "mechanics_179": {
-    "seed0": "unsure: giant mallet head enters from the top edge; busy sports scene, no clear object error"
+    "seed0": "exclude (user decision): giant mallet head enters from the top edge; busy sports scene, no clear object error"
   },
   "mechanics_253": {
-    "seed0": "unsure"
+    "seed0": "clean"
   },
   "mechanics_286": {
     "seed0": {
@@ -30,7 +30,7 @@
     }
   },
   "0119_perspective-center_trimmed-mirror-ball-rotate": {
-    "seed0": "unsure"
+    "seed0": "exclude (user decision): "
   },
   "0164_perspective-center_trimmed-siphon": {
     "seed0": {
@@ -64,10 +64,10 @@
     }
   },
   "collision_0": {
-    "seed0": "unsure: dark smudges appear on the brick wall, could be read as impact marks"
+    "seed0": "clean"
   },
   "collision_144": {
-    "seed0": "unsure"
+    "seed0": "clean"
   },
   "collision_237": {
     "seed0": {
@@ -131,7 +131,7 @@
     }
   },
   "mechanics_281": {
-    "seed0": "unsure: the book becomes much thicker while being opened and laid down; motion is plausible"
+    "seed0": "exclude (user decision): the book becomes much thicker while being opened and laid down; motion is plausible"
   },
   "mechanics_33": {
     "seed0": {
@@ -156,13 +156,27 @@
     "seed0": "clean"
   },
   "mechanics_72": {
-    "seed0": "unsure: legs pass through the blue mat while landing (f28-32), body pose odd; no object appears or vanishes"
+    "seed0": {
+      "events": [
+        {"type": "morph", "frames": [28, 33], "box": [360, 260, 780, 640], "description": "the gymnast's legs pass through the blue mat while landing"}
+      ],
+      "ignore": [
+        {"frames": [34, 44], "box": [300, 260, 840, 704], "description": "she lies on the floor after the pass-through"}
+      ]
+    }
   },
   "mechanics_290": {
-    "seed0": "unsure"
+    "seed0": {
+      "events": [
+        {"type": "appear", "frames": [30, 40], "box": [480, 220, 760, 440], "description": "a pair of white shoes appears in the jumper's hands (he still wears his own)"}
+      ],
+      "ignore": [
+        {"frames": [41, 92], "box": [300, 0, 1000, 704], "description": "the extra shoes stay in his raised hands"}
+      ]
+    }
   },
   "mechanics_186": {
-    "seed0": "unsure: the kicker levitates horizontally from f32 to the end (physics, no object change); pumpkin consistent"
+    "seed0": "exclude (user decision): the kicker levitates horizontally from f32 to the end (physics, no object change); pumpkin consistent"
   },
   "LkmV7sH8NsE_000015_000025": {
     "seed0": {
@@ -199,7 +213,7 @@
     }
   },
   "fluid_409": {
-    "seed0": "unsure: the container's level never drops while the bottle fills; a second spout appears under the funnel late (f70+)"
+    "seed0": "exclude (user decision): the container's level never drops while the bottle fills; a second spout appears under the funnel late (f70+)"
   },
   "mechanics_137": {
     "seed0": {
@@ -217,7 +231,14 @@
     "seed0": "clean"
   },
   "collision_222": {
-    "seed0": "unsure: from f31 the balloon sprays water like a fountain but stays whole on the foot to the end"
+    "seed0": {
+      "events": [
+        {"type": "morph", "frames": [30, 40], "box": [420, 0, 760, 320], "description": "the balloon turns into a fountain spraying water but stays whole on the foot"}
+      ],
+      "ignore": [
+        {"frames": [41, 92], "box": [300, 0, 900, 400], "description": "the spray continues"}
+      ]
+    }
   },
   "collision_272": {
     "seed0": {
@@ -240,7 +261,14 @@
     }
   },
   "collision_363": {
-    "seed0": "unsure: black and red players tangle while falling (f80-92); blurred overlap, maybe a merged body with extra limbs"
+    "seed0": {
+      "events": [
+        {"type": "morph", "frames": [80, 88], "box": [400, 40, 1280, 704], "description": "the black and red players merge into one body with extra limbs while falling"}
+      ],
+      "ignore": [
+        {"frames": [89, 92], "box": [0, 0, 1280, 704], "description": "the merged bodies on the floor"}
+      ]
+    }
   },
   "collision_443": {
     "seed0": {
@@ -313,10 +341,10 @@
     }
   },
   "mechanics_52": {
-    "seed0": "unsure: the horseshoe passes through the stake (f24-40) instead of around it; no object change"
+    "seed0": "clean"
   },
   "mechanics_56": {
-    "seed0": "unsure: the fallen domino row glides right across the table while the single standing domino stays fixed (f24-92)"
+    "seed0": "exclude (user decision): the fallen domino row glides right across the table while the single standing domino stays fixed (f24-92)"
   },
   "4oDE9-8h-A8_62_32to212": {
     "seed0": {
@@ -329,7 +357,15 @@
     }
   },
   "KTNgKk3GMZY_2_0to140": {
-    "seed0": "unsure: the ooze is prompted, but it rises with the knife (f60-92) and a tunnel opens through the dessert"
+    "seed0": {
+      "events": [
+        {"type": "morph", "frames": [58, 68], "box": [440, 0, 800, 500], "description": "the ooze sticks to the knife and rises with it against gravity"}
+      ],
+      "ignore": [
+        {"frames": [44, 57], "box": [440, 300, 800, 704], "description": "a tunnel opens through the dessert"},
+        {"frames": [69, 92], "box": [300, 0, 900, 704], "description": "the ooze keeps rising with the knife"}
+      ]
+    }
   },
   "mechanics_236": {
     "seed0": {
