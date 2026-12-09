@@ -380,9 +380,10 @@
   "mechanics_419": {
     "seed0": {
       "events": [
-        {"type": "morph", "frames": [51, 57], "box": [400, 40, 1100, 600], "description": "the falling surfer's body fuses with a second curly-haired person who appears from nowhere"}
+        {"type": "morph", "frames": [51, 57], "box": [400, 40, 1100, 600], "description": "the falling surfer's body fuses with a second curly-haired person (who paddles in from the left edge) into one figure"}
       ],
       "ignore": [
+        {"frames": [12, 50], "box": [0, 0, 1280, 704], "description": "the second person paddles in and overlaps the surfer before the fusion"},
         {"frames": [58, 92], "box": [0, 0, 1280, 704], "description": "the fused figure swims away"}
       ]
     }
