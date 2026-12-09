@@ -313,10 +313,10 @@
   "mechanics_407": {
     "seed0": {
       "events": [
-        {"type": "duplicate", "frames": [12, 20], "box": [0, 40, 360, 560], "description": "a second axe handle forks off the swung axe and becomes a separate dangling axe"}
+        {"type": "duplicate", "frames": [16, 24], "box": [0, 40, 360, 560], "description": "a second axe head appears at the top left and a long second handle forms through the swung axe"}
       ],
       "ignore": [
-        {"frames": [21, 92], "box": [0, 0, 1280, 704], "description": "two axes; later the axe lies through the pumpkin"}
+        {"frames": [25, 92], "box": [0, 0, 1280, 704], "description": "two axes; later the axe lies through the pumpkin"}
       ]
     }
   },
