@@ -30,14 +30,7 @@
     }
   },
   "0119_perspective-center_trimmed-mirror-ball-rotate": {
-    "seed0": {
-      "events": [
-        {"type": "appear", "frames": [3, 5], "box": [900, 330, 1040, 450], "description": "the smiley face appears on the ball's reflection (it faces away from the mirror)"}
-      ],
-      "ignore": [
-        {"frames": [6, 92], "box": [880, 300, 1060, 470], "description": "the reflection keeps showing the face"}
-      ]
-    }
+    "seed0": "unsure"
   },
   "0164_perspective-center_trimmed-siphon": {
     "seed0": {
