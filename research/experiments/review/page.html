@@ -88,8 +88,11 @@ video{width:100%;max-width:1296px;border-radius:6px;background:#000;display:bloc
     <div class="stop"><h3>2. Generation</h3><p>Cosmos-Predict2.5 2B turns noise into 93 frames in 36 denoising steps. At step <span class="stepn"></span> we record the output of all 28 transformer blocks.</p></div>
     <div class="stop"><h3>3. Tokens</h3><p>The model works on patches, not pixels: one token = 16&times;16 pixels over 4 frames, 3,520 tokens per moment. Each token carries 2,048 numbers per block (we keep 256).</p></div>
     <div class="stop det"><h3>4. Detector</h3><p>A linear classifier reads which way each token's vector points at blocks 4, 8, 12, 16, 20, 24. Trained on tokens in our green boxes (hallucinated) against normal moving objects and background.</p></div>
-    <div class="stop"><h3>5. Map</h3><p>Each token's score is compared with normal moving objects from training. Red = more unusual than 90% of them; the stronger the red, the closer to 100%.</p></div>
+    <div class="stop"><h3>5. Map</h3><p>Each token's score is compared with normal moving objects from training. Red = more unusual than 99% of them. A timeline under each video shows how much of every frame is red.</p></div>
   </div>
+  <h3 style="margin-top:26px">What the detector is trained on, in one frame</h3>
+  <p>Every 16&times;16 patch is one example. Green patches (inside our label box, on its frames) are taught as &ldquo;hallucination&rdquo;; blue patches on objects that move normally and yellow random background patches are taught as &ldquo;normal&rdquo;; grey outlines are left out; everything else is not used. The box is coarse: some table inside it is also taught as hallucination.</p>
+  <img src="training_tokens.png" alt="One domino frame with its patches coloured by their role in training" loading="lazy">
   <div class="two" style="margin-top:26px">
     <div class="panel" style="background:var(--bg)"><h3>Testing is always on unseen videos</h3><p style="margin:0"><b>Same scene</b>: balls and domino were each generated with 4 random seeds; the detector for one video is trained on the other 7. <b>New scene</b>: a PhyGround input it never saw in any form; trained on every other video.</p></div>
     <div class="panel" style="background:var(--bg)"><h3>Reading AUROC</h3><p style="margin:0">Pick one hallucinated token and one normal moving-object token: AUROC is how often the hallucinated one scores higher. 0.5 = coin flip, 0.7 = useful hint, 0.9 = reliable, 1.0 = perfect.</p></div>
@@ -109,7 +112,8 @@ video{width:100%;max-width:1296px;border-radius:6px;background:#000;display:bloc
 <section class="band" style="border-top:1px solid var(--rule)"><div class="wrap">
   <h2>Every video: check our labels and the detector yourself</h2>
   <p>Left half: the generated video with our labels. Right half: the same frames with the detector's map. Played at half speed; use the controls to pause and step.</p>
-  <div class="legend"><span><i class="sw" style="border:3px solid var(--green)"></i>our label: hallucination, on its frames</span><span><i class="sw" style="background:var(--grey);opacity:.7"></i>video stays wrong here; left out of training and testing</span><span><i class="sw" style="background:var(--red)"></i>detector: more unusual than 90&ndash;100% of normal moving objects</span></div>
+  <div class="legend"><span><i class="sw" style="border:3px solid var(--green)"></i>our label: hallucination, on its frames</span><span><i class="sw" style="background:var(--grey);opacity:.7"></i>video stays wrong here; left out of training and testing</span><span><i class="sw" style="background:var(--red)"></i>detector: more unusual than 99% of normal moving objects</span></div>
+  <p class="soft">Under each video: a timeline of the whole clip. Red bars = how much of that frame the detector flags (scaled to the clip's peak); green shading = the frames we labelled as hallucination, grey = left out; the black line follows the video. A good detector puts its red bars inside the green shading. Scattered single red squares are noise.</p>
   <div class="filters" role="group" aria-label="Filter videos">
     <button id="f-all" data-f="all" aria-pressed="true">All</button>
     <button id="f-seen" data-f="seen" aria-pressed="false">Same scene</button>

@@ -3,9 +3,11 @@
 Left:  the generated video with our labels: a green box (and its type) on the frames of each event, and a
        grey region where the video stays wrong afterwards (left out of training and testing).
 Right: the same frames, red where the direction detector (denoising step 20) finds a token more unusual
-       than 90-100% of the normal moving objects it was trained with. The detector never saw this video:
+       than 99% of the normal moving objects it was trained with. The detector never saw this video:
        a four-step video is scored by a detector trained on the other 7; a scan video by one trained on
        every other video, so never on its scene.
+Below: a timeline of the whole video, the share of each frame's tokens that are red, with our labelled
+       frames shaded (green: hallucination, grey: left out) and a cursor at the current frame.
 
     python -m research.experiments.review.videos      # CPU only, about 1 min per video
 Output: outputs/research/review/<name>.mp4 (8 fps, half size), <name>.json (labels, AUROC) and index.html,
@@ -40,6 +42,8 @@ STEP = 20
 SCALE = 2  # panels at half size: 640 x 352
 FONT = ImageFont.load_default(size=15)
 GREEN, GREY, RED = (0, 200, 120), (150, 150, 150), (240, 40, 40)
+FLAG = 0.99  # red: more unusual than 99% of the training videos' normal moving-object tokens
+STRIP = 80  # timeline height in pixels
 
 
 def sources():
@@ -73,8 +77,25 @@ def scaled(box):
     return [c // SCALE for c in box]
 
 
+def timeline(maps: torch.Tensor, label: dict, width: int, frames: int) -> Image.Image:
+    """Share of red tokens per frame (bars), labelled frames shaded; scaled to this video's peak."""
+    share = [(maps[frame_to_t(f)] > FLAG).float().mean().item() if f else 0.0 for f in range(frames)]
+    peak, step = max(max(share), 1e-6), width / frames
+    strip = Image.new("RGB", (width, STRIP), "white")
+    draw = ImageDraw.Draw(strip)
+    for regions, colour in [(label["ignore"], (225, 225, 225)), (label["events"], (190, 240, 210))]:
+        for r in regions:
+            draw.rectangle((r["frames"][0] * step, 20, (r["frames"][1] + 1) * step, STRIP - 1), fill=colour)
+    for f, v in enumerate(share):
+        draw.rectangle((f * step + 1, STRIP - 1 - v / peak * (STRIP - 24), (f + 1) * step - 1, STRIP - 1), fill=RED)
+    draw.text((6, 2), f"share of the frame in red, per frame (peak {peak:.1%}); shaded: our labelled frames", fill="black", font=FONT)
+    return strip
+
+
 def render(frames: np.ndarray, maps: torch.Tensor, label: dict, title: str) -> np.ndarray:
     out = []
+    width = 2 * frames.shape[2] // SCALE + 16
+    strip = timeline(maps, label, width, len(frames))
     for f, frame in enumerate(frames):
         small = Image.fromarray(frame).resize((frame.shape[1] // SCALE, frame.shape[0] // SCALE))
         left, right = small.copy(), small.copy()
@@ -89,13 +110,15 @@ def render(frames: np.ndarray, maps: torch.Tensor, label: dict, title: str) -> n
                 draw.text((x0 + 4, y0 + 2), e["type"], fill=GREEN, font=FONT, stroke_width=2, stroke_fill="black")
         heat = maps[frame_to_t(f)].numpy()
         heat = np.kron(heat, np.ones((PIXELS_PER_TOKEN // SCALE, PIXELS_PER_TOKEN // SCALE)))
-        alpha = (np.clip((heat - 0.9) * 10, 0, 1) * 170).astype(np.uint8)  # 90% -> clear, 100% -> strong red
+        alpha = ((heat > FLAG) * 190).astype(np.uint8)
         overlay = np.zeros((*heat.shape, 4), np.uint8)
         overlay[..., :3], overlay[..., 3] = RED, alpha
         right = Image.alpha_composite(right.convert("RGBA"), Image.fromarray(overlay)).convert("RGB")
-        canvas = Image.new("RGB", (2 * small.width + 16, small.height + 32), "white")  # both multiples of 16 (H.264)
-        canvas.paste(left, (0, 32)), canvas.paste(right, (small.width + 16, 32))
+        canvas = Image.new("RGB", (width, small.height + 32 + STRIP), "white")  # both multiples of 16 (H.264)
+        canvas.paste(left, (0, 32)), canvas.paste(right, (small.width + 16, 32)), canvas.paste(strip, (0, small.height + 32))
         head = ImageDraw.Draw(canvas)
+        x = (f + 0.5) * width / len(frames)
+        head.line((x, small.height + 32, x, canvas.height), fill="black", width=2)
         head.text((6, 8), f"{title}   frame {f:2d}/92   left: our labels   right: detector (step {STEP})", fill="black", font=FONT)
         out.append(np.asarray(canvas))
     return np.stack(out)
@@ -118,6 +141,7 @@ def page():
 def main():
     torch.set_num_threads(8)  # leave cores for the generation run
     OUT.mkdir(parents=True, exist_ok=True)
+    scan.build_missing()  # datasets of newly recorded or relabelled scan videos
     prompts = {p["id_stem"]: p["prompt"] for p in json.loads((SOURCE / "prompts/phyground.json").read_text())}
     for video, labels, run_dir, projection, train in sources():
         name = video.name.replace(" ", "_")
