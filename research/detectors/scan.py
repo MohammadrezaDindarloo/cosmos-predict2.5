@@ -1,6 +1,6 @@
 """PhyGround scan, stage 3: does the hallucination detector work on scenes it has never seen?
 
-Builds token datasets (as four_steps/dataset.py) from the stage-2 recordings, then tests the direction
+Builds token datasets (data/tokens.py) from the stage-2 and cluster recordings, then tests the direction
 detector on every new scene with a detector trained on all other videos: the 8 four-step videos (2 scenes)
 plus every other scan video. Each scan input is its own scene (one seed each), so this is leave-one-scene-out.
 
@@ -19,7 +19,8 @@ import torch
 
 from research.data.first_scenes import STEPS
 from research.data.labels import events
-from research.data.paths import RESULTS, TOKENS
+from research.data.paths import CLUSTER, RESULTS, TOKENS
+from research.data.paths import LABELS as LABEL_DIR
 from research.data.scan_record import LABELS, RECORDED, SEED
 from research.data.tokens import build
 from research.detectors import first_scenes as four
@@ -30,29 +31,48 @@ DATASET = TOKENS
 ANALYSIS = RESULTS / "scan"
 
 
+GROUPS = {  # PhyGround videos with one seed each: labels file, recordings folder
+    "scan": (LABELS, RECORDED),
+    "cluster": (LABEL_DIR / "cluster.json", CLUSTER),
+}
+
+
 class ScanVideo(four.Video):
-    def __init__(self, stem: str):
-        self.stem, self.seed, self.name = stem, SEED, stem
+    def __init__(self, stem: str, group: str = "scan"):
+        self.stem, self.seed, self.name, self.group = stem, SEED, stem, group
+        self.labels, recordings = GROUPS[group]
+        self.run_dir = recordings / stem / f"seed{SEED}"
         self.data = torch.load(DATASET / f"{stem}_seed{SEED}.pt", mmap=True)
         self.positive = self.data["hallucinated"]
 
 
+def labels_of(group: str) -> dict:
+    return {k: v[f"seed{SEED}"] for k, v in json.loads(GROUPS[group][0].read_text()).items() if k != "_note"}
+
+
 def load_scan() -> list[ScanVideo]:
-    """The scan videos with a token dataset (data/tokens also holds the first scenes)."""
-    stems = [k for k in json.loads(LABELS.read_text()) if k != "_note"]
-    return [ScanVideo(stem) for stem in sorted(stems) if (DATASET / f"{stem}_seed{SEED}.pt").exists()]
+    """Every PhyGround video (scan and cluster) with a token dataset (data/tokens also holds the first scenes)."""
+    return [ScanVideo(stem, group) for group in GROUPS for stem in sorted(labels_of(group))
+            if (DATASET / f"{stem}_seed{SEED}.pt").exists()]
+
+
+def recorded(run_dir) -> bool:
+    """activations.pt fully written (a file still being written or copied does not load)."""
+    try:
+        torch.load(run_dir / "activations.pt", mmap=True)
+        return (run_dir / "video.mp4").exists()
+    except Exception:
+        return False
 
 
 def build_missing():
     """Datasets for recorded videos labelled as hallucinated (events) or "clean"; "unsure" and "exclude" ones are skipped."""
-    labels = {k: v.get(f"seed{SEED}") for k, v in json.loads(LABELS.read_text()).items() if k != "_note"}
-    log = RECORDED / "run.log"
-    saved = log.read_text(errors="ignore") if log.exists() else ""  # activations.pt exists before it is fully written
     DATASET.mkdir(parents=True, exist_ok=True)
-    for stem, label in labels.items():
-        usable = isinstance(label, dict) or label == "clean"
-        if usable and f"[{stem} seed {SEED}] saved" in saved and not (DATASET / f"{stem}_seed{SEED}.pt").exists():
-            build(stem, SEED, None, RECORDED, LABELS, DATASET)
+    for group, (labels, recordings) in GROUPS.items():
+        for stem, label in labels_of(group).items():
+            usable = isinstance(label, dict) or label == "clean"
+            if usable and not (DATASET / f"{stem}_seed{SEED}.pt").exists() and recorded(recordings / stem / f"seed{SEED}"):
+                build(stem, SEED, None, recordings, labels, DATASET)
 
 
 def detector(train: list[four.Video], step: int):

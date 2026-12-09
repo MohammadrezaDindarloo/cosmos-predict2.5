@@ -65,6 +65,7 @@ th:first-child,td:first-child{text-align:left}
 th{font-size:13.5px;color:var(--soft);font-weight:600}
 tr.best td{font-weight:800;background:color-mix(in srgb,var(--slab) 35%,transparent)}
 .verdict{margin:0 0 6px}
+.note{max-width:90ch;border-left:4px solid var(--slab);padding:4px 12px;margin:6px 0 12px}
 .ex ul{margin:6px 0 12px;padding-left:20px;max-width:90ch}
 video{width:100%;max-width:1296px;border-radius:6px;background:#000;display:block}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:minmax(0,1fr);gap:4px}.route::before{left:10px;right:auto;top:12px;bottom:12px;border-top:0;border-left:4px solid var(--ink)}.stop{padding:0 0 8px 40px}}
@@ -118,14 +119,16 @@ video{width:100%;max-width:1296px;border-radius:6px;background:#000;display:bloc
 
 <section class="band" style="border-top:1px solid var(--rule)"><div class="wrap">
   <h2>Every video: check our labels and the detector yourself</h2>
-  <p>Left half: the generated video with our labels. Right half: the same frames with the detector's map. Played at half speed; use the controls to pause and step. Videos where the detector works best come first; clean videos (no hallucination) come last.</p>
+  <p>Left half: the generated video with our labels. Right half: the same frames with the detector's map. Played at half speed; use the controls to pause and step. Order: hallucinated videos (detector works best first), then videos that need your decision, then clean videos. Videos tagged <i>new: cluster, labelled by Claude</i> were labelled overnight and wait for your check; tell me any label to change.</p>
   <p id="tally"></p>
   <div class="legend"><span><i class="sw" style="border:3px solid var(--green)"></i>our label: hallucination, on its frames</span><span><i class="sw" style="background:var(--grey);opacity:.7"></i>video stays wrong here; left out of training and testing</span><span><i class="sw" style="background:var(--red)"></i>detector: more unusual than 99% of normal moving objects</span></div>
   <p class="soft">Under each video: a timeline of the whole clip. Red bars = how much of that frame the detector flags (scaled to the clip's peak); green shading = the frames we labelled as hallucination, grey = left out; the black line follows the video. A good detector puts its red bars inside the green shading. Scattered single red squares are noise.</p>
   <div class="filters" role="group" aria-label="Filter videos">
     <button id="f-all" data-f="all" aria-pressed="true">All</button>
     <button id="f-hall" data-f="hallucinated" aria-pressed="false">Hallucinated</button>
+    <button id="f-review" data-f="review" aria-pressed="false">Needs your decision</button>
     <button id="f-clean" data-f="clean" aria-pressed="false">Clean videos</button>
+    <button id="f-new" data-f="new" aria-pressed="false">New from the cluster</button>
   </div>
   <div id="exhibits"></div>
 </div></section>
@@ -168,23 +171,25 @@ document.getElementById("steps").innerHTML = D.by_step.map(r => bar(`step ${r.de
 const verdict = x => x >= 0.85 ? "Detector works well here." : x >= 0.7 ? "Detector works partly here." : "Detector mostly fails here.";
 const n = t => scored.filter(v => verdict(v.auc) === t).length;
 document.getElementById("tally").innerHTML = `Of the ${scored.length} videos with a hallucination, the detector <b>works well</b> on ${n("Detector works well here.")}, <b>partly</b> on ${n("Detector works partly here.")} and <b>mostly fails</b> on ${n("Detector mostly fails here.")}.`;
-const kind = v => v.events.length ? "hallucinated" : "clean";
+const kind = v => v.decision ? "review" : v.events.length ? "hallucinated" : "clean";
+const order = {hallucinated: 0, review: 1, clean: 2};
 const range = f => f[0] === f[1] ? `frame ${f[0]}` : `frames ${f[0]}–${f[1]}`;
-document.getElementById("exhibits").innerHTML = vids.slice().sort((a, b) => (kind(a) === "clean") - (kind(b) === "clean") || (b.auc ?? 0) - (a.auc ?? 0)).map(v => {
+document.getElementById("exhibits").innerHTML = vids.slice().sort((a, b) => order[kind(a)] - order[kind(b)] || (b.auc ?? 0) - (a.auc ?? 0)).map(v => {
   const ev = v.events.filter(e => e.frames && e.box).map(e => `<li><b>${esc(e.type)}</b>, ${range(e.frames)}: ${esc(e.description)}</li>`).join("");
   const ig = (v.ignore || []).map(r => `<li class="soft">left out, ${range(r.frames)}: ${esc(r.description)}</li>`).join("");
-  const tag = kind(v) === "clean" ? "clean: no hallucination" : v.group;
-  return `<article class="ex" id="${id(v)}" data-k="${kind(v)}"><header><h3>${esc(v.name)}</h3><span class="tag">${tag}</span>` +
+  const tag = kind(v) === "clean" ? "clean: no hallucination" : kind(v) === "review" ? "needs your decision" : "hallucination";
+  return `<article class="ex" id="${id(v)}" data-k="${kind(v)}" data-new="${v.group.startsWith("new") ? 1 : 0}"><header><h3>${esc(v.name)}</h3><span class="tag">${tag}</span><span class="tag">${esc(v.group)}</span>` +
     `</header>` + (v.auc != null ? `<p class="verdict"><span class="auc">${verdict(v.auc)}</span> In this video, a patch inside the green box scores higher than a normal moving patch ${Math.round(v.auc * 100)} times out of 100 (50 = guessing).</p>` : "") +
     (v.prompt ? `<p class="soft">Prompt: ${esc(v.prompt)}</p>` : "") +
-    `<ul>${ev || "<li>Our screening found no hallucination. Any red on the right is a false alarm.</li>"}${ig}</ul>` +
+    (kind(v) === "review" ? `<p class="note"><b>My note:</b> ${esc(v.decision.replace(/^(unsure|exclude):\s*/, ""))}<br><span class="soft">I labelled it ${esc(v.decision.split(":")[0])}: not used for training or scores until you decide (hallucination with frames and box, clean, or exclude).</span></p>` :
+    `<ul>${ev || "<li>Our screening found no hallucination. Any red on the right is a false alarm.</li>"}${ig}</ul>`) +
     `<video src="${esc(v.file)}" controls loop muted playsinline preload="metadata"></video></article>`;
 }).join("");
 
 const buttons = [...document.querySelectorAll(".filters button")];
 const show = f => {
   buttons.forEach(b => b.setAttribute("aria-pressed", b.dataset.f === f));
-  document.querySelectorAll(".ex").forEach(a => a.hidden = !(f === "all" || a.dataset.k === f));
+  document.querySelectorAll(".ex").forEach(a => a.hidden = !(f === "all" || a.dataset.k === f || (f === "new" && a.dataset.new === "1")));
 };
 buttons.forEach(b => b.addEventListener("click", () => show(b.dataset.f)));
 }

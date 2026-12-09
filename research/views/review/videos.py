@@ -29,6 +29,7 @@ from research.data.paths import RESULTS, SOURCE
 from research.data.record import BLOCKS
 from research.detectors import checks, lstm, relative, scan
 from research.detectors import first_scenes as four
+from research.detectors.shortcut import surface_features
 from research.detectors.videos import FIRST_LABELS, STEP, sources
 from research.probe.linear_probe import train_probe
 from research.probe.token_grid import GRID_H, GRID_W, PIXELS_PER_TOKEN, frame_to_t
@@ -37,8 +38,27 @@ OUT = RESULTS / "review"
 SCALE = 2  # panels at half size: 640 x 352
 FONT = ImageFont.load_default(size=15)
 GREEN, GREY, RED = (0, 200, 120), (150, 150, 150), (240, 40, 40)
+GROUP_NAMES = {"scan": "PhyGround scan", "cluster": "new: cluster, labelled by Claude"}
 FLAG = 0.99  # red: more unusual than 99% of the training videos' normal moving-object tokens
 STRIP = 80  # timeline height in pixels
+
+
+class Pending:
+    """A recorded video labelled "unsure" or "exclude": shown with the detector map for the user to decide,
+    never used for training or scores."""
+
+    def __init__(self, stem: str, group: str, note: str):
+        self.stem, self.seed, self.name, self.group, self.note = stem, scan.SEED, stem, group, note
+        self.run_dir = scan.GROUPS[group][1] / stem / f"seed{scan.SEED}"
+        self.positive = torch.zeros(0, dtype=torch.bool)
+        self.g = {"motion": surface_features(self.run_dir / "video.mp4")[..., :3]}
+
+
+def pending() -> list[tuple[str, str, str]]:
+    """(stem, group, note) of recorded PhyGround videos waiting for the user's decision."""
+    return [(stem, group, label) for group in scan.GROUPS for stem, label in scan.labels_of(group).items()
+            if isinstance(label, str) and label.startswith(("unsure", "exclude")) and "user decision" not in label
+            and scan.recorded(scan.GROUPS[group][1] / stem / f"seed{scan.SEED}")]
 
 
 def best_features(video, rows) -> torch.Tensor:
@@ -157,7 +177,8 @@ def main():
         video.g = torch.load(lstm.GRIDS / name, mmap=True)
         r = relative.training_rows(video)
         rows[video] = (best_features(video, r), video.positive[r], video.data["moving"][r] & ~video.positive[r])
-    keep = {f"{v.name.replace(' ', '_')}.json" for v, *_ in videos}
+    waiting = pending()
+    keep = {f"{v.name.replace(' ', '_')}.json" for v, *_ in videos} | {f"{stem}.json" for stem, *_ in waiting}
     for old in OUT.glob("*.json"):  # videos no longer labelled (excluded) leave the page
         if old.name not in keep:
             old.unlink(), old.with_suffix(".mp4").unlink(missing_ok=True)
@@ -169,10 +190,20 @@ def main():
         maps, auc = heat_maps(video, run_dir, projection, {v: t for v, t in rows.items() if v.stem != video.stem})
         frames = iio.imread(run_dir / "video.mp4")
         iio.imwrite(OUT / f"{name}.mp4", render(frames, maps, label, video.name), fps=8, codec="libx264")
-        group = "first scenes" if labels == FIRST_LABELS else "PhyGround scan"
+        group = "first scenes" if labels == FIRST_LABELS else GROUP_NAMES[video.group]
         (OUT / f"{name}.json").write_text(json.dumps({"name": video.name, "file": f"{name}.mp4", "group": group,
                                                       "prompt": prompts.get(video.stem, ""), "auc": auc, **label}))
         print(f"[{video.name}] saved, AUROC {auc}", flush=True)
+    for stem, group, note in waiting:  # trained on every labelled video: none shares its scene
+        if (OUT / f"{stem}.json").exists():
+            continue
+        video = Pending(stem, group, note)
+        maps, _ = heat_maps(video, video.run_dir, None, rows)
+        label = {"events": [], "ignore": []}
+        iio.imwrite(OUT / f"{stem}.mp4", render(iio.imread(video.run_dir / "video.mp4"), maps, label, stem), fps=8, codec="libx264")
+        (OUT / f"{stem}.json").write_text(json.dumps({"name": stem, "file": f"{stem}.mp4", "group": GROUP_NAMES[group],
+                                                      "prompt": prompts.get(stem, ""), "auc": None, "decision": note, **label}))
+        print(f"[{stem}] saved (waiting for a decision)", flush=True)
     page()
 
 

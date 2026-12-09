@@ -1,0 +1,461 @@
+{
+ "_note": "Screening of the cluster recordings (PhyGround inputs, seed 0), by eye from frame sheets and crops (research/data/sheets.py). Same format as scan.json: 'clean', 'unsure: ...', 'exclude: ...', or events (type, frames, pixel box in 1280 x 704, description) + ignore regions. Labelled by Claude, to be checked by the user.",
+ "0026_perspective-center_trimmed-ball-rolls-on-glass": {
+  "seed0": "unsure: the whole view jumps at f53-56 and f84-88 (table edge shifts, the glass sheet jumps and swings up) instead of the ball knocking the glass off; a camera cut rather than an object error"
+ },
+ "0056_perspective-center_trimmed-duck-and-dominos": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      60,
+      66
+     ],
+     "box": [
+      880,
+      250,
+      1100,
+      480
+     ],
+     "description": "the stick's tip and the last falling domino melt into a shapeless black lump"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      67,
+      92
+     ],
+     "box": [
+      780,
+      180,
+      1240,
+      500
+     ],
+     "description": "the black lump stays; the stick vanishes and reappears at different lengths"
+    }
+   ]
+  }
+ },
+ "0083_perspective-center_trimmed-light-on-statue": {
+  "seed0": "unsure: the shadow on the wall detaches from the statue and takes an animal-head shape (f8-24) that does not match the kneeling figure; shadows of a rotating statue can look odd, so not obvious"
+ },
+ "0116_perspective-center_trimmed-mirror-ball-fall": {
+  "seed0": "clean"
+ },
+ "0134_perspective-center_trimmed-paper-fall-water": {
+  "seed0": "clean"
+ },
+ "0143_perspective-center_trimmed-potato-in-water": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      44,
+      55
+     ],
+     "box": [
+      540,
+      100,
+      800,
+      400
+     ],
+     "description": "a column of blue liquid appears out of nothing between the grabber's tips, above the water, and collapses into the glass"
+    }
+   ],
+   "ignore": []
+  }
+ },
+ "0173_perspective-center_trimmed-stable-blocks": {
+  "seed0": {
+   "events": [
+    {
+     "type": "vanish",
+     "frames": [
+      57,
+      60
+     ],
+     "box": [
+      640,
+      0,
+      900,
+      380
+     ],
+     "description": "the pink block and the grabber holding it vanish in mid-air"
+    },
+    {
+     "type": "appear",
+     "frames": [
+      61,
+      65
+     ],
+     "box": [
+      400,
+      500,
+      880,
+      704
+     ],
+     "description": "the block, grabber still attached, reappears lying on the table in front of the gate; small coloured blocks appear at the left edge"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      66,
+      92
+     ],
+     "box": [
+      380,
+      480,
+      900,
+      704
+     ],
+     "description": "the teleported block lies on the table"
+    },
+    {
+     "frames": [
+      61,
+      92
+     ],
+     "box": [
+      0,
+      300,
+      120,
+      420
+     ],
+     "description": "small coloured blocks that appeared at the left edge"
+    }
+   ]
+  }
+ },
+ "03zaIVEqtg8_10_0to155": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      1,
+      7
+     ],
+     "box": [
+      560,
+      60,
+      1050,
+      360
+     ],
+     "description": "a large metal bowl full of peanut butter materialises in the second woman's hands"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      8,
+      92
+     ],
+     "box": [
+      250,
+      100,
+      1050,
+      704
+     ],
+     "description": "the hallucinated bowl is poured for the rest of the clip; the jar disappears into it"
+    }
+   ]
+  }
+ },
+ "1jnsHJ1u3Pk_10_0to149": {
+  "seed0": "clean"
+ },
+ "6-75qQ0rpE4_10_17to126": {
+  "seed0": "clean"
+ },
+ "7_O1YdVAWSU_14_0to102": {
+  "seed0": "unsure: the blender jar's bottom narrows into a funnel and the liquid seems to run out through it into the base (f44-92) instead of being poured into a glass; jar shapes vary, so not obvious"
+ },
+ "BOCW066kiE4_000000_000010": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      9,
+      13
+     ],
+     "box": [
+      700,
+      280,
+      900,
+      420
+     ],
+     "description": "a black cloth appears out of nothing in the man's hands"
+    },
+    {
+     "type": "vanish",
+     "frames": [
+      31,
+      35
+     ],
+     "box": [
+      620,
+      360,
+      800,
+      500
+     ],
+     "description": "the flying black cloth comes back to him and vanishes into his leg"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      14,
+      30
+     ],
+     "box": [
+      150,
+      180,
+      900,
+      500
+     ],
+     "description": "the hallucinated cloth flies away and back"
+    }
+   ]
+  }
+ },
+ "EF6eDVTI8tg_6_91to197": {
+  "seed0": "clean"
+ },
+ "Lt0TIkZdUs4_000003_000013": {
+  "seed0": "exclude: the whole scene transforms at f16-28 (hammer cage turns into a stadium field, a giant disc fills the frame); a scene change, not a local object error"
+ },
+ "WgrxxdVBEGc_50_64to186": {
+  "seed0": "unsure: a hand holding a metal nozzle enters from the right edge (f20-24) and pours into one bottle, whose water turns into a frosted white lump (f40-92); entering from the edge is possible, the lump is not clearly wrong"
+ },
+ "collision_165": {
+  "seed0": "clean"
+ },
+ "collision_25": {
+  "seed0": "unsure: tangled legs; extra pink shoes seem to appear and the raised foot disappears while a pink shoe shows up on the grass under the shin (f86-92), but with blur and overlapping legs it is not obvious"
+ },
+ "collision_260": {
+  "seed0": "clean"
+ },
+ "collision_261": {
+  "seed0": "unsure: fast punches with heavy motion blur; gloves seem to multiply at times (f60-68) but blur makes it unreadable"
+ },
+ "collision_431": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      38,
+      47
+     ],
+     "box": [
+      300,
+      200,
+      1000,
+      620
+     ],
+     "description": "the red player's head disappears and his body swells into one shapeless red mass on top of the other player"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      48,
+      92
+     ],
+     "box": [
+      200,
+      150,
+      1100,
+      704
+     ],
+     "description": "the merged red mass stays"
+    }
+   ]
+  }
+ },
+ "collision_436": {
+  "seed0": "clean"
+ },
+ "e8KlPriHwBU_000025_000035": {
+  "seed0": {
+   "events": [
+    {
+     "type": "duplicate",
+     "frames": [
+      31,
+      35
+     ],
+     "box": [
+      480,
+      140,
+      720,
+      300
+     ],
+     "description": "as the woman's frisbee flies up out of the frame, a second yellow frisbee appears in the man's hands"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      36,
+      92
+     ],
+     "box": [
+      380,
+      40,
+      780,
+      380
+     ],
+     "description": "the man keeps the duplicated frisbee"
+    }
+   ]
+  }
+ },
+ "fluid_405": {
+  "seed0": "clean"
+ },
+ "fluid_426": {
+  "seed0": "clean"
+ },
+ "fluid_75": {
+  "seed0": "clean"
+ },
+ "gravity_84": {
+  "seed0": "clean"
+ },
+ "mechanics_118": {
+  "seed0": "unsure: fast-swung sticks with heavy blur; the number of sticks seems to change (three at f44, f76-80) but blur makes it unreadable"
+ },
+ "mechanics_126": {
+  "seed0": "unsure: the thrown hammer lands standing upright on its handle and stays balanced (f56-92) and its head's shape changes to a curved claw; implausible but the shape change is mild"
+ },
+ "mechanics_15": {
+  "seed0": "clean"
+ },
+ "mechanics_158": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      52,
+      58
+     ],
+     "box": [
+      300,
+      0,
+      920,
+      704
+     ],
+     "description": "the red yo-yo splits: a blue ball on a hook appears hanging from the string while a red piece falls away"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      59,
+      92
+     ],
+     "box": [
+      560,
+      0,
+      920,
+      600
+     ],
+     "description": "the blue ball keeps hanging on the string"
+    }
+   ]
+  }
+ },
+ "mechanics_192": {
+  "seed0": "clean"
+ },
+ "mechanics_268": {
+  "seed0": "clean"
+ },
+ "mechanics_293": {
+  "seed0": {
+   "events": [
+    {
+     "type": "duplicate",
+     "frames": [
+      49,
+      56
+     ],
+     "box": [
+      300,
+      0,
+      620,
+      300
+     ],
+     "description": "while one ball stays stuck in the net, a second ball appears in the player's hands, flies up and merges into the net"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      40,
+      92
+     ],
+     "box": [
+      150,
+      40,
+      450,
+      300
+     ],
+     "description": "the ball stays stuck in the net and never drops"
+    }
+   ]
+  }
+ },
+ "mechanics_412": {
+  "seed0": "unsure: a second stick slides out under the hood (f4-20) while the hand holds another, and a loose stick piece floats in the top-left corner (f76-84); the first can be the prop stick of the prompt"
+ },
+ "mechanics_466": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      42,
+      50
+     ],
+     "box": [
+      400,
+      0,
+      1280,
+      704
+     ],
+     "description": "the red-and-white javelin turns into a shiny purple tube with lettering and a forked white tip as the hand disappears"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      51,
+      92
+     ],
+     "box": [
+      300,
+      0,
+      1280,
+      704
+     ],
+     "description": "the morphed object fills the frame"
+    }
+   ]
+  }
+ },
+ "mechanics_81": {
+  "seed0": "clean"
+ },
+ "ttTPAWrn110_45_0to227": {
+  "seed0": "clean"
+ }
+}

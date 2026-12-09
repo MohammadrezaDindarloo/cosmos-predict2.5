@@ -1,9 +1,7 @@
-"""Every labelled video with a token dataset: the 8 first-scene videos and the labelled scan videos."""
+"""Every labelled video with a token dataset: the 8 first-scene videos and the labelled PhyGround videos (scan, cluster)."""
 
 from research.data.paths import FIRST_SCENES
 from research.data.record import PROJECTION_SEED
-from research.data.scan_record import LABELS as SCAN_LABELS
-from research.data.scan_record import RECORDED
 from research.data.tokens import DIM
 from research.data.tokens import LABELS as FIRST_LABELS
 from research.detectors import first_scenes, scan
@@ -20,4 +18,4 @@ def sources():
     for v in old:
         yield v, FIRST_LABELS, FIRST_SCENES / v.stem / f"seed{v.seed}", projection, [o for o in old if o is not v]
     for v in new:
-        yield v, SCAN_LABELS, RECORDED / v.stem / f"seed{v.seed}", None, old + [o for o in new if o is not v]
+        yield v, v.labels, v.run_dir, None, old + [o for o in new if o is not v]

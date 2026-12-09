@@ -8,6 +8,7 @@ while the disk has room (MIN_FREE, MAX_GB), so a shared scratch filesystem is ne
 
     python -m research.data.cluster --list                 # the inputs, in order
     python -m research.data.cluster --shard 3 --shards 8   # inputs 3, 11, 19, ...; skips done ones
+    ... --out outputs/research/data/recordings/cluster   # on the PC
     ... --work /disk/scratch/me/job      # record on the node's local disk, move each finished input to OUT
 On Slurm the shard comes from the job array (SLURM_ARRAY_TASK_ID / _COUNT): see research/cluster/.
 Output: outputs/research/phyground_all/<stem>/seed0/
@@ -73,12 +74,15 @@ def inputs() -> list[str]:
 
 
 def main():
+    global OUT
     parser = argparse.ArgumentParser()
     parser.add_argument("--list", action="store_true", help="print the inputs and exit")
     parser.add_argument("--shard", type=int, default=int(os.environ.get("SLURM_ARRAY_TASK_ID", 0)))
     parser.add_argument("--work", type=Path, help="record here (node-local disk) and move finished inputs to OUT")
     parser.add_argument("--shards", type=int, default=int(os.environ.get("SLURM_ARRAY_TASK_COUNT", 1)))
+    parser.add_argument("--out", type=Path, default=OUT, help="where finished inputs go (PC: data/recordings/cluster)")
     args = parser.parse_args()
+    OUT = args.out
     stems = inputs()
     if args.list:
         print("\n".join(stems), f"\n{len(stems)} inputs", sep="")
