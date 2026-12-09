@@ -12,48 +12,53 @@ activations, to find where and when the model hallucinates. On the cluster you o
 - Everything heavy goes through Slurm (`research/cluster/record.sbatch`); the login node is only for
   `git`, `uv sync`, `sbatch`, `squeue`, reading logs.
 - Keep the cluster clean: this project owns exactly the paths in **Footprint** below. Create
-  nothing anywhere else (no files in `~`, `~/repos`, `~/sharedscratch` top level, no new conda envs
-  or global installs); temporary files go to the job's `$TMPDIR` or under `$SCRATCH/tmp` and are
-  deleted when done. If something new is needed, put it under `$SCRATCH` and add it to Footprint.
+  nothing anywhere else (no files in `~`, `~/repos`, the scratch top level, no new conda envs
+  or global installs); temporary files go to the job's `$TMPDIR` or under `$COSMOS_SCRATCH/tmp` and are
+  deleted when done. If something new is needed, put it under `$COSMOS_SCRATCH` and add it to Footprint.
 - There is no Hugging Face token on the cluster: the weights were copied from the PC into
   `$HF_HUB_CACHE` and jobs run with `HF_HUB_OFFLINE=1`. If a file is missing, report it; do not
   log in to Hugging Face.
 
 ## Footprint (everything this project has on the cluster)
-    ~/repos/cosmos-predict2.5/            the repo; .venv (uv), logs/slurm/; outputs -> $SCRATCH/outputs
-    $SCRATCH = ~/sharedscratch/cosmos-predict2.5/   (only a name in this file, not a variable)
+    ~/repos/cosmos-predict2.5/            the repo; .venv (uv), logs/slurm/; outputs -> $COSMOS_SCRATCH/outputs
+    $COSMOS_SCRATCH (set by research/cluster/env.sh):
+        dmog ~/sharedscratch/cosmos-predict2.5/    mlp ~/cosmos-predict2.5-data/
         outputs/research/...              inputs (sources/phyground) and recordings (phyground_all)
         hf-cache/                         model weights, copied from the PC
         ffmpeg6/                          conda-forge FFmpeg 6 for decord
     ~/.cache/uv                           uv's download cache (shared with other uv projects)
 `git status` stays empty: `outputs` and `logs/` are in `.git/info/exclude`.
-Remove everything: `rm -rf ~/repos/cosmos-predict2.5 ~/sharedscratch/cosmos-predict2.5` (only when
-the user asks, after copying the recordings off).
+Remove everything: `rm -rf ~/repos/cosmos-predict2.5 $COSMOS_SCRATCH` (only when the user asks, after
+collecting). Conda installs use `CONDA_PKGS_DIRS=$COSMOS_SCRATCH/tmp/pkgs` and delete that folder after,
+so no download cache is left elsewhere (on dmog an older 2.3 GB cache in ~/miniconda3/pkgs stays: the
+user decided to keep it for now).
 
 ## Setup (once per cluster; skip the steps already done)
     cd ~/repos/cosmos-predict2.5
     uv sync --extra=cu130                         # Python 3.13, torch 2.9 + CUDA 13 wheels
-    mkdir -p logs/slurm ~/sharedscratch/cosmos-predict2.5/outputs
-    ln -sfn ~/sharedscratch/cosmos-predict2.5/outputs outputs
+    source research/cluster/env.sh                # sets $COSMOS_SCRATCH
+    mkdir -p logs/slurm $COSMOS_SCRATCH/outputs && ln -sfn $COSMOS_SCRATCH/outputs outputs
+    printf 'outputs\nlogs/\n' >> .git/info/exclude
     ls outputs/research/sources/phyground/first_images | wc -l    # 250: the inputs, copied from the PC
 `decord` needs FFmpeg 6 shared libraries (`libavformat.so.60`). If `python -c "import decord"` fails
-for that reason, install FFmpeg 6 at user level into `$SCRATCH/ffmpeg6` (conda-forge; `record.sbatch` exports
-`FFMPEG_LIB=$SCRATCH/ffmpeg6/lib`). On the login node `import decord` still fails (no `libcuda.so.1`):
+for that reason, install FFmpeg 6 at user level into `$COSMOS_SCRATCH/ffmpeg6` (conda-forge `ffmpeg=6`;
+`env.sh` adds its `lib/` to `LD_LIBRARY_PATH`). On the login node `import decord` still fails (no `libcuda.so.1`):
 check it inside a GPU job.
 
 ## Jobs
     python -m research.experiments.phyground_all.run --list       # the 195 inputs (login node is fine)
     sbatch --array=0 --export=ALL,SHARDS=195 research/cluster/record.sbatch   # test: input 0 alone
-    sbatch --array=0-23%8 research/cluster/record.sbatch                      # all: 24 shards, 8 GPUs at most
+The 195 inputs are 24 shards; each cluster records its own (they share no disk), see the commands at
+the top of `record.sbatch`: dmog shards 0-11 (2 GPUs per user), mlp shards 12-23 (L40S, ICF-Free).
 A finished input has `outputs/research/phyground_all/<stem>/seed0/activations.pt` and a
 `[<stem> seed 0] saved` line in its Slurm log; a rerun skips finished inputs, so resubmitting the
 same array after a crash or time-out is safe. Logs: `logs/slurm/`.
 
 ## Storage: never fill the shared disk, delete after collecting
-- One input is ~4.6 GB; all 195 are ~0.9 TB on a 185 TB filesystem. `phyground_all/run.py` checks before
+- One input is ~4.6 GB; all 195 are ~0.9 TB, split over two clusters. `phyground_all/run.py` checks before
   every input and stops when the filesystem has <10% free or this project holds 1.1 TB. Never raise
   those limits, never copy recordings around on the cluster, and report the free space in every report
-  (`df -h ~/sharedscratch`, `du -sh ~/sharedscratch/cosmos-predict2.5`).
+  (`df -h $COSMOS_SCRATCH`, `du -sh $COSMOS_SCRATCH`).
 - Collecting (driven from the PC): the small files first (each `video.mp4`, ~1 MB) for screening; then,
   for the inputs the user labels, small token datasets built here by a CPU job; those go to the PC.
 - When the PC has confirmed it holds what it needs, delete the recordings
