@@ -69,7 +69,10 @@ tr.best td{font-weight:800;background:color-mix(in srgb,var(--slab) 35%,transpar
 .verdict{margin:0 0 6px}
 .note{max-width:90ch;border-left:4px solid var(--slab);padding:4px 12px;margin:6px 0 12px}
 .ex ul{margin:6px 0 12px;padding-left:20px;max-width:90ch}
-video{width:100%;max-width:1296px;border-radius:6px;background:#000;display:block}
+video{width:100%;max-width:1296px;border-radius:6px;background:#000;display:block;cursor:pointer}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;max-width:1296px}
+.ctl input[type=range]{flex:1;min-width:160px;accent-color:var(--ink)}
+.ctl output{font:700 15px Manrope,sans-serif;font-variant-numeric:tabular-nums;min-width:8.5em}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:minmax(0,1fr);gap:4px}.route::before{left:10px;right:auto;top:12px;bottom:12px;border-top:0;border-left:4px solid var(--ink)}.stop{padding:0 0 8px 40px}}
 @media(prefers-reduced-motion:no-preference){.track i{transition:width .6s ease-out}}
 </style>
@@ -121,7 +124,7 @@ video{width:100%;max-width:1296px;border-radius:6px;background:#000;display:bloc
 
 <section class="band" style="border-top:1px solid var(--rule)"><div class="wrap">
   <h2>Every video: check our labels and the detector yourself</h2>
-  <p>Left half: the generated video with our labels. Right half: the same frames with the detector's map. Played at half speed; use the controls to pause and step. Every video has a fixed number (#1, #2, …) that never changes: quote it in your comments, e.g. "#57: clean". Order: hallucinated videos, then videos that need your decision, then clean videos; "Labelled earlier" shows the videos labelled before the cluster ones, for your final check too. Videos tagged <i>new: cluster, labelled by Claude</i> were labelled overnight and wait for your check; tell me any label to change.</p>
+  <p>Left half: the generated video with our labels. Right half: the same frames with the detector's map. Played at half speed (8 frames a second). Under each video: step one frame (‹ ›) or five (« »), drag the slider, click a spot on the timeline strip, or click the video and use the arrow keys; the exact frame number shows beside the slider and at the top of the video. Every video has a fixed number (#1, #2, …) that never changes: quote it in your comments, e.g. "#57: clean". Order: hallucinated videos, then videos that need your decision, then clean videos; "Labelled earlier" shows the videos labelled before the cluster ones, for your final check too. Videos tagged <i>new: cluster, labelled by Claude</i> were labelled overnight and wait for your check; tell me any label to change.</p>
   <p id="tally"></p>
   <div class="legend"><span><i class="sw" style="border:3px solid var(--green)"></i>our label: hallucination, on its frames</span><span><i class="sw" style="background:var(--grey);opacity:.7"></i>video stays wrong here; left out of training and testing</span><span><i class="sw" style="background:var(--red)"></i>detector: more unusual than 99% of normal moving objects</span></div>
   <p class="soft">Under each video: a timeline of the whole clip. Red bars = how much of that frame the detector flags (scaled to the clip's peak); green shading = the frames we labelled as hallucination, grey = left out; the black line follows the video. A good detector puts its red bars inside the green shading. Scattered single red squares are noise.</p>
@@ -174,6 +177,7 @@ document.getElementById("steps").innerHTML = D.by_step.map(r => bar(`step ${r.de
 const verdict = x => x >= 0.85 ? "Detector works well here." : x >= 0.7 ? "Detector works partly here." : "Detector mostly fails here.";
 const n = t => scored.filter(v => verdict(v.auc) === t).length;
 document.getElementById("tally").innerHTML = `Of the ${scored.length} videos with a hallucination, the detector <b>works well</b> on ${n("Detector works well here.")}, <b>partly</b> on ${n("Detector works partly here.")} and <b>mostly fails</b> on ${n("Detector mostly fails here.")}.`;
+const FPS = 8, LAST = 92;  // review videos: 93 frames at 8 fps
 const kind = v => v.decision ? "review" : v.events.length ? "hallucinated" : "clean";
 const order = {hallucinated: 0, review: 1, clean: 2};
 const range = f => f[0] === f[1] ? `frame ${f[0]}` : `frames ${f[0]}–${f[1]}`;
@@ -187,8 +191,63 @@ document.getElementById("exhibits").innerHTML = vids.map(v => {
     (v.remote ? `<p class="soft">Labels only: the detector data for this video is not built yet (its recording is still being copied from the cluster), so the right half is empty for now.</p>` : "") +
     (kind(v) === "review" ? `<p class="note"><b>My note:</b> ${esc(v.decision.replace(/^(unsure|exclude):\s*/, ""))}<br><span class="soft">I labelled it ${esc(v.decision.split(":")[0])}: not used for training or scores until you decide (hallucination with frames and box, clean, or exclude).</span></p>` :
     `<ul>${ev || "<li>Our screening found no hallucination. Any red on the right is a false alarm.</li>"}${ig}</ul>`) +
-    `<video src="${esc(v.file)}" controls loop muted playsinline preload="metadata"></video></article>`;
+    `<div class="player" tabindex="0" aria-label="Video #${v.n}: arrow keys step one frame, space plays"><video data-src="${esc(v.file)}" loop muted playsinline preload="none"></video>` +
+    `<div class="ctl"><button data-d="-5" aria-label="5 frames back">« 5</button><button data-d="-1" aria-label="One frame back">‹ frame</button>` +
+    `<button class="pp">Play</button><button data-d="1" aria-label="One frame forward">frame ›</button><button data-d="5" aria-label="5 frames forward">5 »</button>` +
+    `<input type="range" min="0" max="${LAST}" value="0" aria-label="Frame"><output>frame 0 / ${LAST}</output></div></div></article>`;
 }).join("");
+
+// Frame-exact players: each video is loaded whole (as a blob) so any frame can be shown at once.
+const loading = new WeakMap();
+const load = video => {
+  if (!loading.has(video)) loading.set(video, (async () => {
+    video.preload = "auto";
+    try { video.src = URL.createObjectURL(await (await fetch(video.dataset.src)).blob()); }
+    catch (e) { video.src = video.dataset.src; }
+    if (video.readyState < 2) await new Promise(r => video.addEventListener("loadeddata", r, {once: true}));
+  })());
+  return loading.get(video);
+};
+const frameOf = video => Math.min(LAST, Math.floor(video.currentTime * FPS + 1e-3));
+const show1 = (player, f) => {
+  const video = player.querySelector("video");
+  f = Math.max(0, Math.min(LAST, f));
+  video.pause();
+  load(video).then(() => { video.currentTime = (f + 0.5) / FPS; });
+  sync(player, f);
+};
+const sync = (player, f) => {
+  const video = player.querySelector("video");
+  f = f ?? frameOf(video);
+  player.querySelector("input").value = f;
+  player.querySelector("output").textContent = `frame ${f} / ${LAST}`;
+  player.querySelector(".pp").textContent = video.paused ? "Play" : "Pause";
+};
+const toggle = player => {
+  const video = player.querySelector("video");
+  load(video).then(() => { video.paused ? video.play() : video.pause(); });
+};
+document.querySelectorAll(".player").forEach(player => {
+  const video = player.querySelector("video");
+  player.querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", () => show1(player, frameOf(video) + +b.dataset.d)));
+  player.querySelector(".pp").addEventListener("click", () => toggle(player));
+  player.querySelector("input").addEventListener("input", e => show1(player, +e.target.value));
+  video.addEventListener("click", e => {  // the timeline strip (bottom 80 of 464 rows) jumps to the clicked frame
+    const r = video.getBoundingClientRect();
+    if ((e.clientY - r.top) / r.height > 384 / 464) show1(player, Math.floor((e.clientX - r.left) / r.width * (LAST + 1)));
+    else toggle(player);
+  });
+  ["timeupdate", "seeked", "play", "pause"].forEach(t => video.addEventListener(t, () => sync(player)));
+  player.addEventListener("keydown", e => {
+    const d = {ArrowLeft: -1, ArrowRight: 1, PageUp: -5, PageDown: 5}[e.key];
+    if (d) { e.preventDefault(); show1(player, frameOf(video) + d); }
+    else if (e.key === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); toggle(player); }
+  });
+});
+const near = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { near.unobserve(e.target); load(e.target).then(() => { e.target.currentTime = 0.5 / FPS; }); }
+}), {rootMargin: "800px"});
+document.querySelectorAll(".player video").forEach(v => near.observe(v));
 
 const buttons = [...document.querySelectorAll(".filters button")];
 const show = f => {
