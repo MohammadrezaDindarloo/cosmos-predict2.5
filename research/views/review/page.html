@@ -199,12 +199,26 @@ document.getElementById("exhibits").innerHTML = vids.map(v => {
 
 // Frame-exact players: each video is loaded whole (as a blob) so any frame can be shown at once.
 const loading = new WeakMap();
-const load = video => {
+const ready = (video, ms) => new Promise(ok => {  // true once a frame can be shown, false on error or timeout
+  if (video.readyState >= 2) return ok(true);
+  const done = r => { clearTimeout(t); video.removeEventListener("loadeddata", yes); video.removeEventListener("error", no); ok(r); };
+  const yes = () => done(true), no = () => done(false), t = setTimeout(no, ms);
+  video.addEventListener("loadeddata", yes); video.addEventListener("error", no);
+});
+const status = (video, text) => { const o = video.closest(".player").querySelector("output"); if (o) o.textContent = text; };
+const load = video => {  // whole file as a blob (any frame at once); if that fails, the file itself
   if (!loading.has(video)) loading.set(video, (async () => {
+    status(video, "loading…");
     video.preload = "auto";
-    try { video.src = URL.createObjectURL(await (await fetch(video.dataset.src)).blob()); }
-    catch (e) { video.src = video.dataset.src; }
-    if (video.readyState < 2) await new Promise(r => video.addEventListener("loadeddata", r, {once: true}));
+    try {
+      const res = await fetch(video.dataset.src);
+      if (!res.ok) throw new Error(res.status);
+      video.src = URL.createObjectURL(await res.blob());
+      if (await ready(video, 8000)) return status(video, `frame 0 / ${LAST}`);
+    } catch (e) { /* fall through */ }
+    video.src = video.dataset.src;
+    video.controls = true;
+    status(video, (await ready(video, 20000)) ? `frame 0 / ${LAST}` : "could not load");
   })());
   return loading.get(video);
 };
