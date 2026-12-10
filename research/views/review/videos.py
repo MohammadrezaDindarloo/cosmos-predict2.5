@@ -158,6 +158,20 @@ def mean_by(rows, detector: str) -> dict:
     return {"detector": detector, "scenes": len(mine), **{k: float(np.mean([float(r[k]) for r in mine])) for k in keys}}
 
 
+NUMBERS = scan.LABEL_DIR / "numbers.json"  # video name -> fixed number the user quotes in comments
+
+
+def numbered(videos: list[dict]) -> list[dict]:
+    """Give every video its fixed number; new videos get the next ones, in page order
+    (hallucinated, needs a decision, clean; then group and name)."""
+    numbers = json.loads(NUMBERS.read_text()) if NUMBERS.exists() else {}
+    rank = lambda v: (1 if v.get("decision") else 0 if v["events"] else 2, v["group"], v["name"])  # noqa: E731
+    for v in sorted((v for v in videos if v["name"] not in numbers), key=rank):
+        numbers[v["name"]] = max(numbers.values(), default=0) + 1
+    NUMBERS.write_text(json.dumps(numbers, indent=1) + "\n")
+    return sorted([{**v, "n": numbers[v["name"]]} for v in videos], key=lambda v: v["n"])
+
+
 def page():
     """index.html from page.html: the per-video results (<name>.json), the latest detector comparison
     (results/checks, results/lstm) and the first scenes' map figure."""
@@ -168,7 +182,7 @@ def page():
     compare += [mean_by(lstm_rows, d) for d in sorted({r["detector"] for r in lstm_rows}) if "lstm" in d.lower()]
     data = {
         "step": STEP,
-        "videos": [json.loads(p.read_text()) for p in sorted(OUT.glob("*.json"))],
+        "videos": numbered([json.loads(p.read_text()) for p in OUT.glob("*.json")]),
         "compare": compare,
         "by_step": [mean_by(checks_rows, f"all 28, step {s}") for s in [1, 15, 20, 35]],
     }
