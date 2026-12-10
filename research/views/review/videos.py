@@ -17,6 +17,7 @@ a page that explains the detector, the latest results (results/checks, results/l
 import csv
 import json
 import shutil
+import sys
 from pathlib import Path
 
 import imageio.v3 as iio
@@ -61,11 +62,17 @@ def pending() -> list[tuple[str, str, str]]:
             and scan.recorded(scan.GROUPS[group][1] / stem / f"seed{scan.SEED}")]
 
 
-def on_cluster() -> list[tuple[str, str, object]]:
-    """(stem, group, label) of labelled videos whose video.mp4 is here but whose recording is still on the cluster."""
+def ready(video) -> bool:
+    """The video's detector data (features and grid) is built."""
+    name = f"{video.stem}_seed{video.seed}.pt"
+    return (relative.FEATURES / name).exists() and (lstm.GRIDS / name).exists()
+
+
+def labels_only(shown: set[str]) -> list[tuple[str, str, object]]:
+    """(stem, group, label) of labelled videos not otherwise shown: their recording is still on the cluster
+    or their detector data is not built yet; the page shows their labels with an empty detector half."""
     return [(stem, group, label) for group in scan.GROUPS for stem, label in scan.labels_of(group).items()
-            if (scan.GROUPS[group][1] / stem / f"seed{scan.SEED}" / "video.mp4").exists()
-            and not scan.recorded(scan.GROUPS[group][1] / stem / f"seed{scan.SEED}")]
+            if stem not in shown and (scan.GROUPS[group][1] / stem / f"seed{scan.SEED}" / "video.mp4").exists()]
 
 
 def best_features(video, rows) -> torch.Tensor:
@@ -171,12 +178,43 @@ def page():
     (OUT / "index.html").write_text(template.replace("/*DATA*/null", json.dumps(data).replace("</", "<\\/")))
 
 
+def draw_labels_only(remote, prompts: dict):
+    """Page entries with labels and an empty detector half (detector data not built yet)."""
+    for stem, group, value in remote:
+        if (OUT / f"{stem}.json").exists():
+            continue
+        label = {"events": value.get("events", []), "ignore": value.get("ignore", [])} if isinstance(value, dict) else {"events": [], "ignore": []}
+        decision = value if isinstance(value, str) and value != "clean" else None
+        frames = iio.imread(scan.GROUPS[group][1] / stem / f"seed{scan.SEED}" / "video.mp4")
+        maps = torch.zeros(frame_to_t(len(frames) - 1) + 1, GRID_H, GRID_W)
+        file = f"{stem}.mp4".lstrip("_")  # the artifact server reserves names starting with "_"
+        iio.imwrite(OUT / file, render(frames, maps, label, f"{stem} (detector map: not built yet)"), fps=8, codec="libx264")
+        (OUT / f"{stem}.json").write_text(json.dumps({"name": stem, "file": file, "group": GROUP_NAMES[group],
+                                                      "prompt": prompts.get(stem, ""), "auc": None, "decision": decision,
+                                                      "remote": True, **label}))
+        print(f"[{stem}] saved (labels only)", flush=True)
+
+
+def labels_first():
+    """Quick pass for checking labels: every labelled video without a page entry yet gets one with its labels
+    and an empty detector half; entries with a detector map are kept. Rerun main() for the maps."""
+    shown = {json.loads(p.read_text())["name"].split(" ")[0] for p in OUT.glob("*.json") if not json.loads(p.read_text()).get("remote")}
+    for p in OUT.glob("*.json"):  # labels may have changed since: redraw every labels-only entry
+        if json.loads(p.read_text()).get("remote"):
+            p.unlink(), p.with_suffix(".mp4").unlink(missing_ok=True)
+    return labels_only(shown)
+
+
 def main():
     torch.set_num_threads(8)
     OUT.mkdir(parents=True, exist_ok=True)
+    if "--labels" in sys.argv:  # labels of every video now, detector maps later
+        prompts = {p["id_stem"]: p["prompt"] for p in json.loads((SOURCE / "prompts/phyground.json").read_text())}
+        draw_labels_only(labels_first(), prompts)
+        return page()
     scan.build_missing()  # datasets of newly recorded or relabelled scan videos
     prompts = {p["id_stem"]: p["prompt"] for p in json.loads((SOURCE / "prompts/phyground.json").read_text())}
-    videos = list(sources())
+    videos = [s for s in sources() if ready(s[0])]
     rows = {}
     for video, _, _, _, _ in videos:
         name = f"{video.stem}_seed{video.seed}.pt"
@@ -185,7 +223,7 @@ def main():
         r = relative.training_rows(video)
         rows[video] = (best_features(video, r), video.positive[r], video.data["moving"][r] & ~video.positive[r])
     waiting = pending()
-    remote = on_cluster()
+    remote = labels_only({v.stem for v, *_ in videos} | {stem for stem, *_ in waiting})
     keep = {f"{v.name.replace(' ', '_')}.json" for v, *_ in videos} | {f"{stem}.json" for stem, *_ in waiting + remote}
     remote_names = {f"{stem}.json" for stem, *_ in remote}
     for old in OUT.glob("*.json"):  # videos no longer labelled (excluded) leave the page; arrived recordings get their map
@@ -213,18 +251,7 @@ def main():
         (OUT / f"{stem}.json").write_text(json.dumps({"name": stem, "file": f"{stem}.mp4", "group": GROUP_NAMES[group],
                                                       "prompt": prompts.get(stem, ""), "auc": None, "decision": note, **label}))
         print(f"[{stem}] saved (waiting for a decision)", flush=True)
-    for stem, group, value in remote:  # labels only: the detector map comes once the recording is here
-        if (OUT / f"{stem}.json").exists():
-            continue
-        label = {"events": value.get("events", []), "ignore": value.get("ignore", [])} if isinstance(value, dict) else {"events": [], "ignore": []}
-        decision = value if isinstance(value, str) and value != "clean" else None
-        frames = iio.imread(scan.GROUPS[group][1] / stem / f"seed{scan.SEED}" / "video.mp4")
-        maps = torch.zeros(frame_to_t(len(frames) - 1) + 1, GRID_H, GRID_W)
-        iio.imwrite(OUT / f"{stem}.mp4", render(frames, maps, label, f"{stem} (detector map: recording still on the cluster)"), fps=8, codec="libx264")
-        (OUT / f"{stem}.json").write_text(json.dumps({"name": stem, "file": f"{stem}.mp4", "group": GROUP_NAMES[group],
-                                                      "prompt": prompts.get(stem, ""), "auc": None, "decision": decision,
-                                                      "remote": True, **label}))
-        print(f"[{stem}] saved (labels only)", flush=True)
+    draw_labels_only(remote, prompts)
     page()
 
 

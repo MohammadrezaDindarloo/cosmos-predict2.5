@@ -181,7 +181,7 @@ document.getElementById("exhibits").innerHTML = vids.slice().sort((a, b) => orde
   return `<article class="ex" id="${id(v)}" data-k="${kind(v)}" data-new="${v.group.startsWith("new") ? 1 : 0}"><header><h3>${esc(v.name)}</h3><span class="tag">${tag}</span><span class="tag">${esc(v.group)}</span>` +
     `</header>` + (v.auc != null ? `<p class="verdict"><span class="auc">${verdict(v.auc)}</span> In this video, a patch inside the green box scores higher than a normal moving patch ${Math.round(v.auc * 100)} times out of 100 (50 = guessing).</p>` : "") +
     (v.prompt ? `<p class="soft">Prompt: ${esc(v.prompt)}</p>` : "") +
-    (v.remote ? `<p class="soft">Labels only: the recording is still on the cluster, so the detector half is empty for now.</p>` : "") +
+    (v.remote ? `<p class="soft">Labels only: the detector data for this video is not built yet (its recording is still being copied from the cluster), so the right half is empty for now.</p>` : "") +
     (kind(v) === "review" ? `<p class="note"><b>My note:</b> ${esc(v.decision.replace(/^(unsure|exclude):\s*/, ""))}<br><span class="soft">I labelled it ${esc(v.decision.split(":")[0])}: not used for training or scores until you decide (hallucination with frames and box, clean, or exclude).</span></p>` :
     `<ul>${ev || "<li>Our screening found no hallucination. Any red on the right is a false alarm.</li>"}${ig}</ul>`) +
     `<video src="${esc(v.file)}" controls loop muted playsinline preload="metadata"></video></article>`;
