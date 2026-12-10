@@ -58,10 +58,15 @@
     },
     "seed3": {
       "events": [
-        {"type": "dissolve", "frames": [29, 34], "box": [560, 220, 960, 520], "description": "the blue and purple dominoes dissolve into a red blob and fly apart"}
+        {"type": "dissolve", "frames": [29, 34], "box": [560, 220, 960, 520], "description": "the blue and purple dominoes dissolve into a red blob and fly apart"},
+        {"type": "morph", "frames": [60, 62], "box": [540, 200, 860, 560], "description": "the blue and purple dominoes suddenly merge into one lump"},
+        {"type": "morph", "frames": [64, 66], "box": [540, 220, 760, 540], "description": "the orange domino crumples and breaks open"},
+        {"type": "vanish", "frames": [67, 68], "box": [540, 220, 760, 540], "description": "the orange domino disappears"}
       ],
       "ignore": [
-        {"frames": [35, 92], "box": [400, 200, 1000, 620], "description": "the row then stands back up with an extra red block"}
+        {"frames": [35, 59], "box": [400, 200, 1000, 620], "description": "the row then stands back up with an extra red block"},
+        {"frames": [63, 63], "box": [400, 200, 1000, 620], "description": "the row then stands back up with an extra red block"},
+        {"frames": [69, 92], "box": [400, 200, 1000, 620], "description": "the blue and purple dominoes stand back up"}
       ]
     }
   }
