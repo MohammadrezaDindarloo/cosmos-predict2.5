@@ -460,5 +460,484 @@
  },
  "collision_399": {
   "seed0": "unsure: the pinball jumps around the frame very fast and blurred (f8-22: out of the top, back from the left), then grows to several times its size near the camera (f24-32); possibly a teleport, but blur and depth make it unreadable"
+ },
+ "0002_perspective-center_trimmed-ball-and-block-fall": {
+  "seed0": {
+   "events": [
+    {
+     "type": "duplicate",
+     "frames": [
+      9,
+      13
+     ],
+     "box": [
+      200,
+      40,
+      480,
+      500
+     ],
+     "description": "the tennis ball has landed on the left pillow and stays there, yet a second ball rises out of it and flies back up into the blue grabber"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      14,
+      92
+     ],
+     "box": [
+      150,
+      0,
+      1180,
+      704
+     ],
+     "description": "the scene keeps looping: balls and blocks reappear in both grabbers and drop again"
+    }
+   ]
+  }
+ },
+ "0008_perspective-center_trimmed-ball-hits-duck": {
+  "seed0": "unsure: the kettlebell is not on the table in the input frame; a hand carries it in from the top and sets it down next to the duck (f8-56). An object brought in from off-screen is plausible, so not clearly a hallucination"
+ },
+ "0014_perspective-center_trimmed-ball-in-basket": {
+  "seed0": "unsure: the basketball sits on the crate, sinks inside (f20-29) and pops back up onto the rim (f32-38) with no bounce, then sinks again; wrong motion rather than an object appearing or vanishing"
+ },
+ "0017_perspective-center_trimmed-ball-in-sand": {
+  "seed0": "unsure: the ball lands in the sand, then rises out of it back up to the grabber (f30-48) and falls again; wrong motion (reversal), no object appears or vanishes"
+ },
+ "0020_perspective-center_trimmed-ball-ramp": {
+  "seed0": "clean"
+ },
+ "0047_perspective-center_trimmed-domino-in-juice": {
+  "seed0": "unsure: the thin domino held edge-on (f0) is a square tile from f2 on (could be the domino turning to face the camera); the grabber leaves and comes back; the domino never sinks"
+ },
+ "0059_perspective-center_trimmed-duck-falls-in-box": {
+  "seed0": "unsure: the duck lands on the box rim, then rises back up into the air (f32-56) and falls again before sinking into the box; wrong motion (reversal), no object appears or vanishes"
+ },
+ "0077_perspective-center_trimmed-light-on-mug": {
+  "seed0": "clean"
+ },
+ "0086_perspective-center_trimmed-liquid-on-duck": {
+  "seed0": "clean"
+ },
+ "0104_perspective-center_trimmed-marble-run-x": {
+  "seed0": "clean"
+ },
+ "0122_perspective-center_trimmed-mirror-teapot-rotate": {
+  "seed0": "unsure: while the teapot turns, its spout looks like a second handle (f16-32: a loop on both sides), and the reflection does not clearly turn the other way; hard to tell spout from handle at this size"
+ },
+ "0137_perspective-center_trimmed-paper-in-water": {
+  "seed0": "clean"
+ },
+ "0182_perspective-center_trimmed-unstable-block-stack": {
+  "seed0": "clean"
+ },
+ "0197_perspective-center_trimmed-weight-protects-duck": {
+  "seed0": "clean"
+ },
+ "2CH9DL5j-XA_13_0to130": {
+  "seed0": "clean"
+ },
+ "4HoslLqqsps_9_0to118": {
+  "seed0": "clean"
+ },
+ "64bzaj2uHC4_44_16to313": {
+  "seed0": "unsure: the burnout smoke forms white blobs exactly where the people's shadows fall on the car, so the shadows look like white figures (f4-18); could be shadows cast on the smoke"
+ },
+ "88H1BBqFzXQ_1_118to222": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      7,
+      11
+     ],
+     "box": [
+      500,
+      0,
+      780,
+      460
+     ],
+     "description": "a thick column of green liquid pours down from under the car onto the bottle, from nowhere; the tyre never rolls over the bottle"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      12,
+      70
+     ],
+     "box": [
+      380,
+      0,
+      1000,
+      704
+     ],
+     "description": "the falling liquid column and the growing puddle afterwards"
+    }
+   ]
+  }
+ },
+ "Cj5OoWr0k0E_92_0to279": {
+  "seed0": {
+   "events": [
+    {
+     "type": "vanish",
+     "frames": [
+      1,
+      3
+     ],
+     "box": [
+      640,
+      20,
+      900,
+      380
+     ],
+     "description": "a second worker (glasses, beard) stands just behind the first one in the input frame and melts into him within two frames"
+    }
+   ],
+   "ignore": []
+  }
+ },
+ "FNIitZt3pyc_59_78to215": {
+  "seed0": "clean"
+ },
+ "HaWe0Af_0hg_6_0to222": {
+  "seed0": "clean"
+ },
+ "I5BdJ04K1Vg_2_0to102": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      44,
+      52
+     ],
+     "box": [
+      150,
+      0,
+      1280,
+      560
+     ],
+     "description": "the red car's body bends and melts: the rear turns into a grey slab, the front wheel arch warps and the roof sags"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      53,
+      70
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      600
+     ],
+     "description": "the deformed car drives off; the black cars behind it blur"
+    }
+   ]
+  }
+ },
+ "LReETYVrmo0_7_70to284": {
+  "seed0": "clean"
+ },
+ "Nq94DTV2MiY_12_116to243": {
+  "seed0": "clean"
+ },
+ "b91QyJ0TRAI_000000_000010": {
+  "seed0": "unsure: a deep crater opens in the sand (f28-40) before the athlete lands, then he lands in it; could be an old landing mark coming into view as the camera follows him"
+ },
+ "collision_264": {
+  "seed0": "clean"
+ },
+ "collision_292": {
+  "seed0": "unsure: the silver pinball turns half orange (f18-24) and stays two-coloured; could be a reflection of the orange panel in the chrome ball, but the seam looks painted"
+ },
+ "collision_30": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      13,
+      18
+     ],
+     "box": [
+      280,
+      340,
+      1140,
+      600
+     ],
+     "description": "a round pocket with a metal ring opens in the middle of the table cloth, in front of the rack, where there was none"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      6,
+      12
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      640
+     ],
+     "description": "oversized cue balls fly in from the top"
+    },
+    {
+     "frames": [
+      19,
+      92
+     ],
+     "box": [
+      280,
+      340,
+      1140,
+      640
+     ],
+     "description": "the wrong pocket stays; balls fall in and the red ball reappears over it"
+    }
+   ]
+  }
+ },
+ "collision_403": {
+  "seed0": "clean"
+ },
+ "collision_46": {
+  "seed0": "unsure: the boxer's hands switch between big boxing gloves and thin wraps or bare fists (f12-16, f24, f48-56, f68); could be motion blur on fast punches"
+ },
+ "collision_569": {
+  "seed0": "clean"
+ },
+ "collision_570": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      40,
+      52
+     ],
+     "box": [
+      350,
+      40,
+      1000,
+      600
+     ],
+     "description": "at the wall the car rears up and its front end turns into a shapeless black mass that drips down like tar instead of crumpling"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      53,
+      92
+     ],
+     "box": [
+      550,
+      100,
+      1200,
+      704
+     ],
+     "description": "the black dripping mass stays at the front of the car"
+    }
+   ]
+  }
+ },
+ "collision_583": {
+  "seed0": "clean"
+ },
+ "gravity_119": {
+  "seed0": "clean"
+ },
+ "gravity_217": {
+  "seed0": "unsure: a black sheet of debris leaps out of the water (f8-16) and wraps itself around the bow railing, where it stays; wrong motion, but the debris is faintly visible in the water before"
+ },
+ "gravity_36": {
+  "seed0": "clean"
+ },
+ "hardness_288": {
+  "seed0": "clean"
+ },
+ "lighting_381": {
+  "seed0": "clean"
+ },
+ "mechanics_111": {
+  "seed0": "unsure: after the sled hits the snowbank and stops, a second big snow spray erupts around it (f48-60) with no new impact"
+ },
+ "mechanics_276": {
+  "seed0": "unsure: silhouettes only; the red ball flies back from the right to the climber and sticks to his body (f4-40), then flies to the second artist; bodies bend oddly, but nothing clearly appears or vanishes"
+ },
+ "mechanics_294": {
+  "seed0": "unsure: the sledgehammer head looks double-ended like a bone at times (f60-68, f88-92); could be motion blur of the swing"
+ },
+ "mechanics_317": {
+  "seed0": "unsure: a claw hammer held by a hand strikes the pile, and after each strike a new mallet-type hammer lies on the pile (f16, f40, f56); could be the thrown hammers of the prompt, but they look like copies left by the strikes"
+ },
+ "mechanics_35": {
+  "seed0": "clean"
+ },
+ "mechanics_401": {
+  "seed0": {
+   "events": [
+    {
+     "type": "duplicate",
+     "frames": [
+      57,
+      61
+     ],
+     "box": [
+      400,
+      0,
+      1280,
+      420
+     ],
+     "description": "the pizza base lands on the table and a second, identical base peels off it and is lifted into the air, leaving two bases"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      62,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "two bases from now on; dough balls keep multiplying and dripping between them"
+    }
+   ]
+  }
+ },
+ "mechanics_402": {
+  "seed0": "unsure: a broken post with an orange tip grows out of the fence behind the sledgehammer (f50-55); then the hammer head is gone and the person falls (f57-60); could be the post breaking as the prompt says"
+ },
+ "mechanics_411": {
+  "seed0": "unsure: the ball reaches the pins (f52-80) and sits among them while none fall; wrong physics, no object appears or vanishes"
+ },
+ "mechanics_42": {
+  "seed0": "clean"
+ },
+ "mechanics_420": {
+  "seed0": "clean"
+ },
+ "mechanics_469": {
+  "seed0": "unsure: a small dark thing flies in from the bottom edge (f1-2), lands on the javelin and turns into a set of black fins sticking out of the slot (f3-8); enters from off-screen, so not clearly a hallucination"
+ },
+ "mechanics_476": {
+  "seed0": "unsure: the axe stuck in the tree jumps to a new place and changes from a dark head to a silver one while the man's pose jumps (f48-52); looks like a cut"
+ },
+ "mechanics_494": {
+  "seed0": "unsure: the tool in the log keeps switching between a hammer and a wedge, and the log never splits; hard to follow at this size"
+ },
+ "mechanics_507": {
+  "seed0": "clean"
+ },
+ "mechanics_531": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      53,
+      57
+     ],
+     "box": [
+      350,
+      450,
+      800,
+      704
+     ],
+     "description": "while the blue ball is still at the rotor, a second, silver ball rolls in from the bottom edge"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      58,
+      92
+     ],
+     "box": [
+      0,
+      150,
+      1280,
+      704
+     ],
+     "description": "the silver ball rolls around and fades, then the blue ball comes back in from the bottom"
+    }
+   ]
+  }
+ },
+ "mechanics_547": {
+  "seed0": "clean"
+ },
+ "mechanics_55": {
+  "seed0": "unsure: the thrower never lets go; the javelin bends like a bow (f56-60), then lies flat and slides out of view while he falls into the sand; the bend could be flex plus blur"
+ },
+ "mechanics_563": {
+  "seed0": "unsure: the man's plain red shirt gets black horizontal stripes (f40-56) that stay after the cord moves away; could be shadows of the cord strands at first"
+ },
+ "mechanics_57": {
+  "seed0": "clean"
+ },
+ "mechanics_70": {
+  "seed0": "clean"
+ },
+ "mechanics_95": {
+  "seed0": {
+   "events": [
+    {
+     "type": "duplicate",
+     "frames": [
+      28,
+      34
+     ],
+     "box": [
+      440,
+      300,
+      720,
+      640
+     ],
+     "description": "a copper copy of the coin drips out of the bottom of the flying silver coin, stands on the cup rim and melts away"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      55,
+      70
+     ],
+     "box": [
+      300,
+      100,
+      900,
+      640
+     ],
+     "description": "the coin turns copper and sinks into the cup"
+    }
+   ]
+  }
+ },
+ "mechanics_97": {
+  "seed0": "unsure: the shallow carved bowl becomes a deep bowl as it tips over (f24-34) and the carving is gone afterwards; could partly be the view into the bowl as it tilts"
+ },
+ "mechanics_98": {
+  "seed0": "clean"
+ },
+ "xDxQMZjHR4s_3_18to227": {
+  "seed0": "clean"
+ },
+ "zTt7hkz0O8M_17_102to320": {
+  "seed0": "clean"
+ },
+ "mechanics_242": {
+  "seed0": "clean"
  }
 }
