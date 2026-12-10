@@ -358,7 +358,7 @@
     {
      "frames": [
       36,
-      92
+      60
      ],
      "box": [
       380,
@@ -473,35 +473,20 @@
  },
  "mechanics_466": {
   "seed0": {
-   "events": [
-    {
-     "type": "morph",
-     "frames": [
-      42,
-      50
-     ],
-     "box": [
-      400,
-      0,
-      1280,
-      704
-     ],
-     "description": "the red-and-white javelin turns into a shiny purple tube with lettering and a forked white tip as the hand disappears"
-    }
-   ],
+   "events": [],
    "ignore": [
     {
      "frames": [
-      51,
+      42,
       92
      ],
      "box": [
-      300,
+      0,
       0,
       1280,
       704
      ],
-     "description": "the morphed object fills the frame"
+     "description": "unclear, but not a hallucination"
     }
    ]
   }
@@ -978,39 +963,7 @@
   "seed0": "clean"
  },
  "mechanics_531": {
-  "seed0": {
-   "events": [
-    {
-     "type": "appear",
-     "frames": [
-      53,
-      57
-     ],
-     "box": [
-      350,
-      450,
-      800,
-      704
-     ],
-     "description": "while the blue ball is still at the rotor, a second, silver ball rolls in from the bottom edge"
-    }
-   ],
-   "ignore": [
-    {
-     "frames": [
-      58,
-      92
-     ],
-     "box": [
-      0,
-      150,
-      1280,
-      704
-     ],
-     "description": "the silver ball rolls around and fades, then the blue ball comes back in from the bottom"
-    }
-   ]
-  }
+  "seed0": "clean"
  },
  "mechanics_547": {
   "seed0": "clean"
@@ -1458,35 +1411,20 @@
  },
  "mechanics_193": {
   "seed0": {
-   "events": [
-    {
-     "type": "duplicate",
-     "frames": [
-      10,
-      58
-     ],
-     "box": [
-      300,
-      0,
-      1000,
-      704
-     ],
-     "description": "one falling hammer becomes two, a claw hammer crossing a sledgehammer, which then separate: the claw hammer flies off left and the sledgehammer stays standing"
-    }
-   ],
+   "events": [],
    "ignore": [
     {
      "frames": [
-      59,
+      10,
       92
      ],
      "box": [
-      400,
-      200,
-      800,
+      0,
+      0,
+      1280,
       704
      ],
-     "description": "the sledgehammer left standing"
+     "description": "unclear: the hammers look odd but there is no clear hallucination"
     }
    ]
   }
@@ -1542,39 +1480,7 @@
   "seed0": "clean"
  },
  "mechanics_285": {
-  "seed0": {
-   "events": [
-    {
-     "type": "morph",
-     "frames": [
-      54,
-      66
-     ],
-     "box": [
-      0,
-      400,
-      450,
-      704
-     ],
-     "description": "the white ball lands on the yellow ball and the yellow ball turns white, leaving only a yellow rim"
-    }
-   ],
-   "ignore": [
-    {
-     "frames": [
-      0,
-      53
-     ],
-     "box": [
-      0,
-      0,
-      1280,
-      704
-     ],
-     "description": "the paddle hitting the white ball"
-    }
-   ]
-  }
+  "seed0": "clean"
  },
  "mechanics_396": {
   "seed0": {
@@ -1618,25 +1524,7 @@
   "seed0": "unsure: the camera tilts down as the car rolls in; the black object in the hand changes shape and ends up as a roof rack on the car (f40-64)"
  },
  "mechanics_579": {
-  "seed0": {
-   "events": [
-    {
-     "type": "duplicate",
-     "frames": [
-      12,
-      60
-     ],
-     "box": [
-      200,
-      0,
-      650,
-      704
-     ],
-     "description": "the axe is swung up in his hands while a dark axe blade stays stuck in the trunk: two axes"
-    }
-   ],
-   "ignore": []
-  }
+  "seed0": "clean"
  },
  "mechanics_85": {
   "seed0": "unsure: the first frame is a blank grey screen; then the scooter is seen from an orbiting camera and its top box and rear lights change with the view"
@@ -1734,25 +1622,7 @@
   "seed0": "unsure: the oars stop moving and merge with the rigger into one straight bar across the boat (f48-92) while her hands are out of view"
  },
  "mechanics_152": {
-  "seed0": {
-   "events": [
-    {
-     "type": "morph",
-     "frames": [
-      22,
-      44
-     ],
-     "box": [
-      500,
-      300,
-      1100,
-      620
-     ],
-     "description": "the ice skates turn into roller skates with wheels, then back into blades"
-    }
-   ],
-   "ignore": []
-  }
+  "seed0": "clean"
  },
  "mechanics_157": {
   "seed0": "clean"
@@ -1764,24 +1634,37 @@
   "seed0": {
    "events": [
     {
-     "type": "appear",
+     "type": "duplicate",
      "frames": [
-      50,
-      64
+      22,
+      24
      ],
      "box": [
-      250,
-      480,
-      1100,
-      704
+      280,
+      340,
+      800,
+      560
      ],
-     "description": "a dark landing pit appears on the running track right under the jumper as he comes down"
+     "description": "the runner has three legs"
     }
    ],
    "ignore": [
     {
      "frames": [
-      65,
+      25,
+      49
+     ],
+     "box": [
+      200,
+      150,
+      1100,
+      704
+     ],
+     "description": "the extra leg stays for a while"
+    },
+    {
+     "frames": [
+      50,
       92
      ],
      "box": [
@@ -1790,7 +1673,7 @@
       1100,
       704
      ],
-     "description": "he lies in the pit"
+     "description": "unclear: the landing pit comes in from the edge, not out of nowhere"
     }
    ]
   }
