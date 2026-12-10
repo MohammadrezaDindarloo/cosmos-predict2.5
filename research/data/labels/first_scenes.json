@@ -14,20 +14,26 @@
     "seed3": {
       "events": [
         {"type": "duplicate", "frames": [21, 23], "box": [680, 230, 860, 340], "description": "after the collision a second yellow ball splits off to the right"},
-        {"type": "morph", "frames": [29, 31], "box": [0, 240, 190, 340], "description": "the blue ball turns into a yellow ball at the left edge"}
+        {"type": "morph", "frames": [29, 31], "box": [0, 240, 190, 340], "description": "the blue ball turns into a yellow ball at the left edge"},
+        {"type": "vanish", "frames": [74, 76], "box": [600, 200, 840, 350], "description": "the two yellow balls meet and merge: one of them disappears into the other"}
       ],
       "ignore": [
-        {"frames": [24, 92], "box": [0, 200, 1280, 360], "description": "two yellow balls roll on; one of them is the duplicate"}
+        {"frames": [24, 73], "box": [0, 200, 1280, 360], "description": "two yellow balls roll on; one of them is the duplicate"},
+        {"frames": [77, 92], "box": [0, 200, 1280, 360], "description": "the remaining ball rolls into the right pipe"}
       ]
     }
   },
   "0035_perspective-center_trimmed-block-domino": {
     "seed0": {
       "events": [
-        {"type": "morph", "frames": [5, 8], "box": [700, 220, 960, 520], "description": "the purple domino becomes a second blue one"}
+        {"type": "morph", "frames": [5, 8], "box": [700, 220, 960, 520], "description": "the purple domino becomes a second blue one"},
+        {"type": "morph", "frames": [10, 12], "box": [680, 220, 960, 560], "description": "the second blue domino turns back to purple"},
+        {"type": "morph", "frames": [16, 18], "box": [680, 220, 960, 560], "description": "the purple domino turns blue again, crumpling as the row falls"}
       ],
       "ignore": [
-        {"frames": [9, 92], "box": [200, 200, 1000, 600], "description": "the whole row then falls out of order, stands back up, vanishes and reappears"}
+        {"frames": [9, 9], "box": [200, 200, 1000, 600], "description": "the whole row then falls out of order, stands back up, vanishes and reappears"},
+        {"frames": [13, 15], "box": [200, 200, 1000, 600], "description": "the whole row then falls out of order, stands back up, vanishes and reappears"},
+        {"frames": [19, 92], "box": [200, 200, 1000, 600], "description": "the whole row then falls out of order, stands back up, vanishes and reappears"}
       ]
     },
     "seed1": {

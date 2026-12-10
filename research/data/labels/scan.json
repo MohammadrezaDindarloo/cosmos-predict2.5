@@ -327,12 +327,39 @@
       560
      ],
      "description": "a second racket and a second shuttlecock appear around the player"
+    },
+    {
+     "type": "duplicate",
+     "frames": [
+      46,
+      50
+     ],
+     "box": [
+      520,
+      20,
+      780,
+      320
+     ],
+     "description": "a second racket appears in the air beside the shuttlecock, apart from the one in the player's hand"
     }
    ],
    "ignore": [
     {
      "frames": [
       15,
+      45
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "rackets and shuttlecocks keep multiplying and vanishing"
+    },
+    {
+     "frames": [
+      51,
       92
      ],
      "box": [
@@ -432,12 +459,39 @@
       704
      ],
      "description": "the player's body contorts in mid-air with extra legs and shoes"
+    },
+    {
+     "type": "appear",
+     "frames": [
+      68,
+      70
+     ],
+     "box": [
+      1060,
+      520,
+      1280,
+      680
+     ],
+     "description": "an orange ball appears from nothing beside the player's legs and leaves through the right edge"
     }
    ],
    "ignore": [
     {
      "frames": [
       58,
+      67
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "the body stays chaotic"
+    },
+    {
+     "frames": [
+      71,
       92
      ],
      "box": [
@@ -467,13 +521,27 @@
       540
      ],
      "description": "the thrower's head turns into the large orange ball"
+    },
+    {
+     "type": "vanish",
+     "frames": [
+      42,
+      56
+     ],
+     "box": [
+      380,
+      260,
+      960,
+      704
+     ],
+     "description": "the man fades away behind the ball until only his arms are left, then nothing"
     }
    ],
    "ignore": [
     {
      "frames": [
       33,
-      92
+      41
      ],
      "box": [
       0,
@@ -482,6 +550,19 @@
       704
      ],
      "description": "head-ball keeps falling and crashes into the sand"
+    },
+    {
+     "frames": [
+      57,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "the ball lies in the sand"
     }
    ]
   }
@@ -564,13 +645,41 @@
       640
      ],
      "description": "the gymnast's legs pass through the blue mat while landing"
+    },
+    {
+     "type": "duplicate",
+     "frames": [
+      40,
+      59
+     ],
+     "box": [
+      400,
+      480,
+      800,
+      704
+     ],
+     "description": "the gymnast has three legs"
+    },
+    {
+     "type": "morph",
+     "frames": [
+      84,
+      92
+     ],
+     "box": [
+      180,
+      460,
+      440,
+      640
+     ],
+     "description": "her head flips from the back of the head to the face while the body stays face-down"
     }
    ],
    "ignore": [
     {
      "frames": [
       34,
-      44
+      39
      ],
      "box": [
       300,
@@ -1195,6 +1304,34 @@
  "mechanics_438": {
   "seed0": {
    "events": [
+    {
+     "type": "morph",
+     "frames": [
+      10,
+      35
+     ],
+     "box": [
+      300,
+      0,
+      1100,
+      704
+     ],
+     "description": "the red and blue legs blend into each other: colours and limbs mix between the two skaters"
+    },
+    {
+     "type": "duplicate",
+     "frames": [
+      36,
+      47
+     ],
+     "box": [
+      300,
+      0,
+      1100,
+      704
+     ],
+     "description": "a fifth leg and skate: the two skaters have five legs"
+    },
     {
      "type": "morph",
      "frames": [
