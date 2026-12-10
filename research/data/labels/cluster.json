@@ -401,10 +401,10 @@
   "seed0": "clean"
  },
  "mechanics_118": {
-  "seed0": "unsure: fast-swung sticks with heavy blur; the number of sticks seems to change (three at f44, f76-80) but blur makes it unreadable"
+  "seed0": "clean"
  },
  "mechanics_126": {
-  "seed0": "unsure: the thrown hammer lands standing upright on its handle and stays balanced (f56-92) and its head's shape changes to a curved claw; implausible but the shape change is mild"
+  "seed0": "clean"
  },
  "mechanics_15": {
   "seed0": "clean"
@@ -515,7 +515,7 @@
   "seed0": "clean"
  },
  "collision_399": {
-  "seed0": "unsure: the pinball jumps around the frame very fast and blurred (f8-22: out of the top, back from the left), then grows to several times its size near the camera (f24-32); possibly a teleport, but blur and depth make it unreadable"
+  "seed0": "clean"
  },
  "0002_perspective-center_trimmed-ball-and-block-fall": {
   "seed0": {
@@ -892,7 +892,7 @@
   "seed0": "clean"
  },
  "collision_46": {
-  "seed0": "unsure: the boxer's hands switch between big boxing gloves and thin wraps or bare fists (f12-16, f24, f48-56, f68); could be motion blur on fast punches"
+  "seed0": "clean"
  },
  "collision_569": {
   "seed0": "clean"
@@ -939,7 +939,7 @@
   "seed0": "clean"
  },
  "gravity_217": {
-  "seed0": "unsure: a black sheet of debris leaps out of the water (f8-16) and wraps itself around the bow railing, where it stays; wrong motion, but the debris is faintly visible in the water before"
+  "seed0": "clean"
  },
  "gravity_36": {
   "seed0": "clean"
@@ -951,7 +951,24 @@
   "seed0": "clean"
  },
  "mechanics_111": {
-  "seed0": "unsure: after the sled hits the snowbank and stops, a second big snow spray erupts around it (f48-60) with no new impact"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      48,
+      60
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear"
+    }
+   ]
+  }
  },
  "mechanics_276": {
   "seed0": "unsure: silhouettes only; the red ball flies back from the right to the climber and sticks to his body (f4-40), then flies to the second artist; bodies bend oddly, but nothing clearly appears or vanishes"
@@ -1426,7 +1443,24 @@
   "seed0": "clean"
  },
  "collision_387": {
-  "seed0": "unsure: the ball hangs still in the sky for the whole video while the player kicks below it; wrong physics, not an appear/vanish"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      75,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear"
+    }
+   ]
+  }
  },
  "collision_414": {
   "seed0": "clean"
@@ -1455,7 +1489,7 @@
   }
  },
  "collision_50": {
-  "seed0": "unsure: the red ball drops in from the top and comes to rest on the rail; a dark red ball shape sits below it from f16 on; could be a reflection"
+  "seed0": "clean"
  },
  "collision_542": {
   "seed0": {
@@ -1591,13 +1625,13 @@
   "seed0": "clean"
  },
  "hardness_339": {
-  "seed0": "unsure: the pumpkin turns by itself after the hand presses on it (stem moves from the top to the side) and then lifts above the stool (f72-92); wrong motion, not an appear/vanish"
+  "seed0": "clean"
  },
  "JwcUVGa384E_22_0to112": {
   "seed0": "clean"
  },
  "k-y525A8mRw_000008_000018": {
-  "seed0": "unsure: pole vault seen from the side; the vaulter flips around the bar and hangs off the pole several times (f8-48) and the poles multiply; too chaotic to mark one event"
+  "seed0": "exclude (user decision): too messy"
  },
  "lighting_248": {
   "seed0": "clean"
@@ -1817,7 +1851,7 @@
   }
  },
  "fluid_239": {
-  "seed0": "unsure: the gum bubble comes off his lips whole and floats away and down out of frame like a balloon (f24-68); wrong physics, not an appear/vanish"
+  "seed0": "clean"
  },
  "hardness_529": {
   "seed0": "clean"
