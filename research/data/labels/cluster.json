@@ -457,5 +457,8 @@
  },
  "ttTPAWrn110_45_0to227": {
   "seed0": "clean"
+ },
+ "collision_399": {
+  "seed0": "unsure: the pinball jumps around the frame very fast and blurred (f8-22: out of the top, back from the left), then grows to several times its size near the camera (f24-32); possibly a teleport, but blur and depth make it unreadable"
  }
 }

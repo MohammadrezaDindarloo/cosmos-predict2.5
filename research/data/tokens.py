@@ -27,7 +27,6 @@ from research.data.labels import event_mask, events, ignore_mask, token_labels
 from research.data.paths import LABELS as LABEL_DIR
 from research.data.paths import TOKENS
 from research.data.record import BLOCKS
-from research.probe.recorder import random_projection
 from research.probe.token_grid import FRAMES_PER_TOKEN, GRID_H, GRID_T, GRID_W, PIXELS_PER_TOKEN
 
 LABELS = LABEL_DIR / "first_scenes.json"
@@ -96,14 +95,13 @@ def build(stem: str, seed: int, projection: torch.Tensor | None, root: Path = OU
 def main():
     torch.set_num_threads(8)  # leave cores for the generation run and other jobs
     DATASET.mkdir(parents=True, exist_ok=True)
-    projection = random_projection(DIM, seed=0)
     saved = (OUT / "run.log").read_text(errors="ignore")  # activations.pt exists before it is fully written
     labels = json.loads(LABELS.read_text())
     for stem in INPUTS:
         for seed in SEEDS:
             labelled = f"seed{seed}" in labels.get(stem, {})
             if labelled and f"[{stem} seed {seed}] saved" in saved and not (DATASET / f"{stem}_seed{seed}.pt").exists():
-                build(stem, seed, projection)
+                build(stem, seed, None)  # recordings already hold DIM numbers per token
 
 
 if __name__ == "__main__":

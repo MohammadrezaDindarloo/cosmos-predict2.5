@@ -15,7 +15,7 @@ research/
 ├── data/                  making the dataset: generate, record, label, build token datasets
 │   ├── paths.py           where every file lives on disk (read this first)
 │   ├── record.py          generate a video and record all 28 blocks at chosen steps (shared by every run)
-│   ├── first_scenes.py    balls + domino, seeds 0-3, full size (2048) at steps 1, 15, 20, 35
+│   ├── first_scenes.py    balls + domino, seeds 0-3, steps 1, 15, 20, 35 (recorded at 2048, compressed to 256)
 │   ├── scan.py            stage 1: 50 PhyGround inputs, video only, for screening by eye
 │   ├── scan_sheets.py     8-frame contact sheet per screened video
 │   ├── scan_record.py     stage 2: the labelled scan inputs again, same seed, recorded (256-dim)
@@ -49,13 +49,13 @@ outputs/research/
 │   ├── sources/phyground/     PhyGround inputs: first images, prompts, human scores
 │   ├── screening/             generated videos screened by eye (video only) + contact sheets
 │   ├── recordings/
-│   │   ├── first_scenes/      8 videos, all 28 blocks, 2048-dim, steps 1/15/20/35 (~290 GB)
+│   │   ├── first_scenes/      8 videos, all 28 blocks, 256-dim, steps 1/15/20/35 (~39 GB)
 │   │   ├── scan/              labelled scan videos, all 28 blocks, 256-dim, steps 1/15/20/35 (~4.6 GB each)
 │   │   └── cluster/           recordings collected from the clusters
 │   └── tokens/                one token dataset per labelled video (rebuilt after relabelling: delete the file)
 ├── results/                   csv, figures and the review page of each detector / view
 ├── cache/                     features derived from data/ (relative_features, lstm_grids): safe to delete
-└── archive/                   outputs of the early experiments
+└── archive/                   outputs of the early experiments: videos, logs, figures (raw activations deleted 2026-12-10; rerun to get them back)
 ```
 The labels are the one thing that cannot be regenerated: they are in git (`research/data/labels/`).
 Recordings are reproducible (same input + seed -> same video) but take ~13 min of GPU each.
@@ -148,10 +148,11 @@ token direction finds the hallucinated tokens from step 11 (within scene AUROC 0
 step 15); training on balls and testing on dominoes peaks at steps 15-19 (~0.80).
 
 #### First scenes (`data/first_scenes.py`, `detectors/first_scenes.py`)
-The recording the detector is analysed on: the 8 step-sweep videos, all 28 blocks, all 2048 features,
+The recording the detector is analysed on: the 8 step-sweep videos, all 28 blocks (recorded with all 2048 features,
+compressed to 256 afterwards with the fixed projection; the detector always read the compressed version),
 at steps 1 (nothing visible yet: shortcut check), 15 (earliest readable), 20 (best transfer), 35 (last).
 ```bash
-python -m research.data.first_scenes                # 8 videos, ~1.8 h, ~39 GB each
+python -m research.data.first_scenes                # 8 videos, ~1.8 h, ~5 GB each
 python -m research.data.tokens                      # ~15 s per video
 python -m research.detectors.first_scenes           # ~45 min on CPU -> results/first_scenes/*.csv
 python -m research.views.first_scenes_figures       # results/first_scenes/fig*.png

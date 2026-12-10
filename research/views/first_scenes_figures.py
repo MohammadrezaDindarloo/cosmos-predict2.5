@@ -24,9 +24,8 @@ from research.archive.step_sweep.analyze import visibility_sheets
 from research.data.first_scenes import OUT, STEPS
 from research.data.labels import events
 from research.data.record import BLOCKS
-from research.data.tokens import DIM, LABELS
+from research.data.tokens import LABELS
 from research.detectors.first_scenes import ANALYSIS, Video, held_out_detector, load_videos
-from research.probe.recorder import random_projection
 from research.probe.token_grid import GRID_H, GRID_W, PIXELS_PER_TOKEN, frame_to_t
 
 # Reference palette (dataviz skill): categorical slots for detectors, one blue ramp for the ordered steps.
@@ -141,16 +140,15 @@ def fig_shared():
     fig.savefig(ANALYSIS / "fig4_shared.png", dpi=160, bbox_inches="tight")
 
 
-def slot_trajectories(video: Video, step: int, slot: int, projection: torch.Tensor) -> torch.Tensor:
-    """All 3520 tokens of one slot, every block, projected like the dataset: (H*W, 28, 256)."""
+def slot_trajectories(video: Video, step: int, slot: int) -> torch.Tensor:
+    """All 3520 tokens of one slot, every block: (H*W, 28, 256)."""
     acts = torch.load(OUT / video.stem / f"seed{video.seed}" / "activations.pt", mmap=True)["activations"]
-    return torch.stack([acts[(step, b)][slot].flatten(0, 1).float() @ projection for b in BLOCKS], 1)
+    return torch.stack([acts[(step, b)][slot].flatten(0, 1).float() for b in BLOCKS], 1)
 
 
 def fig_maps(videos: list[Video]):
     """Rows: events. Columns: denoising steps. Each cell: the model's predicted frame at that step, with the
     held-out detector's score map on top (bright = beats more normal tokens) and the label box."""
-    projection = random_projection(DIM, seed=0)
     cells = [(v, e) for v in videos for e in events(v.stem, v.seed, LABELS)]
     fig, axes = plt.subplots(len(cells), len(STEPS), figsize=(2.6 * len(STEPS), 1.55 * len(cells)), squeeze=False)
     for j, step in enumerate(STEPS):
@@ -159,7 +157,7 @@ def fig_maps(videos: list[Video]):
             frame = sum(e["frames"]) // 2
             image = iio.imread(OUT / video.stem / f"seed{video.seed}" / "predicted" / f"step{step:02d}.mp4", index=frame)
             score, share_beaten = detectors[video.name]
-            heat = share_beaten(score(slot_trajectories(video, step, frame_to_t(frame), projection))).reshape(GRID_H, GRID_W).numpy()
+            heat = share_beaten(score(slot_trajectories(video, step, frame_to_t(frame)))).reshape(GRID_H, GRID_W).numpy()
             heat = np.kron(heat, np.ones((PIXELS_PER_TOKEN, PIXELS_PER_TOKEN)))
             ax = axes[i, j]
             ax.imshow(image)

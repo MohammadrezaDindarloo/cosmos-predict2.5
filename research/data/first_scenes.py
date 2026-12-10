@@ -1,12 +1,13 @@
 """First scenes: the 8 labelled videos the detector was first built on (balls-collide and block-domino,
-seeds 0-3), recorded with all 28 blocks and all 2048 features (no compression) at four denoising steps:
+seeds 0-3), recorded with all 28 blocks at four denoising steps. They were first recorded with all 2048 features
+and later compressed to 256 with the fixed projection (seed 0), like every other recording:
    1  nothing visible yet: a probe that works here is using a shortcut, not the hallucination
   15  earliest step where the hallucination exists and is readable
   20  best step for transfer to a new scene
   35  last step: best within scene, and where the motion signal is strongest
 
     source cosmos_env.sh
-    python -m research.data.first_scenes     # ~13 min, ~39 GB disk and ~39 GB RAM per video, 8 videos
+    python -m research.data.first_scenes     # ~13 min and ~5 GB disk per video, 8 videos
 
 Output per run: outputs/research/data/recordings/first_scenes/<stem>/seed<k>/ (layout: data/record.py).
 """
@@ -23,4 +24,4 @@ SEEDS = [0, 1, 2, 3]
 STEPS = [1, 15, 20, 35]
 
 if __name__ == "__main__":
-    record(OUT, STEPS, None, INPUTS, SEEDS)
+    record(OUT, STEPS, 256, INPUTS, SEEDS)
