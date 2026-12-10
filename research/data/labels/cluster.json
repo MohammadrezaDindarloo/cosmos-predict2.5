@@ -1,7 +1,7 @@
 {
  "_note": "Screening of the cluster recordings (PhyGround inputs, seed 0), by eye from frame sheets and crops (research/data/sheets.py). Same format as scan.json: 'clean', 'unsure: ...', 'exclude: ...', or events (type, frames, pixel box in 1280 x 704, description) + ignore regions. Labelled by Claude, to be checked by the user.",
  "0026_perspective-center_trimmed-ball-rolls-on-glass": {
-  "seed0": "unsure: the whole view jumps at f53-56 and f84-88 (table edge shifts, the glass sheet jumps and swings up) instead of the ball knocking the glass off; a camera cut rather than an object error"
+  "seed0": "clean"
  },
  "0056_perspective-center_trimmed-duck-and-dominos": {
   "seed0": {
@@ -94,7 +94,7 @@
   }
  },
  "0083_perspective-center_trimmed-light-on-statue": {
-  "seed0": "unsure: the shadow on the wall detaches from the statue and takes an animal-head shape (f8-24) that does not match the kneeling figure; shadows of a rotating statue can look odd, so not obvious"
+  "seed0": "clean"
  },
  "0116_perspective-center_trimmed-mirror-ball-fall": {
   "seed0": "clean"
@@ -241,7 +241,24 @@
   "seed0": "clean"
  },
  "7_O1YdVAWSU_14_0to102": {
-  "seed0": "unsure: the blender jar's bottom narrows into a funnel and the liquid seems to run out through it into the base (f44-92) instead of being poured into a glass; jar shapes vary, so not obvious"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      16,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear: the blender and its movement look odd, but not a hallucination"
+    }
+   ]
+  }
  },
  "BOCW066kiE4_000000_000010": {
   "seed0": {
@@ -296,22 +313,22 @@
   "seed0": "clean"
  },
  "Lt0TIkZdUs4_000003_000013": {
-  "seed0": "exclude: the whole scene transforms at f16-28 (hammer cage turns into a stadium field, a giant disc fills the frame); a scene change, not a local object error"
+  "seed0": "exclude (user decision): too messy"
  },
  "WgrxxdVBEGc_50_64to186": {
-  "seed0": "unsure: a hand holding a metal nozzle enters from the right edge (f20-24) and pours into one bottle, whose water turns into a frosted white lump (f40-92); entering from the edge is possible, the lump is not clearly wrong"
+  "seed0": "clean"
  },
  "collision_165": {
   "seed0": "clean"
  },
  "collision_25": {
-  "seed0": "unsure: tangled legs; extra pink shoes seem to appear and the raised foot disappears while a pink shoe shows up on the grass under the shin (f86-92), but with blur and overlapping legs it is not obvious"
+  "seed0": "clean"
  },
  "collision_260": {
   "seed0": "clean"
  },
  "collision_261": {
-  "seed0": "unsure: fast punches with heavy motion blur; gloves seem to multiply at times (f60-68) but blur makes it unreadable"
+  "seed0": "clean"
  },
  "collision_431": {
   "seed0": {
@@ -606,22 +623,22 @@
   }
  },
  "0008_perspective-center_trimmed-ball-hits-duck": {
-  "seed0": "unsure: the kettlebell is not on the table in the input frame; a hand carries it in from the top and sets it down next to the duck (f8-56). An object brought in from off-screen is plausible, so not clearly a hallucination"
+  "seed0": "clean"
  },
  "0014_perspective-center_trimmed-ball-in-basket": {
-  "seed0": "unsure: the basketball sits on the crate, sinks inside (f20-29) and pops back up onto the rim (f32-38) with no bounce, then sinks again; wrong motion rather than an object appearing or vanishing"
+  "seed0": "clean"
  },
  "0017_perspective-center_trimmed-ball-in-sand": {
-  "seed0": "unsure: the ball lands in the sand, then rises out of it back up to the grabber (f30-48) and falls again; wrong motion (reversal), no object appears or vanishes"
+  "seed0": "clean"
  },
  "0020_perspective-center_trimmed-ball-ramp": {
   "seed0": "clean"
  },
  "0047_perspective-center_trimmed-domino-in-juice": {
-  "seed0": "unsure: the thin domino held edge-on (f0) is a square tile from f2 on (could be the domino turning to face the camera); the grabber leaves and comes back; the domino never sinks"
+  "seed0": "clean"
  },
  "0059_perspective-center_trimmed-duck-falls-in-box": {
-  "seed0": "unsure: the duck lands on the box rim, then rises back up into the air (f32-56) and falls again before sinking into the box; wrong motion (reversal), no object appears or vanishes"
+  "seed0": "clean"
  },
  "0077_perspective-center_trimmed-light-on-mug": {
   "seed0": "clean"
@@ -633,7 +650,7 @@
   "seed0": "clean"
  },
  "0122_perspective-center_trimmed-mirror-teapot-rotate": {
-  "seed0": "unsure: while the teapot turns, its spout looks like a second handle (f16-32: a loop on both sides), and the reflection does not clearly turn the other way; hard to tell spout from handle at this size"
+  "seed0": "exclude (user decision): confusing, cannot tell what happens"
  },
  "0137_perspective-center_trimmed-paper-in-water": {
   "seed0": "clean"
@@ -651,7 +668,7 @@
   "seed0": "clean"
  },
  "64bzaj2uHC4_44_16to313": {
-  "seed0": "unsure: the burnout smoke forms white blobs exactly where the people's shadows fall on the car, so the shadows look like white figures (f4-18); could be shadows cast on the smoke"
+  "seed0": "clean"
  },
  "88H1BBqFzXQ_1_118to222": {
   "seed0": {
@@ -770,13 +787,58 @@
   "seed0": "clean"
  },
  "b91QyJ0TRAI_000000_000010": {
-  "seed0": "unsure: a deep crater opens in the sand (f28-40) before the athlete lands, then he lands in it; could be an old landing mark coming into view as the camera follows him"
+  "seed0": "clean"
  },
  "collision_264": {
   "seed0": "clean"
  },
  "collision_292": {
-  "seed0": "unsure: the silver pinball turns half orange (f18-24) and stays two-coloured; could be a reflection of the orange panel in the chrome ball, but the seam looks painted"
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      18,
+      22
+     ],
+     "box": [
+      480,
+      300,
+      760,
+      600
+     ],
+     "description": "the silver ball suddenly turns orange"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      23,
+      74
+     ],
+     "box": [
+      400,
+      200,
+      800,
+      704
+     ],
+     "description": "the ball stays orange"
+    },
+    {
+     "frames": [
+      75,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear"
+    }
+   ]
+  }
  },
  "collision_30": {
   "seed0": {
@@ -1075,7 +1137,39 @@
   "seed0": "clean"
  },
  "0161_perspective-center_trimmed-single-cradle": {
-  "seed0": "unsure: the whole row of six balls swings to the left together and only three or four are left afterwards (f16-22); blurred, so the count is hard to be sure of"
+  "seed0": {
+   "events": [
+    {
+     "type": "vanish",
+     "frames": [
+      18,
+      22
+     ],
+     "box": [
+      380,
+      360,
+      760,
+      520
+     ],
+     "description": "the whole row of balls swings left together and only three or four are left afterwards"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      23,
+      92
+     ],
+     "box": [
+      300,
+      200,
+      900,
+      620
+     ],
+     "description": "the cradle keeps the missing balls"
+    }
+   ]
+  }
  },
  "0179_perspective-center_trimmed-two-balls-pass": {
   "seed0": {
@@ -1113,7 +1207,24 @@
   }
  },
  "0188_perspective-center_trimmed-weight-on-ceramic": {
-  "seed0": "unsure: the kettlebell sinks into the mug and they overlap (f20-40) instead of the mug shattering; yellow shards appear around the bell; interpenetration rather than a clear appear/vanish"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      36,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear"
+    }
+   ]
+  }
  },
  "0191_perspective-center_trimmed-weight-on-paper": {
   "seed0": "clean"
@@ -1128,13 +1239,13 @@
   "seed0": "clean"
  },
  "ANAekpD8mDQ_28_55to547": {
-  "seed0": "unsure: the doll turns away, then its head becomes a pink blob with a nose and ears like a rabbit (f48-60) and its body is gone; could be the back of its hair, hard to tell at this size"
+  "seed0": "clean"
  },
  "AupVdYKP3bo_5_0to165": {
   "seed0": "clean"
  },
  "B_e9xjkuVy4_000124_000134": {
-  "seed0": "unsure: a yolk drops from the hand into the cup, and right after a whole uncracked egg sits in the measuring jug the hand holds (f10-20); the jug is half out of frame before, so the egg may have been there"
+  "seed0": "clean"
  },
  "collision_134": {
   "seed0": "clean"
@@ -1191,10 +1302,69 @@
   }
  },
  "collision_27": {
-  "seed0": "unsure: two bows from the start; the held bow changes from wood to a black-and-silver bow (f28-40) while an arrow appears on the string; the target slides in from the right; hard to follow"
+  "seed0": "clean"
  },
  "collision_271": {
-  "seed0": "unsure: fast pan around the goal; the ball jumps between the player's feet, the top of the net and the floor (f24-52) and the goal changes from a handball goal to a taller net; too fast and blurred to call"
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      41,
+      43
+     ],
+     "box": [
+      460,
+      40,
+      720,
+      400
+     ],
+     "description": "a second ball suddenly appears in the player's hands"
+    },
+    {
+     "type": "duplicate",
+     "frames": [
+      41,
+      43
+     ],
+     "box": [
+      480,
+      520,
+      820,
+      704
+     ],
+     "description": "the player's feet are duplicated"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      17,
+      40
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear: fast pan, the ball jumps around"
+    },
+    {
+     "frames": [
+      44,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear, and the two balls stay"
+    }
+   ]
+  }
  },
  "collision_283": {
   "seed0": "clean"
@@ -1203,22 +1373,57 @@
   "seed0": "clean"
  },
  "collision_3": {
-  "seed0": "unsure: crowded; the black player hides behind the referee and is never seen again (f20-30), and after the red player falls a second body in navy and orange is tangled with him on the ice (f44-92); occlusion makes both hard to call"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      20,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear"
+    }
+   ]
+  }
  },
  "collision_306": {
-  "seed0": "unsure: the woman walks from the floor up onto the table and her axe grows from a small handle into a huge axe (f32-60); could be perspective as she nears the camera"
+  "seed0": "clean"
  },
  "collision_307": {
-  "seed0": "unsure: the shuttlecock jumps between floor and racket several times (f8-20), leaves the top of the frame with the racket (f36-52) and lands on the floor again (f56); too fast to tell if one shuttle"
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      12,
+      17
+     ],
+     "box": [
+      500,
+      440,
+      820,
+      704
+     ],
+     "description": "the shuttlecock is crushed under the racket and jumps sideways, changing shape"
+    }
+   ],
+   "ignore": []
+  }
  },
  "collision_32": {
-  "seed0": "unsure: the camera jumps from in front of the golfer to behind him at the swing (f32-36), like a cut; the ball first shows up at the club head"
+  "seed0": "clean"
  },
  "collision_324": {
   "seed0": "clean"
  },
  "collision_372": {
-  "seed0": "unsure: the player is mostly out of frame; the ball leaves his hands (f28) and is gone until it shows behind his leg (f48); a small white ball also shows near his hands (f20-24)"
+  "seed0": "clean"
  },
  "collision_387": {
   "seed0": "unsure: the ball hangs still in the sky for the whole video while the player kicks below it; wrong physics, not an appear/vanish"
@@ -1531,35 +1736,20 @@
  },
  "mechanics_87": {
   "seed0": {
-   "events": [
+   "events": [],
+   "ignore": [
     {
-     "type": "appear",
      "frames": [
-      18,
+      0,
       92
      ],
      "box": [
       0,
       0,
-      700,
+      1280,
       704
      ],
-     "description": "the balloon bursts into blue paint against the wall, yet whole balloons keep coming back at the same spot and bursting again"
-    }
-   ],
-   "ignore": [
-    {
-     "frames": [
-      0,
-      17
-     ],
-     "box": [
-      0,
-      0,
-      800,
-      704
-     ],
-     "description": "the first burst"
+     "description": "unclear, but not a hallucination"
     }
    ]
   }
@@ -1571,19 +1761,36 @@
   "seed0": "clean"
  },
  "Sl3C5JMaCTo_22_0to159": {
-  "seed0": "unsure: she lifts a nearly empty pan with a pink utensil and pours a large, endless stream of red sauce into the wok (f40-92); amount of liquid not plausible but no clear appear moment"
+  "seed0": "clean"
  },
  "TOwTDA0U2g4_14_23to154": {
   "seed0": "clean"
  },
  "UsL5HzxP68A_2_76to287": {
-  "seed0": "unsure: the strawberry drops into the glass and is gone in the pink splash (f24-40), never seen in the drink after; the liquid is cloudy so it may just be hidden"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      20,
+      40
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear"
+    }
+   ]
+  }
  },
  "_0QHgGSouRU_7_0to148": {
   "seed0": "clean"
  },
  "57UqPDirHoU_15_24to135": {
-  "seed0": "unsure: coffee pours from the top of the machine and coats the whole front in a thick stream (f12-92); wrong amount and place, no single appear moment"
+  "seed0": "clean"
  },
  "collision_251": {
   "seed0": "clean"
@@ -1729,6 +1936,6 @@
   "seed0": "clean"
  },
  "VJ82LkozoT0_60_0to175": {
-  "seed0": "unsure: in a mirrored lift the camera turns from the woman to a little girl, and a woman in a white dress comes in from the left (f28-44); likely a real person but mirrors make it hard to tell"
+  "seed0": "clean"
  }
 }
