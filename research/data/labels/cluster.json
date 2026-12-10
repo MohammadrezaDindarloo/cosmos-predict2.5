@@ -468,21 +468,91 @@
      "type": "duplicate",
      "frames": [
       9,
-      13
+      10
      ],
      "box": [
-      200,
-      40,
-      480,
-      500
+      270,
+      290,
+      450,
+      540
      ],
-     "description": "the tennis ball has landed on the left pillow and stays there, yet a second ball rises out of it and flies back up into the blue grabber"
+     "description": "a second ball comes out of the ball lying on the left pillow"
+    },
+    {
+     "type": "morph",
+     "frames": [
+      42,
+      47
+     ],
+     "box": [
+      880,
+      440,
+      1160,
+      704
+     ],
+     "description": "the orange block sinks into the right pillow and turns into a ball"
+    },
+    {
+     "type": "appear",
+     "frames": [
+      49,
+      51
+     ],
+     "box": [
+      900,
+      320,
+      1120,
+      620
+     ],
+     "description": "the orange block comes back out of that ball"
+    },
+    {
+     "type": "vanish",
+     "frames": [
+      56,
+      58
+     ],
+     "box": [
+      260,
+      360,
+      460,
+      620
+     ],
+     "description": "the falling duplicate ball merges into the ball on the left pillow"
+    },
+    {
+     "type": "appear",
+     "frames": [
+      60,
+      66
+     ],
+     "box": [
+      240,
+      80,
+      440,
+      400
+     ],
+     "description": "another ball grows out of one point in mid-air on the left and rises to the blue grabber"
+    },
+    {
+     "type": "vanish",
+     "frames": [
+      82,
+      86
+     ],
+     "box": [
+      260,
+      360,
+      460,
+      620
+     ],
+     "description": "the falling ball merges into the ball on the left pillow, leaving a steel hook sticking out of it"
     }
    ],
    "ignore": [
     {
      "frames": [
-      14,
+      11,
       92
      ],
      "box": [
