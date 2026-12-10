@@ -315,35 +315,20 @@
  },
  "collision_431": {
   "seed0": {
-   "events": [
-    {
-     "type": "morph",
-     "frames": [
-      38,
-      47
-     ],
-     "box": [
-      300,
-      200,
-      1000,
-      620
-     ],
-     "description": "the red player's head disappears and his body swells into one shapeless red mass on top of the other player"
-    }
-   ],
+   "events": [],
    "ignore": [
     {
      "frames": [
-      48,
+      30,
       92
      ],
      "box": [
-      200,
-      150,
-      1100,
+      0,
+      0,
+      1280,
       704
      ],
-     "description": "the merged red mass stays"
+     "description": "unclear (user): the players' bodies merge, but not clearly a hallucination"
     }
    ]
   }
@@ -1225,6 +1210,19 @@
    "ignore": [
     {
      "frames": [
+      21,
+      45
+     ],
+     "box": [
+      500,
+      0,
+      1280,
+      660
+     ],
+     "description": "unclear, not a hallucination: the snowball starts splitting in the air and bursts into spray"
+    },
+    {
+     "frames": [
       53,
       92
      ],
@@ -1280,23 +1278,22 @@
  },
  "collision_468": {
   "seed0": {
-   "events": [
+   "events": [],
+   "ignore": [
     {
-     "type": "morph",
      "frames": [
       26,
-      66
+      92
      ],
      "box": [
       300,
       0,
-      1000,
-      560
+      1280,
+      704
      ],
-     "description": "the black-and-white football turns into a white ball with a red pattern and lettering while it bounces, then turns back into the black-and-white ball (f60-68)"
+     "description": "unclear (user): the ball's red pattern comes and goes under the glare (fades out at f64-66); maybe a morph, not clear enough"
     }
-   ],
-   "ignore": []
+   ]
   }
  },
  "collision_50": {
@@ -1309,7 +1306,7 @@
      "type": "morph",
      "frames": [
       30,
-      56
+      35
      ],
      "box": [
       500,
@@ -1317,10 +1314,78 @@
       900,
       480
      ],
-     "description": "the steel ball sinks into the disc and leaves only a dent, then a bolt head grows out of that dent and stays in the disc"
+     "description": "the steel ball sinks into the disc and leaves only a dent"
+    },
+    {
+     "type": "appear",
+     "frames": [
+      40,
+      46
+     ],
+     "box": [
+      540,
+      180,
+      820,
+      460
+     ],
+     "description": "a ball (bolt head) grows back out of the dent"
+    },
+    {
+     "type": "vanish",
+     "frames": [
+      68,
+      88
+     ],
+     "box": [
+      680,
+      60,
+      1060,
+      460
+     ],
+     "description": "the ball fades into the disc until only a flat grey patch is left"
     }
    ],
-   "ignore": []
+   "ignore": [
+    {
+     "frames": [
+      36,
+      39
+     ],
+     "box": [
+      500,
+      180,
+      900,
+      480
+     ],
+     "description": "the dent before the ball grows back"
+    },
+    {
+     "frames": [
+      47,
+      67
+     ],
+     "box": [
+      540,
+      120,
+      960,
+      480
+     ],
+     "description": "the grown ball stays in the disc"
+    },
+    {
+     "frames": [
+      89,
+      92
+     ],
+     "box": [
+      700,
+      0,
+      1280,
+      704
+     ],
+     "description": "the disc slides out with the patch"
+    }
+   ]
   }
  },
  "collision_581": {
@@ -1371,53 +1436,7 @@
   "seed0": "unsure: the pumpkin turns by itself after the hand presses on it (stem moves from the top to the side) and then lifts above the stool (f72-92); wrong motion, not an appear/vanish"
  },
  "JwcUVGa384E_22_0to112": {
-  "seed0": {
-   "events": [
-    {
-     "type": "morph",
-     "frames": [
-      8,
-      20
-     ],
-     "box": [
-      100,
-      0,
-      1100,
-      320
-     ],
-     "description": "the antlers change shape: a long straight white tine grows up out of the antlers and the branches rearrange"
-    },
-    {
-     "type": "morph",
-     "frames": [
-      52,
-      66
-     ],
-     "box": [
-      100,
-      0,
-      1100,
-      320
-     ],
-     "description": "the same antler change again"
-    },
-    {
-     "type": "morph",
-     "frames": [
-      80,
-      92
-     ],
-     "box": [
-      100,
-      0,
-      1100,
-      320
-     ],
-     "description": "and a third time"
-    }
-   ],
-   "ignore": []
-  }
+  "seed0": "clean"
  },
  "k-y525A8mRw_000008_000018": {
   "seed0": "unsure: pole vault seen from the side; the vaulter flips around the bar and hangs off the pole several times (f8-48) and the poles multiply; too chaotic to mark one event"
