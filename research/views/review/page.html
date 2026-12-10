@@ -206,19 +206,24 @@ const ready = (video, ms) => new Promise(ok => {  // true once a frame can be sh
   video.addEventListener("loadeddata", yes); video.addEventListener("error", no);
 });
 const status = (video, text) => { const o = video.closest(".player").querySelector("output"); if (o) o.textContent = text; };
-const load = video => {  // whole file as a blob (any frame at once); if that fails, the file itself
+const scripts = {};  // file -> resolve(data URI); js/<file>.js calls __video(file, uri)
+window.__video = (file, uri) => scripts[file]?.(uri);
+const script = file => new Promise((ok, bad) => {
+  scripts[file] = ok;
+  const s = document.createElement("script");
+  s.src = `js/${file}.js`;
+  s.onerror = bad;
+  document.head.append(s);
+});
+const load = video => {  // the whole video in memory, so any frame shows at once
   if (!loading.has(video)) loading.set(video, (async () => {
     status(video, "loading…");
     video.preload = "auto";
     try {
-      const res = await fetch(video.dataset.src);
-      if (!res.ok) throw new Error(res.status);
-      video.src = URL.createObjectURL(await res.blob());
-      if (await ready(video, 8000)) return status(video, `frame 0 / ${LAST}`);
+      video.src = await script(video.dataset.src);
+      if (await ready(video, 15000)) return status(video, `frame 0 / ${LAST}`);
     } catch (e) { /* fall through */ }
-    video.src = video.dataset.src;
-    video.controls = true;
-    status(video, (await ready(video, 20000)) ? `frame 0 / ${LAST}` : "could not load");
+    status(video, "could not load (reload the page)");
   })());
   return loading.get(video);
 };

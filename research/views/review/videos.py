@@ -14,9 +14,11 @@ a page that explains the detector, the latest results (results/checks, results/l
 (template: page.html here). Delete a video's .json to render it again (e.g. after a label change).
 """
 
+import base64
 import csv
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -186,6 +188,15 @@ def page():
         "compare": compare,
         "by_step": [mean_by(checks_rows, f"all 28, step {s}") for s in [1, 15, 20, 35]],
     }
+    for v in data["videos"]:  # each video as a script: the artifact frame lets scripts load, not fetch() or range requests
+        mp4, js = OUT / v["file"], OUT / "js" / f'{v["file"]}.js'
+        if not js.exists() or js.stat().st_mtime < mp4.stat().st_mtime:
+            js.parent.mkdir(exist_ok=True)
+            small = js.with_suffix(".tmp.mp4")  # smaller copy: the artifact holds at most 256 MiB
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-c:v", "libx264", "-crf", "28", "-preset", "slow",
+                            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(small)], check=True)
+            js.write_text(f'__video({json.dumps(v["file"])}, "data:video/mp4;base64,{base64.b64encode(small.read_bytes()).decode()}");\n')
+            small.unlink()
     for figure in ["fig5_maps.png"]:
         shutil.copy(four.ANALYSIS / figure, OUT / figure)
     template = Path(__file__).with_name("page.html").read_text()
