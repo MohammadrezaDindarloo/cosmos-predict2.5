@@ -61,6 +61,13 @@ def pending() -> list[tuple[str, str, str]]:
             and scan.recorded(scan.GROUPS[group][1] / stem / f"seed{scan.SEED}")]
 
 
+def on_cluster() -> list[tuple[str, str, object]]:
+    """(stem, group, label) of labelled videos whose video.mp4 is here but whose recording is still on the cluster."""
+    return [(stem, group, label) for group in scan.GROUPS for stem, label in scan.labels_of(group).items()
+            if (scan.GROUPS[group][1] / stem / f"seed{scan.SEED}" / "video.mp4").exists()
+            and not scan.recorded(scan.GROUPS[group][1] / stem / f"seed{scan.SEED}")]
+
+
 def best_features(video, rows) -> torch.Tensor:
     """The best detector's input for token rows of a video's dataset: all 28 block directions + motion."""
     return torch.cat([checks.directions(video, STEP, BLOCKS, rows), checks.motion(video, rows)], 1)
@@ -178,9 +185,11 @@ def main():
         r = relative.training_rows(video)
         rows[video] = (best_features(video, r), video.positive[r], video.data["moving"][r] & ~video.positive[r])
     waiting = pending()
-    keep = {f"{v.name.replace(' ', '_')}.json" for v, *_ in videos} | {f"{stem}.json" for stem, *_ in waiting}
-    for old in OUT.glob("*.json"):  # videos no longer labelled (excluded) leave the page
-        if old.name not in keep:
+    remote = on_cluster()
+    keep = {f"{v.name.replace(' ', '_')}.json" for v, *_ in videos} | {f"{stem}.json" for stem, *_ in waiting + remote}
+    remote_names = {f"{stem}.json" for stem, *_ in remote}
+    for old in OUT.glob("*.json"):  # videos no longer labelled (excluded) leave the page; arrived recordings get their map
+        if old.name not in keep or (old.name not in remote_names and json.loads(old.read_text()).get("remote")):
             old.unlink(), old.with_suffix(".mp4").unlink(missing_ok=True)
     for video, labels, run_dir, projection, _ in videos:
         name = video.name.replace(" ", "_")
@@ -204,6 +213,18 @@ def main():
         (OUT / f"{stem}.json").write_text(json.dumps({"name": stem, "file": f"{stem}.mp4", "group": GROUP_NAMES[group],
                                                       "prompt": prompts.get(stem, ""), "auc": None, "decision": note, **label}))
         print(f"[{stem}] saved (waiting for a decision)", flush=True)
+    for stem, group, value in remote:  # labels only: the detector map comes once the recording is here
+        if (OUT / f"{stem}.json").exists():
+            continue
+        label = {"events": value.get("events", []), "ignore": value.get("ignore", [])} if isinstance(value, dict) else {"events": [], "ignore": []}
+        decision = value if isinstance(value, str) and value != "clean" else None
+        frames = iio.imread(scan.GROUPS[group][1] / stem / f"seed{scan.SEED}" / "video.mp4")
+        maps = torch.zeros(frame_to_t(len(frames) - 1) + 1, GRID_H, GRID_W)
+        iio.imwrite(OUT / f"{stem}.mp4", render(frames, maps, label, f"{stem} (detector map: recording still on the cluster)"), fps=8, codec="libx264")
+        (OUT / f"{stem}.json").write_text(json.dumps({"name": stem, "file": f"{stem}.mp4", "group": GROUP_NAMES[group],
+                                                      "prompt": prompts.get(stem, ""), "auc": None, "decision": decision,
+                                                      "remote": True, **label}))
+        print(f"[{stem}] saved (labels only)", flush=True)
     page()
 
 

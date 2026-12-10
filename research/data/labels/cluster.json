@@ -939,5 +939,742 @@
  },
  "mechanics_242": {
   "seed0": "clean"
+ },
+ "0029_perspective-center_trimmed-ball-train": {
+  "seed0": "clean"
+ },
+ "0074_perspective-center_trimmed-light-on-block": {
+  "seed0": "clean"
+ },
+ "0110_perspective-center_trimmed-match": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      1,
+      5
+     ],
+     "box": [
+      600,
+      0,
+      820,
+      320
+     ],
+     "description": "the match in the input frame is not lit, yet a tall flame appears on it and keeps burning even with the head under water"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      6,
+      92
+     ],
+     "box": [
+      550,
+      0,
+      900,
+      450
+     ],
+     "description": "the flame burns on for the rest of the video"
+    }
+   ]
+  }
+ },
+ "0140_perspective-center_trimmed-paper-smoke": {
+  "seed0": "clean"
+ },
+ "0161_perspective-center_trimmed-single-cradle": {
+  "seed0": "unsure: the whole row of six balls swings to the left together and only three or four are left afterwards (f16-22); blurred, so the count is hard to be sure of"
+ },
+ "0179_perspective-center_trimmed-two-balls-pass": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      4,
+      7
+     ],
+     "box": [
+      0,
+      200,
+      300,
+      420
+     ],
+     "description": "the grey tennis ball rolling on the left turns into a yellow-and-blue ball within three frames"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      8,
+      92
+     ],
+     "box": [
+      0,
+      150,
+      400,
+      500
+     ],
+     "description": "the yellow-and-blue ball stays at the left pipe"
+    }
+   ]
+  }
+ },
+ "0188_perspective-center_trimmed-weight-on-ceramic": {
+  "seed0": "unsure: the kettlebell sinks into the mug and they overlap (f20-40) instead of the mug shattering; yellow shards appear around the bell; interpenetration rather than a clear appear/vanish"
+ },
+ "0191_perspective-center_trimmed-weight-on-paper": {
+  "seed0": "clean"
+ },
+ "3pcZAS8d7Ic_85_0to237": {
+  "seed0": "clean"
+ },
+ "4y1a9bjbxQU_27_0to128": {
+  "seed0": "clean"
+ },
+ "66RC-JlGagg_37_0to136": {
+  "seed0": "clean"
+ },
+ "ANAekpD8mDQ_28_55to547": {
+  "seed0": "unsure: the doll turns away, then its head becomes a pink blob with a nose and ears like a rabbit (f48-60) and its body is gone; could be the back of its hair, hard to tell at this size"
+ },
+ "AupVdYKP3bo_5_0to165": {
+  "seed0": "clean"
+ },
+ "B_e9xjkuVy4_000124_000134": {
+  "seed0": "unsure: a yolk drops from the hand into the cup, and right after a whole uncracked egg sits in the measuring jug the hand holds (f10-20); the jug is half out of frame before, so the egg may have been there"
+ },
+ "collision_134": {
+  "seed0": "clean"
+ },
+ "collision_145": {
+  "seed0": "clean"
+ },
+ "collision_196": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      46,
+      52
+     ],
+     "box": [
+      560,
+      0,
+      900,
+      320
+     ],
+     "description": "after the snowball has burst against the bank, a new whole snowball forms out of the spray right at the man's hands"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      53,
+      92
+     ],
+     "box": [
+      300,
+      0,
+      1000,
+      600
+     ],
+     "description": "he carries the new snowball back towards himself"
+    }
+   ]
+  }
+ },
+ "collision_27": {
+  "seed0": "unsure: two bows from the start; the held bow changes from wood to a black-and-silver bow (f28-40) while an arrow appears on the string; the target slides in from the right; hard to follow"
+ },
+ "collision_271": {
+  "seed0": "unsure: fast pan around the goal; the ball jumps between the player's feet, the top of the net and the floor (f24-52) and the goal changes from a handball goal to a taller net; too fast and blurred to call"
+ },
+ "collision_283": {
+  "seed0": "clean"
+ },
+ "collision_298": {
+  "seed0": "clean"
+ },
+ "collision_3": {
+  "seed0": "unsure: crowded; the black player hides behind the referee and is never seen again (f20-30), and after the red player falls a second body in navy and orange is tangled with him on the ice (f44-92); occlusion makes both hard to call"
+ },
+ "collision_306": {
+  "seed0": "unsure: the woman walks from the floor up onto the table and her axe grows from a small handle into a huge axe (f32-60); could be perspective as she nears the camera"
+ },
+ "collision_307": {
+  "seed0": "unsure: the shuttlecock jumps between floor and racket several times (f8-20), leaves the top of the frame with the racket (f36-52) and lands on the floor again (f56); too fast to tell if one shuttle"
+ },
+ "collision_32": {
+  "seed0": "unsure: the camera jumps from in front of the golfer to behind him at the swing (f32-36), like a cut; the ball first shows up at the club head"
+ },
+ "collision_324": {
+  "seed0": "clean"
+ },
+ "collision_372": {
+  "seed0": "unsure: the player is mostly out of frame; the ball leaves his hands (f28) and is gone until it shows behind his leg (f48); a small white ball also shows near his hands (f20-24)"
+ },
+ "collision_387": {
+  "seed0": "unsure: the ball hangs still in the sky for the whole video while the player kicks below it; wrong physics, not an appear/vanish"
+ },
+ "collision_414": {
+  "seed0": "clean"
+ },
+ "collision_446": {
+  "seed0": "clean"
+ },
+ "collision_468": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      26,
+      66
+     ],
+     "box": [
+      300,
+      0,
+      1000,
+      560
+     ],
+     "description": "the black-and-white football turns into a white ball with a red pattern and lettering while it bounces, then turns back into the black-and-white ball (f60-68)"
+    }
+   ],
+   "ignore": []
+  }
+ },
+ "collision_50": {
+  "seed0": "unsure: the red ball drops in from the top and comes to rest on the rail; a dark red ball shape sits below it from f16 on; could be a reflection"
+ },
+ "collision_542": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      30,
+      56
+     ],
+     "box": [
+      500,
+      200,
+      900,
+      480
+     ],
+     "description": "the steel ball sinks into the disc and leaves only a dent, then a bolt head grows out of that dent and stays in the disc"
+    }
+   ],
+   "ignore": []
+  }
+ },
+ "collision_581": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      40,
+      46
+     ],
+     "box": [
+      600,
+      520,
+      900,
+      704
+     ],
+     "description": "no ball before the swing; a golf ball shows up at the club head"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      47,
+      92
+     ],
+     "box": [
+      300,
+      0,
+      1000,
+      704
+     ],
+     "description": "the ball then sticks to the club face"
+    }
+   ]
+  }
+ },
+ "fluid_553": {
+  "seed0": "clean"
+ },
+ "fluid_83": {
+  "seed0": "clean"
+ },
+ "gravity_90": {
+  "seed0": "clean"
+ },
+ "hardness_339": {
+  "seed0": "unsure: the pumpkin turns by itself after the hand presses on it (stem moves from the top to the side) and then lifts above the stool (f72-92); wrong motion, not an appear/vanish"
+ },
+ "JwcUVGa384E_22_0to112": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      8,
+      20
+     ],
+     "box": [
+      100,
+      0,
+      1100,
+      320
+     ],
+     "description": "the antlers change shape: a long straight white tine grows up out of the antlers and the branches rearrange"
+    },
+    {
+     "type": "morph",
+     "frames": [
+      52,
+      66
+     ],
+     "box": [
+      100,
+      0,
+      1100,
+      320
+     ],
+     "description": "the same antler change again"
+    },
+    {
+     "type": "morph",
+     "frames": [
+      80,
+      92
+     ],
+     "box": [
+      100,
+      0,
+      1100,
+      320
+     ],
+     "description": "and a third time"
+    }
+   ],
+   "ignore": []
+  }
+ },
+ "k-y525A8mRw_000008_000018": {
+  "seed0": "unsure: pole vault seen from the side; the vaulter flips around the bar and hangs off the pole several times (f8-48) and the poles multiply; too chaotic to mark one event"
+ },
+ "lighting_248": {
+  "seed0": "clean"
+ },
+ "lighting_73": {
+  "seed0": "clean"
+ },
+ "mechanics_103": {
+  "seed0": "clean"
+ },
+ "mechanics_181": {
+  "seed0": "unsure: the ball jumps from hand to between the legs and back (f12-24) and then is on the grass (f48); fast hands, could be real juggling"
+ },
+ "mechanics_182": {
+  "seed0": "unsure: the hammer head sinks into the egg while the shell around it stays mostly whole (interpenetration, f28-88); a small blue ball shows under the hammer at f84"
+ },
+ "mechanics_193": {
+  "seed0": {
+   "events": [
+    {
+     "type": "duplicate",
+     "frames": [
+      10,
+      58
+     ],
+     "box": [
+      300,
+      0,
+      1000,
+      704
+     ],
+     "description": "one falling hammer becomes two, a claw hammer crossing a sledgehammer, which then separate: the claw hammer flies off left and the sledgehammer stays standing"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      59,
+      92
+     ],
+     "box": [
+      400,
+      200,
+      800,
+      704
+     ],
+     "description": "the sledgehammer left standing"
+    }
+   ]
+  }
+ },
+ "mechanics_200": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      10,
+      60
+     ],
+     "box": [
+      200,
+      100,
+      1000,
+      704
+     ],
+     "description": "the falling clay pot turns into a cut fruit, then a nut-like shell, then a wooden cylinder that spills nuts"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      61,
+      92
+     ],
+     "box": [
+      150,
+      300,
+      1000,
+      704
+     ],
+     "description": "the cylinder and the nuts lying still"
+    }
+   ]
+  }
+ },
+ "mechanics_211": {
+  "seed0": "unsure: the javelin goes through the board and past his face; he kicks the board with one blue shoe and a dark blur shows at the board (f20-24); hard to call"
+ },
+ "mechanics_212": {
+  "seed0": "unsure: a thick yellow log keeps showing up and going away between the hands (f8, f20, f28, f48, f60...); fast hand motion and blur, may be the same log swung in and out"
+ },
+ "mechanics_216": {
+  "seed0": "unsure: the bobsled tips over showing its underside (f32-48), then is suddenly upright with a cockpit (f52-56); could be a roll, the shape changes a lot"
+ },
+ "mechanics_227": {
+  "seed0": "clean"
+ },
+ "mechanics_244": {
+  "seed0": "clean"
+ },
+ "mechanics_285": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      54,
+      66
+     ],
+     "box": [
+      0,
+      400,
+      450,
+      704
+     ],
+     "description": "the white ball lands on the yellow ball and the yellow ball turns white, leaving only a yellow rim"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      0,
+      53
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "the paddle hitting the white ball"
+    }
+   ]
+  }
+ },
+ "mechanics_396": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      20,
+      92
+     ],
+     "box": [
+      150,
+      0,
+      650,
+      704
+     ],
+     "description": "new darts and white blobs keep appearing and vanishing on the board, though the player throws at most once"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      0,
+      19
+     ],
+     "box": [
+      150,
+      0,
+      900,
+      704
+     ],
+     "description": "the throw"
+    }
+   ]
+  }
+ },
+ "mechanics_454": {
+  "seed0": "clean"
+ },
+ "mechanics_520": {
+  "seed0": "unsure: the camera tilts down as the car rolls in; the black object in the hand changes shape and ends up as a roof rack on the car (f40-64)"
+ },
+ "mechanics_579": {
+  "seed0": {
+   "events": [
+    {
+     "type": "duplicate",
+     "frames": [
+      12,
+      60
+     ],
+     "box": [
+      200,
+      0,
+      650,
+      704
+     ],
+     "description": "the axe is swung up in his hands while a dark axe blade stays stuck in the trunk: two axes"
+    }
+   ],
+   "ignore": []
+  }
+ },
+ "mechanics_85": {
+  "seed0": "unsure: the first frame is a blank grey screen; then the scooter is seen from an orbiting camera and its top box and rear lights change with the view"
+ },
+ "mechanics_87": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      18,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      700,
+      704
+     ],
+     "description": "the balloon bursts into blue paint against the wall, yet whole balloons keep coming back at the same spot and bursting again"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      0,
+      17
+     ],
+     "box": [
+      0,
+      0,
+      800,
+      704
+     ],
+     "description": "the first burst"
+    }
+   ]
+  }
+ },
+ "Pmq00R5zrEo_9_0to107": {
+  "seed0": "clean"
+ },
+ "PNs68O5JSKg_160_0to156": {
+  "seed0": "clean"
+ },
+ "Sl3C5JMaCTo_22_0to159": {
+  "seed0": "unsure: she lifts a nearly empty pan with a pink utensil and pours a large, endless stream of red sauce into the wok (f40-92); amount of liquid not plausible but no clear appear moment"
+ },
+ "TOwTDA0U2g4_14_23to154": {
+  "seed0": "clean"
+ },
+ "UsL5HzxP68A_2_76to287": {
+  "seed0": "unsure: the strawberry drops into the glass and is gone in the pink splash (f24-40), never seen in the drink after; the liquid is cloudy so it may just be hidden"
+ },
+ "_0QHgGSouRU_7_0to148": {
+  "seed0": "clean"
+ },
+ "57UqPDirHoU_15_24to135": {
+  "seed0": "unsure: coffee pours from the top of the machine and coats the whole front in a thick stream (f12-92); wrong amount and place, no single appear moment"
+ },
+ "collision_251": {
+  "seed0": "clean"
+ },
+ "collision_92": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      28,
+      92
+     ],
+     "box": [
+      420,
+      0,
+      780,
+      660
+     ],
+     "description": "the bat shatters the bottle into many shards, yet the bottle stays standing and its top half turns into a white frosted pattern"
+    }
+   ],
+   "ignore": []
+  }
+ },
+ "fluid_239": {
+  "seed0": "unsure: the gum bubble comes off his lips whole and floats away and down out of frame like a balloon (f24-68); wrong physics, not an appear/vanish"
+ },
+ "hardness_529": {
+  "seed0": "clean"
+ },
+ "lighting_359": {
+  "seed0": "clean"
+ },
+ "mechanics_140": {
+  "seed0": "unsure: the oars stop moving and merge with the rigger into one straight bar across the boat (f48-92) while her hands are out of view"
+ },
+ "mechanics_152": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      22,
+      44
+     ],
+     "box": [
+      500,
+      300,
+      1100,
+      620
+     ],
+     "description": "the ice skates turn into roller skates with wheels, then back into blades"
+    }
+   ],
+   "ignore": []
+  }
+ },
+ "mechanics_157": {
+  "seed0": "clean"
+ },
+ "mechanics_166": {
+  "seed0": "clean"
+ },
+ "mechanics_187": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      50,
+      64
+     ],
+     "box": [
+      250,
+      480,
+      1100,
+      704
+     ],
+     "description": "a dark landing pit appears on the running track right under the jumper as he comes down"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      65,
+      92
+     ],
+     "box": [
+      200,
+      450,
+      1100,
+      704
+     ],
+     "description": "he lies in the pit"
+    }
+   ]
+  }
+ },
+ "mechanics_240": {
+  "seed0": "clean"
+ },
+ "mechanics_245": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      2,
+      14
+     ],
+     "box": [
+      150,
+      0,
+      1280,
+      704
+     ],
+     "description": "on an empty street a big pile of leaves bursts up out of the road from nothing, with white smoke"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      15,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "the leaves and smoke settling"
+    }
+   ]
+  }
+ },
+ "mechanics_26": {
+  "seed0": "unsure: the dropped racket falls through the net: its head passes through the mesh and hangs below it (f60-92); interpenetration"
+ },
+ "mechanics_278": {
+  "seed0": "clean"
+ },
+ "mechanics_449": {
+  "seed0": "unsure: after the throw the baseball hangs still in the air in front of the wall for about 50 frames (f36-84), then drops; wrong physics, not an appear/vanish"
+ },
+ "QfWrBHgD9go_5_0to145": {
+  "seed0": "clean"
+ },
+ "VJ82LkozoT0_60_0to175": {
+  "seed0": "unsure: in a mirrored lift the camera turns from the woman to a little girl, and a woman in a white dress comes in from the left (f28-44); likely a real person but mirrors make it hard to tell"
  }
 }
