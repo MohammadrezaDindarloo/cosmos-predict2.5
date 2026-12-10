@@ -971,10 +971,27 @@
   }
  },
  "mechanics_276": {
-  "seed0": "unsure: silhouettes only; the red ball flies back from the right to the climber and sticks to his body (f4-40), then flies to the second artist; bodies bend oddly, but nothing clearly appears or vanishes"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      0,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear"
+    }
+   ]
+  }
  },
  "mechanics_294": {
-  "seed0": "unsure: the sledgehammer head looks double-ended like a bone at times (f60-68, f88-92); could be motion blur of the swing"
+  "seed0": "clean"
  },
  "mechanics_317": {
   "seed0": "unsure: a claw hammer held by a hand strikes the pile, and after each strike a new mallet-type hammer lies on the pile (f16, f40, f56); could be the thrown hammers of the prompt, but they look like copies left by the strikes"
@@ -1643,10 +1660,10 @@
   "seed0": "clean"
  },
  "mechanics_181": {
-  "seed0": "unsure: the ball jumps from hand to between the legs and back (f12-24) and then is on the grass (f48); fast hands, could be real juggling"
+  "seed0": "clean"
  },
  "mechanics_182": {
-  "seed0": "unsure: the hammer head sinks into the egg while the shell around it stays mostly whole (interpenetration, f28-88); a small blue ball shows under the hammer at f84"
+  "seed0": "clean"
  },
  "mechanics_193": {
   "seed0": {
@@ -1704,13 +1721,47 @@
   }
  },
  "mechanics_211": {
-  "seed0": "unsure: the javelin goes through the board and past his face; he kicks the board with one blue shoe and a dark blur shows at the board (f20-24); hard to call"
+  "seed0": "clean"
  },
  "mechanics_212": {
-  "seed0": "unsure: a thick yellow log keeps showing up and going away between the hands (f8, f20, f28, f48, f60...); fast hand motion and blur, may be the same log swung in and out"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      0,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear"
+    }
+   ]
+  }
  },
  "mechanics_216": {
-  "seed0": "unsure: the bobsled tips over showing its underside (f32-48), then is suddenly upright with a cockpit (f52-56); could be a roll, the shape changes a lot"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      32,
+      56
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear: the bobsled tips over, then is suddenly upright"
+    }
+   ]
+  }
  },
  "mechanics_227": {
   "seed0": "clean"
@@ -1860,7 +1911,7 @@
   "seed0": "clean"
  },
  "mechanics_140": {
-  "seed0": "unsure: the oars stop moving and merge with the rigger into one straight bar across the boat (f48-92) while her hands are out of view"
+  "seed0": "clean"
  },
  "mechanics_152": {
   "seed0": "clean"
@@ -1958,7 +2009,7 @@
   }
  },
  "mechanics_26": {
-  "seed0": "unsure: the dropped racket falls through the net: its head passes through the mesh and hangs below it (f60-92); interpenetration"
+  "seed0": "clean"
  },
  "mechanics_278": {
   "seed0": "clean"
