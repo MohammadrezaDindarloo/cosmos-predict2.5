@@ -220,9 +220,14 @@ def draw_labels_only(remote, prompts: dict):
         print(f"[{stem}] saved (labels only)", flush=True)
 
 
-def labels_first():
+def labels_first(redo: list[str]):
     """Quick pass for checking labels: every labelled video without a page entry yet gets one with its labels
-    and an empty detector half; entries with a detector map are kept. Rerun main() for the maps."""
+    and an empty detector half; entries with a detector map are kept, except those in redo (relabelled by the
+    user), which are redrawn with their new labels. Rerun main() for the maps."""
+    for p in OUT.glob("*.json"):
+        entry = json.loads(p.read_text())
+        if entry["name"].split(" ")[0] in redo:
+            p.unlink(), (OUT / entry["file"]).unlink(missing_ok=True), (OUT / "js" / f'{entry["file"]}.js').unlink(missing_ok=True)
     shown = {json.loads(p.read_text())["name"].split(" ")[0] for p in OUT.glob("*.json") if not json.loads(p.read_text()).get("remote")}
     for p in OUT.glob("*.json"):  # labels may have changed since: redraw every labels-only entry
         if json.loads(p.read_text()).get("remote"):
@@ -233,9 +238,9 @@ def labels_first():
 def main():
     torch.set_num_threads(8)
     OUT.mkdir(parents=True, exist_ok=True)
-    if "--labels" in sys.argv:  # labels of every video now, detector maps later
+    if "--labels" in sys.argv:  # labels of every video now, detector maps later; stems after --labels are redrawn
         prompts = {p["id_stem"]: p["prompt"] for p in json.loads((SOURCE / "prompts/phyground.json").read_text())}
-        draw_labels_only(labels_first(), prompts)
+        draw_labels_only(labels_first(sys.argv[sys.argv.index("--labels") + 1:]), prompts)
         return page()
     scan.build_missing()  # datasets of newly recorded or relabelled scan videos
     prompts = {p["id_stem"]: p["prompt"] for p in json.loads((SOURCE / "prompts/phyground.json").read_text())}

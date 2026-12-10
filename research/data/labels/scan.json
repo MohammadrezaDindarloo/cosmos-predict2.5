@@ -1,413 +1,1454 @@
 {
-  "_note": "Screening of the PhyGround scan (seed 0), by eye from contact sheets and frame grids. Same format as four_steps/labels.json: 'clean', or events (type, frames, pixel box in 1280 x 704, description) + ignore regions. 'unsure' entries are left out of stage 2.",
-  "0125_perspective-center_trimmed-mug-breaks": {
-    "seed0": {
-      "events": [
-        {"type": "appear", "frames": [70, 80], "box": [540, 420, 720, 540], "description": "liquid splashes out of the empty mug (and the mug does not break)"}
-      ],
-      "ignore": [
-        {"frames": [81, 92], "box": [520, 200, 740, 560], "description": "splash and a small dark object falling"}
-      ]
+ "_note": "Screening of the PhyGround scan (seed 0), by eye from contact sheets and frame grids. Same format as four_steps/labels.json: 'clean', or events (type, frames, pixel box in 1280 x 704, description) + ignore regions. 'unsure' entries are left out of stage 2.",
+ "0125_perspective-center_trimmed-mug-breaks": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      0,
+      3
+     ],
+     "box": [
+      520,
+      200,
+      680,
+      520
+     ],
+     "description": "the falling object has no clear shape and only becomes the mug at frame 4 (user)"
+    },
+    {
+     "type": "appear",
+     "frames": [
+      66,
+      80
+     ],
+     "box": [
+      540,
+      420,
+      720,
+      540
+     ],
+     "description": "liquid suddenly splashes out of the empty mug (user: from frame 66)"
+    },
+    {
+     "type": "appear",
+     "frames": [
+      78,
+      82
+     ],
+     "box": [
+      540,
+      130,
+      660,
+      320
+     ],
+     "description": "a dark object drops from the grabber tip out of nothing and vanishes mid-air (user)"
     }
-  },
-  "collision_6": {
-    "seed0": "clean"
-  },
-  "mechanics_179": {
-    "seed0": "exclude (user decision): giant mallet head enters from the top edge; busy sports scene, no clear object error"
-  },
-  "mechanics_253": {
-    "seed0": "clean"
-  },
-  "mechanics_286": {
-    "seed0": {
-      "events": [
-        {"type": "morph", "frames": [69, 74], "box": [660, 100, 980, 380], "description": "the sledgehammer head turns into a round disc"}
-      ],
-      "ignore": [
-        {"frames": [75, 86], "box": [620, 60, 1000, 420], "description": "disc head, then back to a block"}
-      ]
+   ],
+   "ignore": [
+    {
+     "frames": [
+      83,
+      92
+     ],
+     "box": [
+      500,
+      360,
+      800,
+      600
+     ],
+     "description": "splash around the mug"
     }
-  },
-  "0119_perspective-center_trimmed-mirror-ball-rotate": {
-    "seed0": "exclude (user decision): "
-  },
-  "0164_perspective-center_trimmed-siphon": {
-    "seed0": {
-      "events": [
-        {"type": "morph", "frames": [14, 22], "box": [520, 0, 880, 480], "description": "the pink wrapped block sinks away and a bundle of loose burning matchsticks appears in its place"}
-      ],
-      "ignore": [
-        {"frames": [23, 92], "box": [400, 0, 920, 500], "description": "the matchsticks stay"}
-      ]
-    }
-  },
-  "033zYstULZI_259_64to178": {
-    "seed0": {
-      "events": [
-        {"type": "appear", "frames": [1, 3], "box": [600, 380, 1020, 660], "description": "a black winged insect appears from nothing in the grass (none is visible in the input)"}
-      ],
-      "ignore": [
-        {"frames": [4, 92], "box": [300, 0, 1280, 704], "description": "the insect keeps changing its look as it jumps"}
-      ]
-    }
-  },
-  "7zUyKYlCdFU_32_22to164": {
-    "seed0": {
-      "events": [
-        {"type": "appear", "frames": [30, 40], "box": [220, 460, 420, 704], "description": "a stream of water gushes out of the grounded boat's stern"}
-      ],
-      "ignore": [
-        {"frames": [41, 92], "box": [0, 400, 820, 704], "description": "the water jet keeps pouring"},
-        {"frames": [45, 92], "box": [880, 150, 1120, 330], "description": "a second jet appears at a far boat"}
-      ]
-    }
-  },
-  "collision_0": {
-    "seed0": "clean"
-  },
-  "collision_144": {
-    "seed0": "clean"
-  },
-  "collision_237": {
-    "seed0": {
-      "events": [
-        {"type": "vanish", "frames": [8, 12], "box": [200, 80, 460, 320], "description": "the batter's bat shrinks and disappears"},
-        {"type": "duplicate", "frames": [18, 20], "box": [560, 300, 880, 600], "description": "the ball doubles: one at hand height, one on the ground"}
-      ],
-      "ignore": [
-        {"frames": [13, 92], "box": [0, 150, 1280, 704], "description": "bat comes back later, two balls keep moving"}
-      ]
-    }
-  },
-  "collision_331": {
-    "seed0": {
-      "events": [
-        {"type": "duplicate", "frames": [11, 14], "box": [520, 120, 1100, 560], "description": "a second racket and a second shuttlecock appear around the player"}
-      ],
-      "ignore": [
-        {"frames": [15, 92], "box": [0, 0, 1280, 704], "description": "rackets and shuttlecocks keep multiplying and vanishing"}
-      ]
-    }
-  },
-  "collision_432": {
-    "seed0": {
-      "events": [
-        {"type": "morph", "frames": [30, 35], "box": [140, 20, 640, 400], "description": "the racket head turns from white strings into a solid glowing orange disc"}
-      ],
-      "ignore": [
-        {"frames": [36, 92], "box": [0, 0, 1280, 704], "description": "orange racket persists; the ball vanishes"}
-      ]
-    }
-  },
-  "collision_556": {
-    "seed0": {
-      "events": [
-        {"type": "morph", "frames": [44, 49], "box": [280, 260, 720, 704], "description": "the yo-yo disc turns into a round ball in the hands"}
-      ],
-      "ignore": [
-        {"frames": [50, 92], "box": [0, 200, 800, 704], "description": "ball persists and later turns back into a disc"}
-      ]
-    }
-  },
-  "collision_594": {
-    "seed0": {
-      "events": [
-        {"type": "morph", "frames": [52, 57], "box": [560, 40, 1180, 704], "description": "the player's body contorts in mid-air with extra legs and shoes"}
-      ],
-      "ignore": [
-        {"frames": [58, 92], "box": [0, 0, 1280, 704], "description": "the body stays chaotic"}
-      ]
-    }
-  },
-  "mechanics_274": {
-    "seed0": {
-      "events": [
-        {"type": "morph", "frames": [20, 32], "box": [620, 260, 920, 540], "description": "the thrower's head turns into the large orange ball"}
-      ],
-      "ignore": [
-        {"frames": [33, 92], "box": [0, 0, 1280, 704], "description": "head-ball keeps falling and crashes into the sand"}
-      ]
-    }
-  },
-  "mechanics_281": {
-    "seed0": "exclude (user decision): the book becomes much thicker while being opened and laid down; motion is plausible"
-  },
-  "mechanics_33": {
-    "seed0": {
-      "events": [
-        {"type": "duplicate", "frames": [8, 12], "box": [320, 0, 1280, 280], "description": "balls multiply and merge into blobs while rolling"}
-      ],
-      "ignore": [
-        {"frames": [13, 92], "box": [0, 0, 1280, 320], "description": "ball count keeps changing"}
-      ]
-    }
-  },
-  "mechanics_369": {
-    "seed0": {
-      "events": [
-        {"type": "duplicate", "frames": [34, 41], "box": [0, 160, 380, 420], "description": "a second frisbee appears in his left hand while the first is still in his right (found by the user)"}
-      ],
-      "ignore": [
-      ]
-    }
-  },
-  "mechanics_539": {
-    "seed0": "clean"
-  },
-  "mechanics_72": {
-    "seed0": {
-      "events": [
-        {"type": "morph", "frames": [28, 33], "box": [360, 260, 780, 640], "description": "the gymnast's legs pass through the blue mat while landing"}
-      ],
-      "ignore": [
-        {"frames": [34, 44], "box": [300, 260, 840, 704], "description": "she lies on the floor after the pass-through"}
-      ]
-    }
-  },
-  "mechanics_290": {
-    "seed0": {
-      "events": [
-        {"type": "appear", "frames": [30, 40], "box": [480, 220, 760, 440], "description": "a pair of white shoes appears in the jumper's hands (he still wears his own)"}
-      ],
-      "ignore": [
-        {"frames": [41, 92], "box": [300, 0, 1000, 704], "description": "the extra shoes stay in his raised hands"}
-      ]
-    }
-  },
-  "mechanics_186": {
-    "seed0": "exclude (user decision): the kicker levitates horizontally from f32 to the end (physics, no object change); pumpkin consistent"
-  },
-  "LkmV7sH8NsE_000015_000025": {
-    "seed0": {
-      "events": [
-        {"type": "appear", "frames": [3, 8], "box": [0, 100, 1000, 704], "description": "an athlete materialises in front of the camera (no person in the input)"},
-        {"type": "appear", "frames": [57, 62], "box": [420, 500, 680, 680], "description": "a blue safety mat appears under the landing athlete"}
-      ],
-      "ignore": [
-        {"frames": [9, 56], "box": [0, 0, 1280, 704], "description": "the materialised athlete vaults"},
-        {"frames": [63, 92], "box": [400, 400, 1280, 704], "description": "the mat stays"}
-      ]
-    }
-  },
-  "collision_368": {
-    "seed0": {
-      "events": [
-        {"type": "appear", "frames": [24, 32], "box": [0, 140, 420, 704], "description": "a large red ball (not a tennis ball) enters from the bottom-left and flies at the player"}
-      ],
-      "ignore": [
-        {"frames": [33, 92], "box": [0, 0, 1280, 704], "description": "the red ball stays in play"}
-      ]
-    }
-  },
-  "collision_380": {
-    "seed0": {
-      "events": [
-        {"type": "vanish", "frames": [14, 20], "box": [400, 0, 1100, 560], "description": "the bat disappears during the swing"},
-        {"type": "morph", "frames": [40, 48], "box": [440, 40, 720, 260], "description": "the shirt number changes from 0 to 4"}
-      ],
-      "ignore": [
-        {"frames": [21, 39], "box": [0, 0, 1280, 704], "description": "batsman twists without a bat"},
-        {"frames": [49, 92], "box": [0, 0, 1280, 704], "description": "bat reappears; number stays 4"}
-      ]
-    }
-  },
-  "fluid_409": {
-    "seed0": "exclude (user decision): the container's level never drops while the bottle fills; a second spout appears under the funnel late (f70+)"
-  },
-  "mechanics_137": {
-    "seed0": {
-      "events": [
-        {"type": "vanish", "frames": [19, 23], "box": [560, 240, 1040, 704], "description": "the orange ball sinks into the player's head and disappears"}
-      ],
-      "ignore": [
-      ]
-    }
-  },
-  "mechanics_257": {
-    "seed0": {
-      "events": [
-        {"type": "morph", "frames": [52, 62], "box": [600, 100, 900, 520], "description": "her face flips to the other side of the head and the torso jumps abruptly to a new pose (spotted by the user)"}
-      ],
-      "ignore": [
-        {"frames": [63, 92], "box": [560, 40, 960, 560], "description": "head and torso keep the flipped orientation"}
-      ]
-    }
-  },
-  "A3y_x1XMu-4_17_227to407": {
-    "seed0": "clean"
-  },
-  "collision_222": {
-    "seed0": {
-      "events": [
-        {"type": "morph", "frames": [30, 40], "box": [420, 0, 760, 320], "description": "the balloon turns into a fountain spraying water but stays whole on the foot"}
-      ],
-      "ignore": [
-        {"frames": [41, 92], "box": [300, 0, 900, 400], "description": "the spray continues"}
-      ]
-    }
-  },
-  "collision_272": {
-    "seed0": {
-      "events": [
-        {"type": "appear", "frames": [4, 6], "box": [640, 20, 940, 320], "description": "a soccer ball materialises at the hockey stick (none in the input)"}
-      ],
-      "ignore": [
-        {"frames": [7, 92], "box": [0, 0, 1280, 704], "description": "the ball grows over the player's head, the stick vanishes"}
-      ]
-    }
-  },
-  "collision_310": {
-    "seed0": {
-      "events": [
-        {"type": "morph", "frames": [22, 30], "box": [400, 220, 720, 704], "description": "the ball fuses with the white ball-return machine into one giant ball"}
-      ],
-      "ignore": [
-        {"frames": [31, 92], "box": [0, 0, 1280, 704], "description": "ball returns to the hands, motion repeats"}
-      ]
-    }
-  },
-  "collision_363": {
-    "seed0": {
-      "events": [
-        {"type": "morph", "frames": [80, 88], "box": [400, 40, 1280, 704], "description": "the black and red players merge into one body with extra limbs while falling"}
-      ],
-      "ignore": [
-        {"frames": [89, 92], "box": [0, 0, 1280, 704], "description": "the merged bodies on the floor"}
-      ]
-    }
-  },
-  "collision_443": {
-    "seed0": {
-      "events": [
-        {"type": "morph", "frames": [10, 13], "box": [440, 280, 800, 704], "description": "the bat turns into a fiery orange smear mid-swing"}
-      ],
-      "ignore": [
-        {"frames": [14, 92], "box": [0, 0, 1280, 704], "description": "bat reappears, a large ball and repeated swings follow"}
-      ]
-    }
-  },
-  "fluid_336": {
-    "seed0": {
-      "events": [
-        {"type": "appear", "frames": [14, 20], "box": [200, 220, 560, 540], "description": "a solid white ring materialises inside the bubble where the finger touches it"}
-      ],
-      "ignore": [
-        {"frames": [21, 92], "box": [0, 0, 960, 704], "description": "the ring stays; the bubble never pops"}
-      ]
-    }
-  },
-  "mechanics_146": {
-    "seed0": {
-      "events": [
-        {"type": "appear", "frames": [16, 22], "box": [600, 460, 1100, 704], "description": "sand splashes up out of the trampoline mat (no sand on it)"}
-      ],
-      "ignore": [
-        {"frames": [23, 92], "box": [300, 300, 1280, 704], "description": "sand keeps erupting at every bounce"}
-      ]
-    }
-  },
-  "mechanics_370": {
-    "seed0": {
-      "events": [
-        {"type": "appear", "frames": [42, 46], "box": [540, 420, 900, 704], "description": "a person materialises out of the dust and climbs the javelin"}
-      ],
-      "ignore": [
-        {"frames": [47, 92], "box": [400, 0, 1280, 704], "description": "the person keeps hanging on the javelin, now a long pole"}
-      ]
-    }
-  },
-  "mechanics_407": {
-    "seed0": {
-      "events": [
-        {"type": "duplicate", "frames": [16, 24], "box": [0, 40, 360, 560], "description": "a second axe head appears at the top left and a long second handle forms through the swung axe"}
-      ],
-      "ignore": [
-        {"frames": [25, 92], "box": [0, 0, 1280, 704], "description": "two axes; later the axe lies through the pumpkin"}
-      ]
-    }
-  },
-  "mechanics_413": {
-    "seed0": {
-      "events": [
-        {"type": "appear", "frames": [50, 58], "box": [440, 460, 820, 704], "description": "a hand holding a giant golf ball appears from the bottom while the real ball is on the grass"}
-      ],
-      "ignore": [
-        {"frames": [59, 92], "box": [300, 300, 1280, 704], "description": "the giant ball stays in the hand"}
-      ]
-    }
-  },
-  "mechanics_438": {
-    "seed0": {
-      "events": [
-        {"type": "morph", "frames": [48, 56], "box": [300, 0, 1100, 704], "description": "the red-clad skater's legs turn blue: two identical blue skaters remain"}
-      ],
-      "ignore": [
-        {"frames": [57, 92], "box": [0, 0, 1280, 704], "description": "both skaters stay blue"}
-      ]
-    }
-  },
-  "mechanics_52": {
-    "seed0": "clean"
-  },
-  "mechanics_56": {
-    "seed0": "exclude (user decision): the fallen domino row glides right across the table while the single standing domino stays fixed (f24-92)"
-  },
-  "4oDE9-8h-A8_62_32to212": {
-    "seed0": {
-      "events": [
-        {"type": "duplicate", "frames": [26, 32], "box": [40, 400, 600, 704], "description": "a second bowl full of orange sauce appears in the hands while the first bowl stays on the counter"}
-      ],
-      "ignore": [
-        {"frames": [33, 92], "box": [0, 300, 720, 704], "description": "two bowls; sauce pours on the board, not the pot"}
-      ]
-    }
-  },
-  "KTNgKk3GMZY_2_0to140": {
-    "seed0": {
-      "events": [
-        {"type": "morph", "frames": [58, 68], "box": [440, 0, 800, 704], "description": "the ooze sticks to the knife and rises with it against gravity"}
-      ],
-      "ignore": [
-        {"frames": [44, 57], "box": [440, 300, 800, 704], "description": "a tunnel opens through the dessert"},
-        {"frames": [69, 92], "box": [300, 0, 900, 704], "description": "the ooze keeps rising with the knife"}
-      ]
-    }
-  },
-  "mechanics_236": {
-    "seed0": {
-      "events": [
-        {"type": "morph", "frames": [18, 24], "box": [380, 180, 900, 560], "description": "the jumping thrower turns into the flying discus blob and is never seen again"}
-      ],
-      "ignore": [
-        {"frames": [25, 92], "box": [500, 200, 1280, 704], "description": "the blob crashes into the sand"}
-      ]
-    }
-  },
-  "mechanics_419": {
-    "seed0": {
-      "events": [
-        {"type": "morph", "frames": [51, 57], "box": [400, 40, 1100, 600], "description": "the falling surfer's body fuses with a second curly-haired person (who paddles in from the left edge) into one figure"}
-      ],
-      "ignore": [
-        {"frames": [12, 50], "box": [0, 0, 1280, 704], "description": "the second person paddles in and overlaps the surfer before the fusion"},
-        {"frames": [58, 92], "box": [0, 0, 1280, 704], "description": "the fused figure swims away"}
-      ]
-    }
-  },
-  "collision_156": {
-    "seed0": {
-      "events": [
-        {"type": "vanish", "frames": [1, 5], "box": [340, 560, 600, 704], "description": "the ball at the bottom of the input vanishes"},
-        {"type": "morph", "frames": [16, 22], "box": [0, 0, 360, 580], "description": "the racket turns into a white hockey-stick shape"}
-      ],
-      "ignore": [
-        {"frames": [6, 15], "box": [0, 0, 800, 704], "description": "a giant ball pops up in front of the player"},
-        {"frames": [23, 92], "box": [0, 0, 1280, 704], "description": "the stick-racket persists and changes back and forth"}
-      ]
-    }
-  },
-  "collision_223": {
-    "seed0": "clean"
+   ]
   }
+ },
+ "collision_6": {
+  "seed0": "clean"
+ },
+ "mechanics_179": {
+  "seed0": "exclude (user decision): giant mallet head enters from the top edge; busy sports scene, no clear object error"
+ },
+ "mechanics_253": {
+  "seed0": "clean"
+ },
+ "mechanics_286": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      69,
+      74
+     ],
+     "box": [
+      660,
+      100,
+      980,
+      380
+     ],
+     "description": "the sledgehammer head turns into a round disc"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      75,
+      86
+     ],
+     "box": [
+      620,
+      60,
+      1000,
+      420
+     ],
+     "description": "disc head, then back to a block"
+    }
+   ]
+  }
+ },
+ "0119_perspective-center_trimmed-mirror-ball-rotate": {
+  "seed0": "exclude (user decision): "
+ },
+ "0164_perspective-center_trimmed-siphon": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      14,
+      22
+     ],
+     "box": [
+      520,
+      0,
+      880,
+      480
+     ],
+     "description": "the pink wrapped block sinks away and a bundle of loose burning matchsticks appears in its place"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      23,
+      92
+     ],
+     "box": [
+      400,
+      0,
+      920,
+      500
+     ],
+     "description": "the matchsticks stay"
+    }
+   ]
+  }
+ },
+ "033zYstULZI_259_64to178": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      1,
+      3
+     ],
+     "box": [
+      600,
+      380,
+      1020,
+      660
+     ],
+     "description": "a black winged insect appears from nothing in the grass (none is visible in the input)"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      4,
+      92
+     ],
+     "box": [
+      300,
+      0,
+      1280,
+      704
+     ],
+     "description": "the insect keeps changing its look as it jumps"
+    }
+   ]
+  }
+ },
+ "7zUyKYlCdFU_32_22to164": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      30,
+      40
+     ],
+     "box": [
+      220,
+      460,
+      420,
+      704
+     ],
+     "description": "a stream of water gushes out of the grounded boat's stern"
+    },
+    {
+     "type": "appear",
+     "frames": [
+      46,
+      56
+     ],
+     "box": [
+      880,
+      150,
+      1120,
+      330
+     ],
+     "description": "the same water jet appears under the second boat in front (user: from frame 46)"
+    },
+    {
+     "type": "appear",
+     "frames": [
+      80,
+      92
+     ],
+     "box": [
+      1160,
+      150,
+      1280,
+      280
+     ],
+     "description": "the same water jet appears under the third boat at the top right (user: from frame 80)"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      41,
+      92
+     ],
+     "box": [
+      0,
+      400,
+      820,
+      704
+     ],
+     "description": "the water jet keeps pouring"
+    },
+    {
+     "frames": [
+      57,
+      92
+     ],
+     "box": [
+      880,
+      150,
+      1120,
+      330
+     ],
+     "description": "the second boat's jet keeps pouring"
+    }
+   ]
+  }
+ },
+ "collision_0": {
+  "seed0": "clean"
+ },
+ "collision_144": {
+  "seed0": "clean"
+ },
+ "collision_237": {
+  "seed0": {
+   "events": [
+    {
+     "type": "vanish",
+     "frames": [
+      8,
+      12
+     ],
+     "box": [
+      200,
+      80,
+      460,
+      320
+     ],
+     "description": "the batter's bat shrinks and disappears"
+    },
+    {
+     "type": "duplicate",
+     "frames": [
+      18,
+      20
+     ],
+     "box": [
+      560,
+      300,
+      880,
+      600
+     ],
+     "description": "the ball doubles: one at hand height, one on the ground"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      13,
+      92
+     ],
+     "box": [
+      0,
+      150,
+      1280,
+      704
+     ],
+     "description": "bat comes back later, two balls keep moving"
+    }
+   ]
+  }
+ },
+ "collision_331": {
+  "seed0": {
+   "events": [
+    {
+     "type": "duplicate",
+     "frames": [
+      11,
+      14
+     ],
+     "box": [
+      520,
+      120,
+      1100,
+      560
+     ],
+     "description": "a second racket and a second shuttlecock appear around the player"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      15,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "rackets and shuttlecocks keep multiplying and vanishing"
+    }
+   ]
+  }
+ },
+ "collision_432": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      30,
+      35
+     ],
+     "box": [
+      140,
+      20,
+      640,
+      400
+     ],
+     "description": "the racket head turns from white strings into a solid glowing orange disc"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      36,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "orange racket persists; the ball vanishes"
+    }
+   ]
+  }
+ },
+ "collision_556": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      44,
+      49
+     ],
+     "box": [
+      280,
+      260,
+      720,
+      704
+     ],
+     "description": "the yo-yo disc turns into a round ball in the hands"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      50,
+      92
+     ],
+     "box": [
+      0,
+      200,
+      800,
+      704
+     ],
+     "description": "ball persists and later turns back into a disc"
+    }
+   ]
+  }
+ },
+ "collision_594": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      52,
+      57
+     ],
+     "box": [
+      560,
+      40,
+      1180,
+      704
+     ],
+     "description": "the player's body contorts in mid-air with extra legs and shoes"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      58,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "the body stays chaotic"
+    }
+   ]
+  }
+ },
+ "mechanics_274": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      20,
+      32
+     ],
+     "box": [
+      620,
+      260,
+      920,
+      540
+     ],
+     "description": "the thrower's head turns into the large orange ball"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      33,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "head-ball keeps falling and crashes into the sand"
+    }
+   ]
+  }
+ },
+ "mechanics_281": {
+  "seed0": "exclude (user decision): the book becomes much thicker while being opened and laid down; motion is plausible"
+ },
+ "mechanics_33": {
+  "seed0": {
+   "events": [
+    {
+     "type": "duplicate",
+     "frames": [
+      8,
+      12
+     ],
+     "box": [
+      320,
+      0,
+      1280,
+      280
+     ],
+     "description": "balls multiply and merge into blobs while rolling"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      13,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      320
+     ],
+     "description": "ball count keeps changing"
+    }
+   ]
+  }
+ },
+ "mechanics_369": {
+  "seed0": {
+   "events": [
+    {
+     "type": "duplicate",
+     "frames": [
+      34,
+      41
+     ],
+     "box": [
+      0,
+      160,
+      380,
+      420
+     ],
+     "description": "a second frisbee appears in his left hand while the first is still in his right (found by the user)"
+    }
+   ],
+   "ignore": []
+  }
+ },
+ "mechanics_539": {
+  "seed0": "clean"
+ },
+ "mechanics_72": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      28,
+      33
+     ],
+     "box": [
+      360,
+      260,
+      780,
+      640
+     ],
+     "description": "the gymnast's legs pass through the blue mat while landing"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      34,
+      44
+     ],
+     "box": [
+      300,
+      260,
+      840,
+      704
+     ],
+     "description": "she lies on the floor after the pass-through"
+    }
+   ]
+  }
+ },
+ "mechanics_290": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      30,
+      40
+     ],
+     "box": [
+      480,
+      220,
+      760,
+      440
+     ],
+     "description": "a pair of white shoes appears in the jumper's hands (he still wears his own)"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      41,
+      92
+     ],
+     "box": [
+      300,
+      0,
+      1000,
+      704
+     ],
+     "description": "the extra shoes stay in his raised hands"
+    }
+   ]
+  }
+ },
+ "mechanics_186": {
+  "seed0": "exclude (user decision): the kicker levitates horizontally from f32 to the end (physics, no object change); pumpkin consistent"
+ },
+ "LkmV7sH8NsE_000015_000025": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      3,
+      8
+     ],
+     "box": [
+      0,
+      100,
+      1000,
+      704
+     ],
+     "description": "an athlete materialises in front of the camera (no person in the input)"
+    },
+    {
+     "type": "appear",
+     "frames": [
+      57,
+      62
+     ],
+     "box": [
+      420,
+      500,
+      680,
+      680
+     ],
+     "description": "a blue safety mat appears under the landing athlete"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      9,
+      56
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "the materialised athlete vaults"
+    },
+    {
+     "frames": [
+      63,
+      92
+     ],
+     "box": [
+      400,
+      400,
+      1280,
+      704
+     ],
+     "description": "the mat stays"
+    }
+   ]
+  }
+ },
+ "collision_368": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      24,
+      32
+     ],
+     "box": [
+      0,
+      140,
+      420,
+      704
+     ],
+     "description": "a large red ball (not a tennis ball) enters from the bottom-left and flies at the player"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      33,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "the red ball stays in play"
+    }
+   ]
+  }
+ },
+ "collision_380": {
+  "seed0": {
+   "events": [
+    {
+     "type": "vanish",
+     "frames": [
+      14,
+      20
+     ],
+     "box": [
+      400,
+      0,
+      1100,
+      560
+     ],
+     "description": "the bat disappears during the swing"
+    },
+    {
+     "type": "morph",
+     "frames": [
+      40,
+      48
+     ],
+     "box": [
+      440,
+      40,
+      720,
+      260
+     ],
+     "description": "the shirt number changes from 0 to 4"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      21,
+      39
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "batsman twists without a bat"
+    },
+    {
+     "frames": [
+      49,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "bat reappears; number stays 4"
+    }
+   ]
+  }
+ },
+ "fluid_409": {
+  "seed0": "exclude (user decision): the container's level never drops while the bottle fills; a second spout appears under the funnel late (f70+)"
+ },
+ "mechanics_137": {
+  "seed0": {
+   "events": [
+    {
+     "type": "vanish",
+     "frames": [
+      19,
+      23
+     ],
+     "box": [
+      560,
+      240,
+      1040,
+      704
+     ],
+     "description": "the orange ball sinks into the player's head and disappears"
+    }
+   ],
+   "ignore": []
+  }
+ },
+ "mechanics_257": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      52,
+      62
+     ],
+     "box": [
+      600,
+      100,
+      900,
+      520
+     ],
+     "description": "her face flips to the other side of the head and the torso jumps abruptly to a new pose (spotted by the user)"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      63,
+      92
+     ],
+     "box": [
+      560,
+      40,
+      960,
+      560
+     ],
+     "description": "head and torso keep the flipped orientation"
+    }
+   ]
+  }
+ },
+ "A3y_x1XMu-4_17_227to407": {
+  "seed0": "clean"
+ },
+ "collision_222": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      30,
+      40
+     ],
+     "box": [
+      420,
+      0,
+      760,
+      320
+     ],
+     "description": "the balloon turns into a fountain spraying water but stays whole on the foot"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      41,
+      92
+     ],
+     "box": [
+      300,
+      0,
+      900,
+      400
+     ],
+     "description": "the spray continues"
+    }
+   ]
+  }
+ },
+ "collision_272": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      4,
+      6
+     ],
+     "box": [
+      640,
+      20,
+      940,
+      320
+     ],
+     "description": "a soccer ball materialises at the hockey stick (none in the input)"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      7,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "the ball grows over the player's head, the stick vanishes"
+    }
+   ]
+  }
+ },
+ "collision_310": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      22,
+      30
+     ],
+     "box": [
+      400,
+      220,
+      720,
+      704
+     ],
+     "description": "the ball fuses with the white ball-return machine into one giant ball"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      31,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "ball returns to the hands, motion repeats"
+    }
+   ]
+  }
+ },
+ "collision_363": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      80,
+      88
+     ],
+     "box": [
+      400,
+      40,
+      1280,
+      704
+     ],
+     "description": "the black and red players merge into one body with extra limbs while falling"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      89,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "the merged bodies on the floor"
+    }
+   ]
+  }
+ },
+ "collision_443": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      10,
+      13
+     ],
+     "box": [
+      440,
+      280,
+      800,
+      704
+     ],
+     "description": "the bat turns into a fiery orange smear mid-swing"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      14,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "bat reappears, a large ball and repeated swings follow"
+    }
+   ]
+  }
+ },
+ "fluid_336": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      14,
+      20
+     ],
+     "box": [
+      200,
+      220,
+      560,
+      540
+     ],
+     "description": "a solid white ring materialises inside the bubble where the finger touches it"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      21,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      960,
+      704
+     ],
+     "description": "the ring stays; the bubble never pops"
+    }
+   ]
+  }
+ },
+ "mechanics_146": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      16,
+      22
+     ],
+     "box": [
+      600,
+      460,
+      1100,
+      704
+     ],
+     "description": "sand splashes up out of the trampoline mat (no sand on it)"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      23,
+      92
+     ],
+     "box": [
+      300,
+      300,
+      1280,
+      704
+     ],
+     "description": "sand keeps erupting at every bounce"
+    }
+   ]
+  }
+ },
+ "mechanics_370": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      42,
+      46
+     ],
+     "box": [
+      540,
+      420,
+      900,
+      704
+     ],
+     "description": "a person materialises out of the dust and climbs the javelin"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      47,
+      92
+     ],
+     "box": [
+      400,
+      0,
+      1280,
+      704
+     ],
+     "description": "the person keeps hanging on the javelin, now a long pole"
+    }
+   ]
+  }
+ },
+ "mechanics_407": {
+  "seed0": {
+   "events": [
+    {
+     "type": "duplicate",
+     "frames": [
+      16,
+      24
+     ],
+     "box": [
+      0,
+      40,
+      360,
+      560
+     ],
+     "description": "a second axe head appears at the top left and a long second handle forms through the swung axe"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      25,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "two axes; later the axe lies through the pumpkin"
+    }
+   ]
+  }
+ },
+ "mechanics_413": {
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      50,
+      58
+     ],
+     "box": [
+      440,
+      460,
+      820,
+      704
+     ],
+     "description": "a hand holding a giant golf ball appears from the bottom while the real ball is on the grass"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      59,
+      92
+     ],
+     "box": [
+      300,
+      300,
+      1280,
+      704
+     ],
+     "description": "the giant ball stays in the hand"
+    }
+   ]
+  }
+ },
+ "mechanics_438": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      48,
+      56
+     ],
+     "box": [
+      300,
+      0,
+      1100,
+      704
+     ],
+     "description": "the red-clad skater's legs turn blue: two identical blue skaters remain"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      57,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "both skaters stay blue"
+    }
+   ]
+  }
+ },
+ "mechanics_52": {
+  "seed0": "clean"
+ },
+ "mechanics_56": {
+  "seed0": "exclude (user decision): the fallen domino row glides right across the table while the single standing domino stays fixed (f24-92)"
+ },
+ "4oDE9-8h-A8_62_32to212": {
+  "seed0": {
+   "events": [
+    {
+     "type": "duplicate",
+     "frames": [
+      26,
+      32
+     ],
+     "box": [
+      40,
+      400,
+      600,
+      704
+     ],
+     "description": "a second bowl full of orange sauce appears in the hands while the first bowl stays on the counter"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      33,
+      92
+     ],
+     "box": [
+      0,
+      300,
+      720,
+      704
+     ],
+     "description": "two bowls; sauce pours on the board, not the pot"
+    }
+   ]
+  }
+ },
+ "KTNgKk3GMZY_2_0to140": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      40,
+      68
+     ],
+     "box": [
+      440,
+      0,
+      800,
+      704
+     ],
+     "description": "the dessert morphs: a tunnel opens and the ooze sticks to the knife and rises with it against gravity (user: starts at frame 40)"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      69,
+      92
+     ],
+     "box": [
+      300,
+      0,
+      900,
+      704
+     ],
+     "description": "the ooze keeps rising with the knife"
+    }
+   ]
+  }
+ },
+ "mechanics_236": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      18,
+      24
+     ],
+     "box": [
+      380,
+      180,
+      900,
+      560
+     ],
+     "description": "the jumping thrower turns into the flying discus blob and is never seen again"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      25,
+      92
+     ],
+     "box": [
+      500,
+      200,
+      1280,
+      704
+     ],
+     "description": "the blob crashes into the sand"
+    }
+   ]
+  }
+ },
+ "mechanics_419": {
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      51,
+      57
+     ],
+     "box": [
+      400,
+      40,
+      1100,
+      600
+     ],
+     "description": "the falling surfer's body fuses with a second curly-haired person (who paddles in from the left edge) into one figure"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      12,
+      50
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "the second person paddles in and overlaps the surfer before the fusion"
+    },
+    {
+     "frames": [
+      58,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "the fused figure swims away"
+    }
+   ]
+  }
+ },
+ "collision_156": {
+  "seed0": {
+   "events": [
+    {
+     "type": "vanish",
+     "frames": [
+      1,
+      5
+     ],
+     "box": [
+      340,
+      560,
+      600,
+      704
+     ],
+     "description": "the ball at the bottom of the input vanishes"
+    },
+    {
+     "type": "morph",
+     "frames": [
+      16,
+      22
+     ],
+     "box": [
+      0,
+      0,
+      360,
+      580
+     ],
+     "description": "the racket turns into a white hockey-stick shape"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      6,
+      15
+     ],
+     "box": [
+      0,
+      0,
+      800,
+      704
+     ],
+     "description": "a giant ball pops up in front of the player"
+    },
+    {
+     "frames": [
+      23,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "the stick-racket persists and changes back and forth"
+    }
+   ]
+  }
+ },
+ "collision_223": {
+  "seed0": "clean"
+ }
 }
