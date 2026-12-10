@@ -7,6 +7,48 @@
   "seed0": {
    "events": [
     {
+     "type": "appear",
+     "frames": [
+      34,
+      36
+     ],
+     "box": [
+      940,
+      270,
+      1060,
+      460
+     ],
+     "description": "an extra black domino appears at the right end of the row"
+    },
+    {
+     "type": "appear",
+     "frames": [
+      46,
+      48
+     ],
+     "box": [
+      700,
+      270,
+      800,
+      450
+     ],
+     "description": "an extra white domino appears next to the duck"
+    },
+    {
+     "type": "appear",
+     "frames": [
+      50,
+      52
+     ],
+     "box": [
+      780,
+      270,
+      900,
+      450
+     ],
+     "description": "an extra black domino appears between the two white ones right of the duck"
+    },
+    {
      "type": "morph",
      "frames": [
       60,
@@ -22,6 +64,19 @@
     }
    ],
    "ignore": [
+    {
+     "frames": [
+      37,
+      59
+     ],
+     "box": [
+      680,
+      250,
+      1100,
+      480
+     ],
+     "description": "the added dominoes stay in the row"
+    },
     {
      "frames": [
       67,
@@ -63,6 +118,20 @@
       400
      ],
      "description": "a column of blue liquid appears out of nothing between the grabber's tips, above the water, and collapses into the glass"
+    },
+    {
+     "type": "appear",
+     "frames": [
+      64,
+      92
+     ],
+     "box": [
+      560,
+      260,
+      830,
+      360
+     ],
+     "description": "the water level in the glass keeps rising with nothing pouring in"
     }
    ],
    "ignore": []
@@ -707,6 +776,19 @@
       600
      ],
      "description": "the deformed car drives off; the black cars behind it blur"
+    },
+    {
+     "frames": [
+      74,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      600
+     ],
+     "description": "not clean: the black car's wheel slides along the body and does not line up with the car"
     }
    ]
   }
