@@ -11,7 +11,7 @@ Held out one scene at a time, the same logistic regression on: motion (3 pixel c
 detector), relative (the four above), relative + motion, now + relative + motion. AUROC against normal
 moving objects and random background; the gain over motion is what the activations add.
 
-    python -m research.detectors.relative      # CPU only; features cached per video
+    python -m research.detectors.relative      # features cached per video (CPU); probes on the GPU if there is one
 Output: outputs/research/results/relative/per_scene.csv, outputs/research/cache/relative_features/<video>.pt
 """
 
@@ -95,9 +95,17 @@ def training_rows(video) -> torch.Tensor:
     return torch.cat(rows)
 
 
+def columns(f: dict) -> dict[str, slice]:
+    """Each feature group's columns in stack(f, GROUPS["all"]) (every group is a run of neighbouring columns)."""
+    width = {g: f[g][:1].flatten(1).shape[1] for g in GROUPS["all"]}
+    start = {g: sum(width[h] for h in GROUPS["all"][: GROUPS["all"].index(g)]) for g in GROUPS["all"]}
+    return {name: slice(start[groups[0]], start[groups[-1]] + width[groups[-1]]) for name, groups in GROUPS.items()}
+
+
 def main():
     torch.set_num_threads(8)  # leave cores for the generation run
     (FEATURES).mkdir(parents=True, exist_ok=True)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     scan.build_missing()
     videos = []
     for video, _, run_dir, projection, _ in sources():
@@ -108,16 +116,22 @@ def main():
         video.rows = training_rows(video)
         videos.append(video)
         print(f"[{video.name}] features ready", flush=True)
+    # the training tokens of every video, built once; a held-out scene drops its rows, a group takes its columns
+    tokens = torch.cat([stack(v.f, GROUPS["all"], v.rows) for v in videos])
+    labels = torch.cat([v.positive[v.rows] for v in videos])
+    stems = [v.stem for v in videos]
+    owner = torch.cat([torch.full((len(v.rows),), i) for i, v in enumerate(videos)])
+    cols = columns(videos[0].f)
     rows = []
-    for scene in sorted({v.stem for v in videos}):
+    for scene in sorted(set(stems)):
         test = [v for v in videos if v.stem == scene and v.positive.any()]
-        train = [v for v in videos if v.stem != scene]
         if not test:
             continue
+        train = torch.tensor([s != scene for s in stems])[owner]
         for name, groups in GROUPS.items():
-            probe = train_probe(torch.cat([stack(v.f, groups, v.rows) for v in train]), torch.cat([v.positive[v.rows] for v in train]))
+            probe = train_probe(tokens[:, cols[name]][train].to(device), labels[train].to(device))
             for v in test:
-                score = probe(stack(v.f, groups))
+                score = probe(stack(v.f, groups).to(device)).cpu()
                 row = {"scene": v.name, "new scene": not v.name.startswith(("balls", "domino")), "features": name}
                 for negatives in ["moving", "random"]:
                     keep = v.positive | v.data[negatives]

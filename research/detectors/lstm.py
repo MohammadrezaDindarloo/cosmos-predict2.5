@@ -138,8 +138,9 @@ def main():
         detectors = {}
         for name, groups in [("motion", ["motion"]), ("now", ["now"]), ("now + motion", ["now", "motion"])]:
             rows_ = [relative.training_rows(v) for v in train_videos]
-            probe = train_probe(torch.cat([relative.stack(v.f, groups, r) for v, r in zip(train_videos, rows_)]), torch.cat([v.positive[r] for v, r in zip(train_videos, rows_)]))
-            detectors[name] = lambda v, probe=probe, groups=groups: probe(relative.stack(v.f, groups))
+            probe = train_probe(torch.cat([relative.stack(v.f, groups, r) for v, r in zip(train_videos, rows_)]).to(device),
+                                torch.cat([v.positive[r] for v, r in zip(train_videos, rows_)]).to(device))
+            detectors[name] = lambda v, probe=probe, groups=groups: probe(relative.stack(v.f, groups).to(device)).cpu()
         for name, motion in [("lstm", False), ("lstm + motion", True)]:
             model = train(train_videos, motion, device)
             detectors[name] = lambda v, model=model: scores(model, v, device)

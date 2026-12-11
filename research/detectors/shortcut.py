@@ -12,7 +12,7 @@ Scored by AUROC on the held-out scene, against normal moving objects and against
 "motion-matched": hallucinated vs moving tokens only within the same band of motion (5 bands of the
 hallucinated tokens' change from the previous frame), so motion alone cannot separate them.
 
-    python -m research.detectors.shortcut      # CPU only
+    python -m research.detectors.shortcut      # probes on the GPU if there is one
 Output: outputs/research/results/shortcut/per_scene.csv
 """
 
@@ -80,23 +80,30 @@ def main():
         video.scene = video.stem
         videos.append(video)
         print(f"[{video.name}] surface cues done", flush=True)
-    features = {
-        "surface": lambda v: v.surface,
-        "motion": lambda v: v.surface[:, :3],
-        "where/when": lambda v: v.surface[:, 5:],
-        "activations": lambda v: direction(v.traj(STEP)[:, four.STREAM_BLOCKS]).flatten(1),
-        "both": lambda v: torch.cat([v.surface, direction(v.traj(STEP)[:, four.STREAM_BLOCKS]).flatten(1)], 1),
+    activations = lambda v: direction(v.traj(STEP)[:, four.STREAM_BLOCKS]).flatten(1)  # noqa: E731
+    features = {  # name: (columns of [surface cues, activations], features of a video)
+        "surface": (slice(0, len(SURFACE)), lambda v: v.surface),
+        "motion": (slice(0, 3), lambda v: v.surface[:, :3]),
+        "where/when": (slice(5, len(SURFACE)), lambda v: v.surface[:, 5:]),
+        "activations": (slice(len(SURFACE), None), activations),
+        "both": (slice(0, None), lambda v: torch.cat([v.surface, activations(v)], 1)),
     }
+    # the training tokens of every video, built once; a held-out scene drops its rows, a feature set takes its columns
+    tokens = torch.cat([torch.cat([v.surface, activations(v)], 1)[v.labelled()] for v in videos])
+    labels = torch.cat([v.positive[v.labelled()] for v in videos])
+    scenes = [v.scene for v in videos]
+    owner = torch.cat([torch.full((int(v.labelled().sum()),), i) for i, v in enumerate(videos)])
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     rows = []
-    for scene in sorted({v.scene for v in videos}):
+    for scene in sorted(set(scenes)):
         test = [v for v in videos if v.scene == scene and v.positive.any()]
-        train = [v for v in videos if v.scene != scene]
         if not test:
             continue
-        for name, feature in features.items():
-            probe = train_probe(torch.cat([feature(v)[v.labelled()] for v in train]), torch.cat([v.positive[v.labelled()] for v in train]))
+        train = torch.tensor([s != scene for s in scenes])[owner]
+        for name, (cols, feature) in features.items():
+            probe = train_probe(tokens[:, cols][train].to(device), labels[train].to(device))
             for v in test:
-                score = probe(feature(v))
+                score = probe(feature(v).to(device)).cpu()
                 motion = v.surface[:, SURFACE.index("change vs previous frame")]
                 row = {"scene": v.name, "features": name}
                 for negatives in ["moving", "random"]:

@@ -22,7 +22,7 @@ from research.data.labels import events
 from research.data.paths import CLUSTER, RESULTS, TOKENS
 from research.data.paths import LABELS as LABEL_DIR
 from research.data.scan_record import LABELS, RECORDED, SEED
-from research.data.tokens import build
+from research.data.tokens import build, up_to_date
 from research.detectors import first_scenes as four
 from research.probe.detectors import fit_direction
 from research.probe.linear_probe import auroc
@@ -66,12 +66,15 @@ def recorded(run_dir) -> bool:
 
 
 def build_missing():
-    """Datasets for recorded videos labelled as hallucinated (events) or "clean"; "unsure" and "exclude" ones are skipped."""
+    """Datasets for recorded videos labelled as hallucinated (events) or "clean", built again when their labels
+    changed; "unsure" and "exclude" ones are skipped (an old dataset of theirs is removed)."""
     DATASET.mkdir(parents=True, exist_ok=True)
     for group, (labels, recordings) in GROUPS.items():
         for stem, label in labels_of(group).items():
-            usable = isinstance(label, dict) or label == "clean"
-            if usable and not (DATASET / f"{stem}_seed{SEED}.pt").exists() and recorded(recordings / stem / f"seed{SEED}"):
+            path = DATASET / f"{stem}_seed{SEED}.pt"
+            if not (isinstance(label, dict) or label == "clean"):
+                path.unlink(missing_ok=True)
+            elif recorded(recordings / stem / f"seed{SEED}") and not up_to_date(stem, SEED, recordings, labels, DATASET):
                 build(stem, SEED, None, recordings, labels, DATASET)
 
 

@@ -10,9 +10,9 @@ Which tokens (slot 0, the input image, is never used):
     track          the event box at every slot (to follow an event's place through video time)
 and, separately, every token of slot 0 (the input image) as `input_traj`, to compare against.
 
-    python -m research.data.tokens      # ~1 min per video, CPU only; skips done ones
+    python -m research.data.tokens      # ~1 min per video, CPU only; skips videos whose dataset is up to date
 Labels: labels.json next to this file (this run's videos, relabelled tightly, with ignore regions).
-Writes outputs/research/data/tokens/<stem>_seed<k>.pt (delete a file to rebuild it after relabelling)
+Writes outputs/research/data/tokens/<stem>_seed<k>.pt (rebuilt when the labels change)
 """
 
 import json
@@ -24,8 +24,8 @@ import torch
 
 from research.data.first_scenes import INPUTS, OUT, SEEDS, STEPS
 from research.data.labels import event_mask, events, ignore_mask, token_labels
+from research.data.paths import CACHE, TOKENS
 from research.data.paths import LABELS as LABEL_DIR
-from research.data.paths import TOKENS
 from research.data.record import BLOCKS
 from research.probe.token_grid import FRAMES_PER_TOKEN, GRID_H, GRID_T, GRID_W, PIXELS_PER_TOKEN
 
@@ -53,17 +53,35 @@ def dilate(mask: torch.Tensor) -> torch.Tensor:
     return torch.nn.functional.max_pool3d(mask[None, None].float(), 3, stride=1, padding=1)[0, 0].bool()
 
 
-def build(stem: str, seed: int, projection: torch.Tensor | None, root: Path = OUT, labels: Path = LABELS, out: Path = DATASET):
-    """projection: 2048 -> DIM matrix, or None if the recording is already compressed to DIM."""
-    run_dir = root / stem / f"seed{seed}"
+def masks(stem: str, seed: int, root: Path, labels: Path) -> dict[str, torch.Tensor]:
+    """The dataset's tokens under the current labels: index into the (T-1) x H x W grid and a flag per token."""
     y = token_labels(stem, seed, labels)  # (T-1, H, W), slot 0 dropped
     near = dilate(y) | ignore_mask(stem, seed, labels)
-    moving = moving_tokens(run_dir / "video.mp4")[1:] & ~near
+    moving = moving_tokens(root / stem / f"seed{seed}" / "video.mp4")[1:] & ~near
     random = (torch.rand(y.shape, generator=torch.Generator().manual_seed(seed)) < RANDOM_FRACTION) & ~near
     track = torch.full(y.shape, -1, dtype=torch.int8)  # event number at its box, every slot
     for i, e in enumerate(events(stem, seed, labels)):
         track[event_mask(e, all_slots=True)[1:]] = i
     index = torch.nonzero((y | moving | random | (track >= 0)).flatten()).squeeze(1)
+    flat = lambda m: m.flatten()[index]  # noqa: E731
+    return {"hallucinated": flat(y), "moving": flat(moving), "random": flat(random), "track": flat(track), "index": index}
+
+
+def up_to_date(stem: str, seed: int, root: Path = OUT, labels: Path = LABELS, out: Path = DATASET) -> bool:
+    """The dataset exists and was built from the current labels."""
+    path = out / f"{stem}_seed{seed}.pt"
+    if not path.exists():
+        return False
+    saved = torch.load(path, mmap=True)
+    return all(torch.equal(saved[k], v) for k, v in masks(stem, seed, root, labels).items())
+
+
+def build(stem: str, seed: int, projection: torch.Tensor | None, root: Path = OUT, labels: Path = LABELS, out: Path = DATASET):
+    """projection: 2048 -> DIM matrix, or None if the recording is already compressed to DIM.
+    Features cached from an older dataset of the video (cache/*/<video>.pt) are deleted."""
+    run_dir = root / stem / f"seed{seed}"
+    m = masks(stem, seed, root, labels)
+    index = m["index"]
 
     acts = torch.load(run_dir / "activations.pt", mmap=True)["activations"]
     traj = torch.empty(len(index), len(STEPS), len(BLOCKS), DIM, dtype=torch.float16)
@@ -74,22 +92,10 @@ def build(stem: str, seed: int, projection: torch.Tensor | None, root: Path = OU
             tokens = acts[(step, block)]
             traj[:, s, b] = compress(tokens[1:].flatten(0, 2)[index]).half()
             input_traj[:, s, b] = compress(tokens[0].flatten(0, 1)).half()
-    flat = lambda m: m.flatten()[index]  # noqa: E731
-    torch.save(
-        {
-            "traj": traj,
-            "input_traj": input_traj,
-            "hallucinated": flat(y),
-            "moving": flat(moving),
-            "random": flat(random),
-            "track": flat(track),
-            "index": index,  # position in the (T-1) x H x W grid
-            "steps": STEPS,
-            "blocks": BLOCKS,
-        },
-        out / f"{stem}_seed{seed}.pt",
-    )
-    print(f"[{stem} seed {seed}] {len(index)} tokens: {int(y.sum())} hallucinated, {int(flat(moving).sum())} moving, {int(flat(random).sum())} random", flush=True)
+    torch.save({"traj": traj, "input_traj": input_traj, **m, "steps": STEPS, "blocks": BLOCKS}, out / f"{stem}_seed{seed}.pt")
+    for cached in CACHE.glob(f"*/{stem}_seed{seed}.pt"):
+        cached.unlink()
+    print(f"[{stem} seed {seed}] {len(index)} tokens: {int(m['hallucinated'].sum())} hallucinated, {int(m['moving'].sum())} moving, {int(m['random'].sum())} random", flush=True)
 
 
 def main():
@@ -100,7 +106,7 @@ def main():
     for stem in INPUTS:
         for seed in SEEDS:
             labelled = f"seed{seed}" in labels.get(stem, {})
-            if labelled and f"[{stem} seed {seed}] saved" in saved and not (DATASET / f"{stem}_seed{seed}.pt").exists():
+            if labelled and f"[{stem} seed {seed}] saved" in saved and not up_to_date(stem, seed):
                 build(stem, seed, None)  # recordings already hold DIM numbers per token
 
 

@@ -5,9 +5,10 @@ import torch
 
 def train_probe(x: torch.Tensor, y: torch.Tensor, steps: int = 300, weight_decay: float = 1e-2):
     """Logistic regression on features x (N, D) and bool labels y (N,), both classes weighted equally.
+    x is standardised in place (no second copy of a large training set): pass a tensor not needed afterwards.
     Returns a function that scores new features (higher = more likely hallucination)."""
     mean, std = x.mean(0), x.std(0) + 1e-6
-    x = (x - mean) / std
+    x.sub_(mean).div_(std)
     w = torch.zeros(x.shape[1], device=x.device, requires_grad=True)
     b = torch.zeros(1, device=x.device, requires_grad=True)
     pos_weight = (~y).sum() / y.sum()

@@ -98,7 +98,8 @@ def seeds_check(videos) -> list[dict]:
 def same_places(video, index, blocks) -> torch.Tensor:
     """Directions (len(index), len(blocks) * 256) of a four-step video at grid positions `index`, step 20."""
     acts = torch.load(video.run_dir / "activations.pt", mmap=True)["activations"]
-    x = torch.stack([(acts[(20, b)][1:].flatten(0, 2)[index].float() @ video.projection) for b in blocks], 1)
+    x = torch.stack([acts[(20, b)][1:].flatten(0, 2)[index].float() for b in blocks], 1)
+    x = x @ video.projection if video.projection is not None else x  # recordings now hold 256 numbers per token
     return (x / x.norm(dim=-1, keepdim=True)).flatten(1)
 
 
