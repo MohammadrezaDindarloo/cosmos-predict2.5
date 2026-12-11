@@ -136,6 +136,12 @@ video{width:100%;max-width:1296px;border-radius:6px;background:#000;display:bloc
   <h3 style="margin-top:28px">Over time: activations against pixel motion</h3>
   <div class="legend"><span><i class="sw" style="background:#2f6fd6"></i>Activations: middle blocks 10&ndash;12 (average of their cells)</span><span><i class="sw" style="background:var(--grey)"></i>Activations: all 27 blocks (average of their cells)</span><span><i class="sw" style="border:2px dashed #c26a00;background:transparent"></i>Pixel motion only</span></div>
   <div id="curve" style="max-width:820px"></div>
+  <div id="through" hidden>
+  <h3 style="margin-top:28px">The stream through time: hallucination boxes against normal moving boxes</h3>
+  <p>The same boxes, followed through time. No pixels: only the activation stream. Left, without any training: how much what blocks 10&ndash;12 write into a patch differs from what they wrote 4 frames earlier (0 = the same; the model's work changes a lot from moment to moment even on still objects, so both kinds sit near 0.5). Right: the block-12 detector, trained only at the onset moment on other scenes, then applied to every moment. Lines are means; the shaded band holds the middle half of the boxes.</p>
+  <div class="legend"><span><i class="sw" style="background:var(--green)"></i>hallucination boxes</span><span><i class="sw" style="background:var(--grey)"></i>normal moving boxes (same size, nothing wrong)</span></div>
+  <div class="two"><div><h3 style="font-size:15px">Change in what blocks 10&ndash;12 write (no training)</h3><div id="curve-change"></div></div><div><h3 style="font-size:15px">Block-12 detector score</h3><div id="curve-score"></div></div></div>
+  </div>
   <h3 style="margin-top:22px">What it shows</h3>
   <ul id="stream-findings" style="max-width:90ch"></ul>
   <p class="note">Cautions: before the onset the cells are at about 0.6, not 0.5 (hallucination places differ a little from normal places even before anything happens), so the signal is the <b>rise</b> from about 0.6 to about 0.85. Each cell rests on about 95 events and is uncertain by about &plusmn;0.04; the best of 270 cells is somewhat lucky. The pixel cues are simple (change from the still background and from the previous frame).</p>
@@ -243,6 +249,33 @@ if (D.stream) {
   let prev = -1e9;
   for (const [y, s] of ends) { const yy = Math.max(y, prev + 16); prev = yy; g += `<text x="${W - R + 10}" y="${yy + 4}" fill="var(--ink)">${esc(s.name)}</text>`; }
   document.getElementById("curve").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="AUROC over time around the onset: activations rise at the onset, pixel motion does not">${g}</svg>`;
+  if (S.curves) {
+    document.getElementById("through").hidden = false;
+    const kinds = [["hallucination", "var(--green)"], ["normal moving", "var(--grey)"]];
+    const small = (id, data, lo, hi, ticks, ylab) => {
+      const W = 520, H = 280, L = 60, R = 16, T = 14, B = 42;
+      const X = j => L + j * (W - L - R) / (O.length - 1), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+      let g = "";
+      for (const v of ticks) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end" fill="var(--soft)">${v}</text>`;
+      g += `<line x1="${X(j0)}" x2="${X(j0)}" y1="${T}" y2="${H - B}" stroke="var(--ink)" stroke-width="1.5"/><text x="${X(j0) + 5}" y="${T + 12}" fill="var(--ink)" font-weight="700">onset</text>`;
+      O.forEach((o, j) => { if (j % 2 === 0 || o === 0) g += `<text x="${X(j)}" y="${H - B + 18}" text-anchor="middle" fill="var(--soft)">${fr(o)}</text>`; });
+      g += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" fill="var(--soft)">frames around the onset</text>`;
+      g += `<text x="12" y="${(T + H - B) / 2}" text-anchor="middle" fill="var(--soft)" transform="rotate(-90 12 ${(T + H - B) / 2})">${ylab}</text>`;
+      for (const [k, c] of kinds) {
+        const pts = data[k].map((v, j) => v && [X(j), v]).filter(Boolean);
+        g += `<polygon fill="${c}" opacity=".15" points="${[...pts.map(([x, v]) => `${x},${Y(v[2])}`), ...pts.slice().reverse().map(([x, v]) => `${x},${Y(v[1])}`)].join(" ")}"/>`;
+        g += `<polyline fill="none" stroke="${c}" stroke-width="2" points="${pts.map(([x, v]) => `${x},${Y(v[0])}`).join(" ")}"/>`;
+        data[k].forEach((v, j) => { if (v) g += `<circle cx="${X(j)}" cy="${Y(v[0])}" r="4.5" fill="${c}" stroke="var(--bg)" stroke-width="2"/><circle cx="${X(j)}" cy="${Y(v[0])}" r="12" fill="transparent"><title>${k}, ${fr(O[j])}: mean ${v[0].toFixed(2)} (middle half ${v[1].toFixed(2)}–${v[2].toFixed(2)})</title></circle>`; });
+      }
+      document.getElementById(id).innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ylab)} over time for hallucination and normal moving boxes">${g}</svg>`;
+    };
+    const C2 = S.curves;
+    const rng = m => { const all = kinds.flatMap(([k]) => C2[m][k].filter(Boolean).flatMap(v => [v[1], v[2]])); return [Math.min(...all), Math.max(...all)]; };
+    const [c0, c1] = rng("change"), [s0, s1] = rng("score");
+    const cl = Math.floor(c0 * 20) / 20, ch = Math.ceil(c1 * 20) / 20, sl = Math.floor(s0), sh = Math.ceil(s1);
+    small("curve-change", C2.change, cl, ch, Array.from({length: Math.round((ch - cl) / 0.05) + 1}, (_, i) => +(cl + i * 0.05).toFixed(2)), "change from 4 frames earlier");
+    small("curve-score", C2.score, sl, sh, Array.from({length: sh - sl + 1}, (_, i) => sl + i), "detector score");
+  }
   const mid = series[0].vals, px = S.pixels;
   const best = S.blocks.flatMap((r, b) => r.map((x, j) => [x ?? 0, b + 1, O[j]])).sort((a, b) => b[0] - a[0])[0];
   const pre = mean(mid.slice(0, j0 - 1).filter(x => x != null));
@@ -251,6 +284,7 @@ if (D.stream) {
     `<b>Where:</b> the middle of the network carries it most: the best single cell is block ${best[1]} at ${fr(best[2])} (${f2(best[0])}); the first and the last blocks are weaker.`,
     `<b>Maybe a little earlier:</b> some middle blocks (8&ndash;10) already rise 4&ndash;8 frames before the labelled onset. This may be an early sign in the stream, or our onset labels being a few frames late.`,
     px ? `<b>Not just motion:</b> the same test with pixel motion stays near a coin flip (${f2(Math.min(...px.filter(x => x != null)))}&ndash;${f2(Math.max(...px.filter(x => x != null)))}) and does not rise at the onset (${f2(px[j0])}). The rise in the activations is not a mirror of visible movement.` : "",
+    S.curves ? `<b>Normal moving objects keep a calm stream:</b> followed through time, the normal moving boxes stay flat in both curves, while the hallucination boxes jump at the onset (detector score ${f2(S.curves.score.hallucination[j0 - 2][0])} &rarr; ${f2(S.curves.score.hallucination[j0][0])}; normal boxes ${f2(S.curves.score["normal moving"][j0][0])}). Even without any training, what the middle blocks write changes more at the onset in hallucination boxes (${f2(S.curves.change.hallucination[j0 + 1][0])} vs ${f2(S.curves.change["normal moving"][j0 + 1][0])}), though this raw difference is small.` : "",
     `<b>One block at one moment is already strong:</b> better than the group model reading 6 blocks together over time (0.80 on average over 4 trainings, 0.78&ndash;0.83). Choosing the right blocks and moment matters more than a bigger model.`,
   ].filter(Boolean).map(x => `<li>${x}</li>`).join("");
 }

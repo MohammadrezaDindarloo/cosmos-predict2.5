@@ -180,10 +180,20 @@ def stream_table() -> dict | None:
         return None
     read = lambda name: list(csv.DictReader((stream_map.OUT / name).open()))  # noqa: E731
     cells = lambda row: [None if row[f"slot {o:+d}"] in ("", "nan") else round(float(row[f"slot {o:+d}"]), 3) for o in stream_map.OFFSETS]  # noqa: E731
-    pixels = stream_map.OUT / "pixels.csv"
+    pixels, curves = stream_map.OUT / "pixels.csv", stream_map.OUT / "curves.csv"
+
+    def summary(rows, kind, measure):  # mean and quartiles per slot
+        out = []
+        for o in stream_map.OFFSETS:
+            vals = np.array([float(r[measure]) for r in rows if r["kind"] == kind and int(r["slot"]) == o and r[measure] not in ("", "None")])
+            out.append([round(float(x), 3) for x in (vals.mean(), *np.percentile(vals, [25, 75]))] if len(vals) else None)
+        return out
+
+    curve_rows = read("curves.csv") if curves.exists() else []
     return {"offsets": stream_map.OFFSETS, "blocks": [cells(r) for r in read("auroc.csv")],
             "pixels": cells(read("pixels.csv")[0]) if pixels.exists() else None,
-            "events": [int(read("counts.csv")[0][f"slot {o:+d}"]) for o in stream_map.OFFSETS]}
+            "events": [int(read("counts.csv")[0][f"slot {o:+d}"]) for o in stream_map.OFFSETS],
+            "curves": {m: {k: summary(curve_rows, k, m) for k in ["hallucination", "normal moving"]} for m in ["change", "score"]} if curve_rows else None}
 
 
 def page():
