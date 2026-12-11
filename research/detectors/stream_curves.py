@@ -1,21 +1,24 @@
-"""The activation stream through time: hallucination boxes against normal moving boxes.
+"""The activation stream through the whole video: hallucination boxes against normal moving boxes.
 
-Same groups as detectors/stream_map (an event's box vs boxes of the same size and shape where nothing is wrong,
-with as many moving tokens), followed from 6 slots before the onset to 3 after. Two curves per kind of box:
+Same groups as detectors/stream_map (an event's box vs NEGATIVES boxes of the same size and shape where nothing is
+wrong around the onset, with as many moving tokens), each followed through every token slot of its video (frames
+1-92). Two values per box and slot:
     change   no training: how much what blocks 10-12 write into a token changes from the slot before
              (1 - cosine of the writes, mean over the box's tokens and the 3 blocks; 0 = the same as 4 frames earlier)
     score    the block-12 detector of the map, trained at the onset slot only (other scenes), applied to every
              slot of the held-out boxes; in units of the training normal boxes' spread at the onset (0 = their mean)
-Activations only.
+A normal box's slot is "clean" when nothing wrong (an event, an ignore region or their neighbours) touches the box
+there; an event box is followed through its aftermath too. Activations only.
 
     python -m research.detectors.stream_curves      # GPU if free
-Output: outputs/research/results/stream_map/curves.csv (one row per test group and slot)
+Output: outputs/research/results/stream_map/curves.csv (one row per test box and slot; offset = slot - onset slot)
 """
 
 import random
 
 import torch
 
+from research.data.labels import events
 from research.detectors import bags, lstm, relative
 from research.detectors import events as by_event
 from research.detectors import first_scenes as four
@@ -28,21 +31,19 @@ MIDDLE = [10, 11, 12]  # blocks whose writes are followed
 DETECTOR_BLOCK = 12
 
 
-def change(g: dict) -> list[float | None]:
-    """Per slot of OFFSETS: 1 - cosine between each token's write and its write one slot earlier (MIDDLE blocks)."""
-    anchor = g["last"] - g["onset"] + 1
+def through(g: dict) -> tuple[torch.Tensor, list[float | None]]:
+    """Over slots 0-23: the block-12 write features of the box (as stream_map.describe), and the change of the
+    MIDDLE blocks' writes from the slot before (None at slot 0)."""
     acts = torch.load(g["video"].run_dir / "activations.pt", mmap=True)["activations"]
-    first, last = max(anchor + OFFSETS[0] - 1, 0), min(anchor + OFFSETS[-1], 23)
-    h = {b: acts[(STEP, b)][first : last + 1, g["rows"], g["cols"]].float().flatten(1, 2) for b in [MIDDLE[0] - 1, *MIDDLE]}
-    write = torch.stack([h[b] - h[b - 1] for b in MIDDLE])  # (blocks, slots, tokens, 256)
-    out = []
-    for o in OFFSETS:
-        s = anchor + o
-        if s - 1 < first or s > last:
-            out.append(None)
-            continue
-        out.append(float(1 - torch.cosine_similarity(write[:, s - first], write[:, s - 1 - first], dim=-1).mean()))
-    return out
+    blocks = sorted({MIDDLE[0] - 1, *MIDDLE, DETECTOR_BLOCK - 1, DETECTOR_BLOCK})
+    h = {b: acts[(STEP, b)][:, g["rows"], g["cols"]].float().flatten(1, 2) for b in blocks}  # (24, tokens, 256)
+    write = h[DETECTOR_BLOCK] - h[DETECTOR_BLOCK - 1]
+    size = write.norm(dim=-1, keepdim=True)
+    x = torch.cat([write / size.clamp_min(1e-6), size / h[DETECTOR_BLOCK].norm(dim=-1, keepdim=True).clamp_min(1e-6)], -1)
+    features = torch.cat([x.mean(1), x.amax(1)], -1)  # (24, 514)
+    writes = torch.stack([h[b] - h[b - 1] for b in MIDDLE])  # (blocks, 24, tokens, 256)
+    moved = 1 - torch.cosine_similarity(writes[:, 1:], writes[:, :-1], dim=-1).mean((0, 2))
+    return features, [None, *moved.tolist()]
 
 
 def main():
@@ -68,23 +69,29 @@ def main():
         probe = train_probe(x.clone().to(DEVICE), y.to(DEVICE))
         normal = probe(x[~y].to(DEVICE)).cpu()
         mean, spread = normal.mean(), normal.std()
+        event, name = -1, ""
         for g in test:
-            z = describe(g, cache)[b]  # (slots, features)
-            score = ((probe(z.nan_to_num().to(DEVICE)).cpu() - mean) / spread).tolist()
-            for j, (o, c) in enumerate(zip(OFFSETS, change(g))):
-                rows.append({"fold": k, "video": g["video"].name, "kind": "hallucination" if g["label"] else "normal moving",
-                             "slot": o, "change": c, "score": None if z[j].isnan().any() else score[j]})
+            if g["label"]:  # an event's box comes first, then its normal boxes
+                event += 1
+                e = events(g["video"].stem, g["video"].seed, g["video"].labels)[g["event"]]
+                name = f"{g['video'].name}: {e['type']}, frames {e['frames'][0]}-{e['frames'][1]}"
+            features, moved = through(g)
+            score = ((probe(features.to(DEVICE)).cpu() - mean) / spread).tolist()
+            anchor = g["last"] - g["onset"] + 1
+            for slot in range(1, 24):
+                rows.append({"fold": k, "event": f"{k}-{event}", "name": name, "video": g["video"].name, "kind": "hallucination" if g["label"] else "normal moving",
+                             "slot": slot, "offset": slot - anchor, "clean": bool(g["label"]) or not g["video"].left_out[slot, g["rows"], g["cols"]].any().item(),
+                             "change": moved[slot], "score": score[slot]})
         print(f"fold {k}: {len(test)} test groups", flush=True)
     four.write_csv(rows, OUT / "curves.csv")
     for measure in ["change", "score"]:
-        print(measure, flush=True)
+        print(measure, "(mean by slot from the onset)", flush=True)
         for kind in ["hallucination", "normal moving"]:
             line = []
-            for o in OFFSETS:
-                vals = torch.tensor([r[measure] for r in rows if r["kind"] == kind and r["slot"] == o and r[measure] is not None])
+            for o in range(-8, 9):
+                vals = torch.tensor([r[measure] for r in rows if r["kind"] == kind and r["offset"] == o and r["clean"]])
                 line.append(f"{vals.mean():.2f}" if len(vals) else "  - ")
             print(f"  {kind:14s} " + " ".join(x.rjust(6) for x in line), flush=True)
-
 
 if __name__ == "__main__":
     main()

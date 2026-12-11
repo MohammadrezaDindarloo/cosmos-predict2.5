@@ -137,9 +137,15 @@ video{width:100%;max-width:1296px;border-radius:6px;background:#000;display:bloc
   <div id="curve" style="max-width:820px"></div>
   <div id="through" hidden>
   <h3 style="margin-top:28px">The stream through time: hallucination boxes against normal moving boxes</h3>
-  <p>The same boxes, followed through time. No pixels: only the activation stream. Left, without any training: how much what blocks 10&ndash;12 write into a patch differs from what they wrote 4 frames earlier (0 = the same; the model's work changes a lot from moment to moment even on still objects, so both kinds sit near 0.5). Right: the block-12 detector, trained only at the onset moment on other scenes, then applied to every moment. Lines are means; the shaded band holds the middle half of the boxes.</p>
+  <p>The same boxes, followed through the video. No pixels: only the activation stream. <b>Change</b> (no training): how much what blocks 10&ndash;12 write into a patch differs from what they wrote 4 frames earlier (0 = the same; the model's work changes a lot from moment to moment even on still objects, so everything sits near 0.5). <b>Detector score</b>: the block-12 detector, trained only at the onset moment on other scenes, then applied to every moment.</p>
+  <h3 style="font-size:16px;margin-top:18px">All events, lined up on their onset</h3>
+  <p class="soft">Each hallucination happens at a different frame, so the boxes are lined up on their own onset (0) and averaged. The range goes as far as at least 20 of the events reach (an event at frame 10 has no frames 40 before it). Lines are means; the shaded band holds the middle half of the boxes. Normal boxes count only where nothing wrong touches them.</p>
   <div class="legend"><span><i class="sw" style="background:var(--green)"></i>hallucination boxes</span><span><i class="sw" style="background:var(--grey)"></i>normal moving boxes (same size, nothing wrong)</span></div>
-  <div class="two"><div><h3 style="font-size:15px">Change in what blocks 10&ndash;12 write (no training)</h3><div id="curve-change"></div></div><div><h3 style="font-size:15px">Block-12 detector score</h3><div id="curve-score"></div></div></div>
+  <div class="two"><div><h3 style="font-size:15px">Change in what blocks 10&ndash;12 write</h3><div id="curve-change"></div></div><div><h3 style="font-size:15px">Block-12 detector score</h3><div id="curve-score"></div></div></div>
+  <h3 style="font-size:16px;margin-top:22px">One event over the whole video (frames 1&ndash;92)</h3>
+  <p class="soft">Pick a hallucination: its box (green) through every frame of its video, against its 8 normal boxes of the same size (grey line = their mean, band = their lowest to highest). Green shading = the frames we labelled; after them the box shows the aftermath, which may stay unusual.</p>
+  <label style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px">Event <select id="event-pick" style="font:inherit;padding:4px 6px;max-width:100%"></select></label>
+  <div class="two"><div><h3 style="font-size:15px">Change in what blocks 10&ndash;12 write</h3><div id="event-change"></div></div><div><h3 style="font-size:15px">Block-12 detector score</h3><div id="event-score"></div></div></div>
   </div>
   <h3 style="margin-top:22px">What it shows</h3>
   <ul id="stream-findings" style="max-width:90ch"></ul>
@@ -248,30 +254,52 @@ if (D.stream) {
   document.getElementById("curve").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="AUROC over time around the onset: the activations rise at the onset">${g}</svg>`;
   if (S.curves) {
     document.getElementById("through").hidden = false;
-    const kinds = [["hallucination", "var(--green)"], ["normal moving", "var(--grey)"]];
-    const small = (id, data, lo, hi, ticks, ylab) => {
+    const C2 = S.curves, GREEN = "var(--green)", GREY = "var(--grey)";
+    const plot = (id, o) => {
       const W = 520, H = 280, L = 60, R = 16, T = 14, B = 42;
-      const X = j => L + j * (W - L - R) / (O.length - 1), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+      const x0 = Math.min(...o.xs), x1 = Math.max(...o.xs);
+      const X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = v => T + (o.hi - Math.min(o.hi, Math.max(o.lo, v))) / (o.hi - o.lo) * (H - T - B);
       let g = "";
-      for (const v of ticks) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end" fill="var(--soft)">${v}</text>`;
-      g += `<line x1="${X(j0)}" x2="${X(j0)}" y1="${T}" y2="${H - B}" stroke="var(--ink)" stroke-width="1.5"/><text x="${X(j0) + 5}" y="${T + 12}" fill="var(--ink)" font-weight="700">onset</text>`;
-      O.forEach((o, j) => { if (j % 2 === 0 || o === 0) g += `<text x="${X(j)}" y="${H - B + 18}" text-anchor="middle" fill="var(--soft)">${fr(o)}</text>`; });
-      g += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" fill="var(--soft)">frames around the onset</text>`;
-      g += `<text x="12" y="${(T + H - B) / 2}" text-anchor="middle" fill="var(--soft)" transform="rotate(-90 12 ${(T + H - B) / 2})">${ylab}</text>`;
-      for (const [k, c] of kinds) {
-        const pts = data[k].map((v, j) => v && [X(j), v]).filter(Boolean);
-        g += `<polygon fill="${c}" opacity=".15" points="${[...pts.map(([x, v]) => `${x},${Y(v[2])}`), ...pts.slice().reverse().map(([x, v]) => `${x},${Y(v[1])}`)].join(" ")}"/>`;
-        g += `<polyline fill="none" stroke="${c}" stroke-width="2" points="${pts.map(([x, v]) => `${x},${Y(v[0])}`).join(" ")}"/>`;
-        data[k].forEach((v, j) => { if (v) g += `<circle cx="${X(j)}" cy="${Y(v[0])}" r="4.5" fill="${c}" stroke="var(--bg)" stroke-width="2"/><circle cx="${X(j)}" cy="${Y(v[0])}" r="12" fill="transparent"><title>${k}, ${fr(O[j])}: mean ${v[0].toFixed(2)} (middle half ${v[1].toFixed(2)}–${v[2].toFixed(2)})</title></circle>`; });
+      if (o.shade) g += `<rect x="${X(Math.max(o.shade[0], x0))}" y="${T}" width="${Math.max(2, X(Math.min(o.shade[1], x1)) - X(Math.max(o.shade[0], x0)))}" height="${H - T - B}" fill="var(--green)" opacity=".12"/>`;
+      for (const v of o.ticks) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end" fill="var(--soft)">${v}</text>`;
+      if (o.vline != null) g += `<line x1="${X(o.vline)}" x2="${X(o.vline)}" y1="${T}" y2="${H - B}" stroke="var(--ink)" stroke-width="1.5"/><text x="${X(o.vline) + 5}" y="${T + 12}" fill="var(--ink)" font-weight="700">onset</text>`;
+      for (const t of o.xticks) g += `<text x="${X(t)}" y="${H - B + 18}" text-anchor="middle" fill="var(--soft)">${o.xfmt(t)}</text>`;
+      g += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" fill="var(--soft)">${o.xlab}</text>`;
+      g += `<text x="12" y="${(T + H - B) / 2}" text-anchor="middle" fill="var(--soft)" transform="rotate(-90 12 ${(T + H - B) / 2})">${o.ylab}</text>`;
+      for (const line of o.lines) {
+        const pts = line.vals.map((v, j) => v == null ? null : [o.xs[j], v, line.band?.[j], j]).filter(Boolean);
+        const banded = pts.filter(p => p[2]);
+        if (banded.length) g += `<polygon fill="${line.colour}" opacity=".15" points="${[...banded.map(p => `${X(p[0])},${Y(p[2][1])}`), ...banded.slice().reverse().map(p => `${X(p[0])},${Y(p[2][0])}`)].join(" ")}"/>`;
+        g += `<polyline fill="none" stroke="${line.colour}" stroke-width="2" points="${pts.map(p => `${X(p[0])},${Y(p[1])}`).join(" ")}"/>`;
+        for (const [x, v, band] of pts) g += `<circle cx="${X(x)}" cy="${Y(v)}" r="${o.dots}" fill="${line.colour}" stroke="var(--bg)" stroke-width="1.5"/><circle cx="${X(x)}" cy="${Y(v)}" r="10" fill="transparent"><title>${esc(line.name)}, ${o.xfmt(x)}: ${v.toFixed(2)}${band ? ` (${band[0].toFixed(2)}–${band[1].toFixed(2)})` : ""}</title></circle>`;
       }
-      document.getElementById(id).innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ylab)} over time for hallucination and normal moving boxes">${g}</svg>`;
+      document.getElementById(id).innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.ylab)} over time, hallucination box against normal moving boxes">${g}</svg>`;
     };
-    const C2 = S.curves;
-    const rng = m => { const all = kinds.flatMap(([k]) => C2[m][k].filter(Boolean).flatMap(v => [v[1], v[2]])); return [Math.min(...all), Math.max(...all)]; };
-    const [c0, c1] = rng("change"), [s0, s1] = rng("score");
-    const cl = Math.floor(c0 * 20) / 20, ch = Math.ceil(c1 * 20) / 20, sl = Math.floor(s0), sh = Math.ceil(s1);
-    small("curve-change", C2.change, cl, ch, Array.from({length: Math.round((ch - cl) / 0.05) + 1}, (_, i) => +(cl + i * 0.05).toFixed(2)), "change from 4 frames earlier");
-    small("curve-score", C2.score, sl, sh, Array.from({length: sh - sl + 1}, (_, i) => sl + i), "detector score");
+    const axis = (vals, step) => { const lo = Math.floor(Math.min(...vals) / step) * step, hi = Math.ceil(Math.max(...vals) / step) * step;
+      return {lo, hi, ticks: Array.from({length: Math.round((hi - lo) / step) + 1}, (_, i) => +(lo + i * step).toFixed(2))}; };
+    const ofs = C2.reach.map(o => o * 4);
+    const ffmt = x => x === 0 ? "onset" : `${x > 0 ? "+" : "−"}${Math.abs(x)}`;
+    for (const [m, step, ylab] of [["change", 0.05, "change from 4 frames earlier"], ["score", 1, "detector score"]]) {
+      const A = C2.aligned[m], all = ["hallucination", "normal moving"].flatMap(k => A[k].filter(Boolean).flatMap(v => [v[1], v[2]]));
+      plot(`curve-${m}`, {xs: ofs, ...axis(all, step), ylab, vline: 0, dots: 3, xlab: "frames from the onset",
+        xticks: ofs.filter(x => x % 16 === 0), xfmt: ffmt,
+        lines: [["normal moving", GREY], ["hallucination", GREEN]].map(([k, c]) => ({name: `${k} boxes`, colour: c, vals: A[k].map(v => v && v[0]), band: A[k].map(v => v && [v[1], v[2]])}))});
+    }
+    const pick = document.getElementById("event-pick"), E = C2.per_event;
+    pick.innerHTML = E.map((e, i) => `<option value="${i}">${e.n ? `#${e.n} ` : ""}${esc(e.name)}</option>`).join("");
+    const frames = Array.from({length: 23}, (_, i) => 4 * (i + 1) - 1.5);  // middle frame of slots 1-23
+    const draw = () => {
+      const e = E[+pick.value], m = e.name.match(/frames (\d+)-(\d+)/), shade = m ? [+m[1], +m[2]] : null;
+      for (const [k, step, ylab] of [["change", 0.05, "change from 4 frames earlier"], ["score", 1, "detector score"]]) {
+        const vals = [...e[k].box.filter(v => v != null), ...e[k].normal.filter(Boolean).flatMap(v => [v[1], v[2]])];
+        plot(`event-${k}`, {xs: frames, ...axis(vals, step), ylab, vline: 4 * e.onset - 1.5, shade, dots: 3, xlab: "frame of the video",
+          xticks: [1, 16, 32, 48, 64, 80, 92], xfmt: x => Number.isInteger(x) ? `${x}` : `frames ${x - 1.5}–${x + 1.5}`,
+          lines: [{name: "its normal boxes (mean)", colour: GREY, vals: e[k].normal.map(v => v && v[0]), band: e[k].normal.map(v => v && [v[1], v[2]])},
+                  {name: "the hallucination box", colour: GREEN, vals: e[k].box}]});
+      }
+    };
+    pick.addEventListener("change", draw);
+    draw();
   }
   const mid = series[0].vals;
   const best = S.blocks.flatMap((r, b) => r.map((x, j) => [x ?? 0, b + 1, O[j]])).sort((a, b) => b[0] - a[0])[0];
@@ -280,7 +308,8 @@ if (D.stream) {
     `<b>When:</b> the middle blocks rise from about ${f2(pre)} long before the onset to ${f2(Math.max(mid[j0], mid[j0 + 1]))} at the onset and the 4 frames after it, then fall back within about 12 frames. The stream shows the hallucination at the moment it happens, not afterwards.`,
     `<b>Where:</b> the middle of the network carries it most: the best single cell is block ${best[1]} at ${fr(best[2])} (${f2(best[0])}); the first and the last blocks are weaker.`,
     `<b>Maybe a little earlier:</b> some middle blocks (8&ndash;10) already rise 4&ndash;8 frames before the labelled onset. This may be an early sign in the stream, or our onset labels being a few frames late.`,
-    S.curves ? `<b>Normal moving objects keep a calm stream:</b> followed through time, the normal moving boxes stay flat in both curves, while the hallucination boxes jump at the onset (detector score ${f2(S.curves.score.hallucination[j0 - 2][0])} &rarr; ${f2(S.curves.score.hallucination[j0][0])}; normal boxes ${f2(S.curves.score["normal moving"][j0][0])}). Even without any training, what the middle blocks write changes more at the onset in hallucination boxes (${f2(S.curves.change.hallucination[j0 + 1][0])} vs ${f2(S.curves.change["normal moving"][j0 + 1][0])}), though this raw difference is small.` : "",
+    S.curves ? (() => { const A = S.curves.aligned, i0 = S.curves.reach.indexOf(0), far = S.curves.reach.indexOf(-4);
+      return `<b>Normal moving objects keep a calm stream:</b> lined up on the onset, the normal moving boxes stay flat from ${-4 * S.curves.reach[0]} frames before to ${4 * S.curves.reach.at(-1)} after, while the hallucination boxes jump at the onset (detector score ${f2(A.score.hallucination[far][0])} 16 frames before &rarr; ${f2(A.score.hallucination[i0][0])}; normal boxes ${f2(A.score["normal moving"][i0][0])}) and settle back afterwards. Even without any training, what the middle blocks write changes more at the onset in hallucination boxes (${f2(A.change.hallucination[i0 + 1][0])} vs ${f2(A.change["normal moving"][i0 + 1][0])}), though this raw difference is small.`; })() : "",
     `<b>One block at one moment is already strong:</b> better than the group model reading 6 blocks together over time (0.80 on average over 4 trainings, 0.78&ndash;0.83). Choosing the right blocks and moment matters more than a bigger model.`,
   ].filter(Boolean).map(x => `<li>${x}</li>`).join("");
 }

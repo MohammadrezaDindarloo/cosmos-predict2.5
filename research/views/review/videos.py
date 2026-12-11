@@ -181,18 +181,29 @@ def stream_table() -> dict | None:
     read = lambda name: list(csv.DictReader((stream_map.OUT / name).open()))  # noqa: E731
     cells = lambda row: [None if row[f"slot {o:+d}"] in ("", "nan") else round(float(row[f"slot {o:+d}"]), 3) for o in stream_map.OFFSETS]  # noqa: E731
     curves = stream_map.OUT / "curves.csv"
-
-    def summary(rows, kind, measure):  # mean and quartiles per slot
-        out = []
-        for o in stream_map.OFFSETS:
-            vals = np.array([float(r[measure]) for r in rows if r["kind"] == kind and int(r["slot"]) == o and r[measure] not in ("", "None")])
-            out.append([round(float(x), 3) for x in (vals.mean(), *np.percentile(vals, [25, 75]))] if len(vals) else None)
-        return out
-
-    curve_rows = read("curves.csv") if curves.exists() else []
-    return {"offsets": stream_map.OFFSETS, "blocks": [cells(r) for r in read("auroc.csv")],
-            "events": [int(read("counts.csv")[0][f"slot {o:+d}"]) for o in stream_map.OFFSETS],
-            "curves": {m: {k: summary(curve_rows, k, m) for k in ["hallucination", "normal moving"]} for m in ["change", "score"]} if curve_rows else None}
+    rows = read("curves.csv") if curves.exists() else []
+    value = lambda r, m: None if r[m] in ("", "None") else float(r[m])  # noqa: E731
+    stats = lambda vals: [round(float(x), 3) for x in (np.mean(vals), *np.percentile(vals, [25, 75]))] if len(vals) else None  # noqa: E731
+    out = {"offsets": stream_map.OFFSETS, "blocks": [cells(r) for r in read("auroc.csv")],
+           "events": [int(read("counts.csv")[0][f"slot {o:+d}"]) for o in stream_map.OFFSETS], "curves": None}
+    if rows:
+        reach = [o for o in sorted({int(r["offset"]) for r in rows})
+                 if sum(r["kind"] == "hallucination" and int(r["offset"]) == o for r in rows) >= 20]  # offsets most events reach
+        aligned = {m: {k: [stats([value(r, m) for r in rows if r["kind"] == k and int(r["offset"]) == o and r["clean"] == "True" and value(r, m) is not None])
+                           for o in reach] for k in ["hallucination", "normal moving"]} for m in ["change", "score"]}
+        numbers = json.loads(NUMBERS.read_text())
+        per_event = []
+        for event in sorted({r["event"] for r in rows}, key=lambda e: next(r["name"] for r in rows if r["event"] == e)):
+            mine = [r for r in rows if r["event"] == event]
+            box = {int(r["slot"]): r for r in mine if r["kind"] == "hallucination"}
+            normal = lambda m, slot: [value(r, m) for r in mine if r["kind"] == "normal moving" and int(r["slot"]) == slot and r["clean"] == "True" and value(r, m) is not None]  # noqa: E731
+            first = box[1]
+            per_event.append({"name": first["name"], "n": numbers.get(first["video"]), "onset": 1 - int(first["offset"]),
+                              **{m: {"box": [value(box[s], m) for s in range(1, 24)],
+                                     "normal": [[round(float(np.mean(v)), 3), round(min(v), 3), round(max(v), 3)] if (v := normal(m, s)) else None for s in range(1, 24)]}
+                                 for m in ["change", "score"]}})
+        out["curves"] = {"reach": reach, "aligned": aligned, "per_event": per_event}
+    return out
 
 
 def page():
