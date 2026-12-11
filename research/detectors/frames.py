@@ -16,8 +16,11 @@ Scenes held out in the 5 folds of detectors/events. Reported on the held-out new
                with a hallucination vs clean videos
 Activations only.
 
-    python -m research.detectors.frames [--seed N]      # GPU; activations read from the recordings
-Output: outputs/research/results/frames/windows_seed<N>.csv, timeline_seed<N>.csv
+--relative: every token's input minus the frame's median at that slot (what stands out within the scene).
+
+    python -m research.detectors.frames [--relative] [--seed N]      # GPU; activations read from the recordings
+Output: outputs/research/results/frames/windows[_relative]_seed<N>.csv, timeline[_relative]_seed<N>.csv,
+        attention[_relative]_seed<N>.pt (per hallucination window: its box and the attention per token, 44 x 80)
 """
 
 import argparse
@@ -61,9 +64,18 @@ def windows(videos: list, positives: list, rng: random.Random) -> list[dict]:
     return out
 
 
+RELATIVE = False  # set by --relative
+
+
+def read(g: dict) -> torch.Tensor:
+    """(3520 tokens, slots, features): bags.writes of the whole frame; with RELATIVE, minus the frame's median."""
+    x = bags.writes(g)
+    return (x.float() - x.float().median(0).values).half() if RELATIVE else x
+
+
 def score(model, g: dict) -> tuple[float, torch.Tensor]:
     """The window's score and its attention summed over slots, per token (44 x 80)."""
-    x = bags.writes(g)
+    x = read(g)
     s, weight = model(x.to(bags.DEVICE), x.shape[1])
     return float(s), weight.view(-1, x.shape[1]).sum(1).view(44, 80).cpu()  # weight: (tokens * slots), token-major
 
@@ -71,7 +83,11 @@ def score(model, g: dict) -> tuple[float, torch.Tensor]:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=0, help="the model's start and the order of training")
+    parser.add_argument("--relative", action="store_true", help="each token's input minus the frame's median at that slot")
     args = parser.parse_args()
+    global RELATIVE
+    RELATIVE = args.relative
+    tag = f"{'_relative' if args.relative else ''}_seed{args.seed}"
     torch.set_num_threads(8)
     OUT.mkdir(parents=True, exist_ok=True)
     videos = []
@@ -82,7 +98,7 @@ def main():
         video.labels, video.run_dir = labels, run_dir
         video.left_out = torch.cat([torch.zeros(1, 44, 80, dtype=torch.bool), near(video)])
         videos.append(video)
-    rows, timeline = [], []
+    rows, timeline, looks = [], [], []
     for k, held_out in enumerate(by_event.folds(videos)):
         rng = random.Random(k)
         train_videos = [v for v in videos if v.stem not in held_out]
@@ -90,7 +106,7 @@ def main():
         train = windows(train_videos, [v for v in train_videos if v.positive.any()], rng)
         test = windows(test_videos, [v for v in test_videos if v.positive.any()], rng)
         for g in train:  # read once (~70 MB a window in memory): every epoch reuses them
-            g["x"] = bags.writes(g)
+            g["x"] = read(g)
         model = bags.train(train, args.seed, len(bags.WRITE_BLOCKS) * 257, lambda g: (g["x"], g["x"].shape[1]))
         for g in train:
             del g["x"]
@@ -102,6 +118,7 @@ def main():
                     peak = int(attention.flatten().argmax())
                     row["points into the box"] = bool(g["box"].flatten()[peak])
                     row["box share of the frame"] = float(g["box"].float().mean())
+                    looks.append({"video": g["video"].name, "event": g["event"], "slot": g["last"], "box": g["box"], "attention": attention.half()})
                 rows.append(row)
             for v in test_videos:  # every moment of every held-out video
                 for anchor in range(1, 24):
@@ -110,8 +127,9 @@ def main():
                                      "clean so far": clean_until(v, min(anchor + bags.AROUND, 23))})
         print(f"fold {k}: {sum(g['label'] for g in train)} hallucination windows for training ({len(train)} in all), "
               f"{sum(g['label'] for g in test)} to test ({len(test)})", flush=True)
-        four.write_csv(rows, OUT / f"windows_seed{args.seed}.csv")
-        four.write_csv(timeline, OUT / f"timeline_seed{args.seed}.csv")
+        four.write_csv(rows, OUT / f"windows{tag}.csv")
+        four.write_csv(timeline, OUT / f"timeline{tag}.csv")
+        torch.save(looks, OUT / f"attention{tag}.pt")
     y = torch.tensor([r["label"] == 1 for r in rows])
     print(f"{int(y.sum())} hallucination windows vs {int((~y).sum())} clean windows (new scenes, held out): "
           f"AUROC {auroc(torch.tensor([r['score'] for r in rows]), y):.3f}", flush=True)

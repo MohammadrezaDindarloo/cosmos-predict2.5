@@ -82,7 +82,8 @@ video{width:100%;max-width:1296px;border-radius:6px;background:#000;display:bloc
 .heat [data-tip]{cursor:default}
 .heat [data-tip]:hover{outline:2px solid var(--ink);outline-offset:-1px}
 .ramp{display:inline-block;width:140px;height:12px;border-radius:2px;vertical-align:-1px;margin:0 6px;background:linear-gradient(90deg,var(--h0),var(--h1))}
-#bags td:nth-child(2),#bags th:nth-child(2){text-align:left}
+#bags td:nth-child(2),#bags th:nth-child(2),#frames td:nth-child(2),#frames th:nth-child(2){text-align:left}
+#bag-roc svg,#bag-beats svg{max-width:440px;display:block}#frame-time svg{max-width:560px;display:block}
 #curve svg{width:100%;height:auto;font:13px Manrope,sans-serif}
 #curve .tip{pointer-events:none}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:minmax(0,1fr);gap:4px}.route::before{left:10px;right:auto;top:12px;bottom:12px;border-top:0;border-left:4px solid var(--ink)}.stop{padding:0 0 8px 40px}}
@@ -109,6 +110,19 @@ video{width:100%;max-width:1296px;border-radius:6px;background:#000;display:bloc
   <h3 style="margin-top:28px">The LSTM detector</h3>
   <p>A small neural network gets <b>all patches of a box</b> and their activation stream through time, and learns by itself which patches matter (an LSTM through time, attention over the patches). It answers one question per box: is a hallucination happening here? Same test as the map: the hallucination's box against normal moving boxes of the same size, unseen scenes, each version trained 4 times.</p>
   <div style="overflow-x:auto"><table id="bags" style="min-width:560px"></table></div>
+  <div class="two" style="margin-top:18px"><div><h3 style="font-size:15px">Hits against false alarms (ROC)</h3><p class="soft" id="roc-note"></p><div id="bag-roc"></div></div>
+  <div><h3 style="font-size:15px">Each hallucination against its own 8 normal boxes</h3><p class="soft" id="beats-note"></p><div id="bag-beats"></div></div></div>
+  <div id="frames-part" hidden>
+  <h3 style="margin-top:30px">On the whole frame (no box given)</h3>
+  <p>Now no box is given: the detector must find a hallucination <b>anywhere in the frame</b> (3,520 patches). Two ways: the same LSTM trained on whole frames, or the box LSTM slid over the frame as a scanner. Hallucination moments: the frame around each onset. Clean moments: the same moments in videos where nothing is wrong anywhere in the frame. New scenes only.</p>
+  <div style="overflow-x:auto"><table id="frames" style="min-width:560px"></table></div>
+  <p class="soft" id="frames-note"></p>
+  <h3 style="font-size:15px;margin-top:18px">Its score through time, lined up on each onset</h3>
+  <p class="soft" id="frame-time-note"></p>
+  <div class="legend"><span><i class="sw" style="background:var(--green)"></i>frames with a hallucination</span><span><i class="sw" style="background:var(--grey)"></i>clean videos, same moments</span></div>
+  <div id="frame-time"></div>
+  <div id="frame-looks"></div>
+  </div>
   <details id="through" hidden style="margin-top:26px"><summary style="cursor:pointer;font-weight:700">More: the stream followed through time</summary>
   <p>The same boxes, followed through the video. No pixels: only the activation stream. <b>Change</b> (no training): how much what blocks 10&ndash;12 write into a patch differs from what they wrote 4 frames earlier (0 = the same; the model's work changes a lot from moment to moment even on still objects, so everything sits near 0.5). <b>Detector score</b>: the block-12 detector, trained only at the onset moment on other scenes, then applied to every moment.</p>
   <h3 style="font-size:16px;margin-top:18px">All events, lined up on their onset</h3>
@@ -150,6 +164,28 @@ const step = D.step;
 document.querySelectorAll(".stepn").forEach(e => e.textContent = step);
 const vids = D.videos;
 const scored = vids.filter(v => v.auc != null);
+const plot = (id, o) => {
+  const W = 520, H = 280, L = 60, R = 16, T = 14, B = 42;
+  const x0 = Math.min(...o.xs), x1 = Math.max(...o.xs);
+  const X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = v => T + (o.hi - Math.min(o.hi, Math.max(o.lo, v))) / (o.hi - o.lo) * (H - T - B);
+  let g = "";
+  if (o.shade) g += `<rect x="${X(Math.max(o.shade[0], x0))}" y="${T}" width="${Math.max(2, X(Math.min(o.shade[1], x1)) - X(Math.max(o.shade[0], x0)))}" height="${H - T - B}" fill="var(--green)" opacity=".12"/>`;
+  for (const v of o.ticks) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end" fill="var(--soft)">${v}</text>`;
+  if (o.vline != null) g += `<line x1="${X(o.vline)}" x2="${X(o.vline)}" y1="${T}" y2="${H - B}" stroke="var(--ink)" stroke-width="1.5"/><text x="${X(o.vline) + 5}" y="${T + 12}" fill="var(--ink)" font-weight="700">${o.vlabel ?? "onset"}</text>`;
+  for (const t of o.xticks) g += `<text x="${X(t)}" y="${H - B + 18}" text-anchor="middle" fill="var(--soft)">${o.xfmt(t)}</text>`;
+  g += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" fill="var(--soft)">${o.xlab}</text>`;
+  g += `<text x="12" y="${(T + H - B) / 2}" text-anchor="middle" fill="var(--soft)" transform="rotate(-90 12 ${(T + H - B) / 2})">${o.ylab}</text>`;
+  for (const line of o.lines) {
+    const pts = line.vals.map((v, j) => v == null ? null : [o.xs[j], v, line.band?.[j], j]).filter(Boolean);
+    const banded = pts.filter(p => p[2]);
+    if (banded.length) g += `<polygon fill="${line.colour}" opacity=".15" points="${[...banded.map(p => `${X(p[0])},${Y(p[2][1])}`), ...banded.slice().reverse().map(p => `${X(p[0])},${Y(p[2][0])}`)].join(" ")}"/>`;
+    g += `<polyline fill="none" stroke="${line.colour}" stroke-width="2" points="${pts.map(p => `${X(p[0])},${Y(p[1])}`).join(" ")}"/>`;
+    for (const [x, v, band] of pts) g += `<circle cx="${X(x)}" cy="${Y(v)}" r="${o.dots}" fill="${line.colour}" stroke="var(--bg)" stroke-width="1.5"/><circle cx="${X(x)}" cy="${Y(v)}" r="10" fill="transparent"><title>${esc(line.name)}, ${o.xfmt(x)}: ${v.toFixed(2)}${band ? ` (${band[0].toFixed(2)}–${band[1].toFixed(2)})` : ""}</title></circle>`;
+  }
+  document.getElementById(id).innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria ?? o.ylab + " over time")}">${g}</svg>`;
+};
+const axis = (vals, step) => { const lo = Math.floor(Math.min(...vals) / step) * step, hi = Math.ceil(Math.max(...vals) / step) * step;
+  return {lo, hi, ticks: Array.from({length: Math.round((hi - lo) / step) + 1}, (_, i) => +(lo + i * step).toFixed(2))}; };
 if (D.stream) {
   const S = D.stream, O = S.offsets;
   document.getElementById("stream").hidden = false;
@@ -191,28 +227,6 @@ if (D.stream) {
   if (S.curves) {
     document.getElementById("through").hidden = false;
     const C2 = S.curves, GREEN = "var(--green)", GREY = "var(--grey)";
-    const plot = (id, o) => {
-      const W = 520, H = 280, L = 60, R = 16, T = 14, B = 42;
-      const x0 = Math.min(...o.xs), x1 = Math.max(...o.xs);
-      const X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = v => T + (o.hi - Math.min(o.hi, Math.max(o.lo, v))) / (o.hi - o.lo) * (H - T - B);
-      let g = "";
-      if (o.shade) g += `<rect x="${X(Math.max(o.shade[0], x0))}" y="${T}" width="${Math.max(2, X(Math.min(o.shade[1], x1)) - X(Math.max(o.shade[0], x0)))}" height="${H - T - B}" fill="var(--green)" opacity=".12"/>`;
-      for (const v of o.ticks) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end" fill="var(--soft)">${v}</text>`;
-      if (o.vline != null) g += `<line x1="${X(o.vline)}" x2="${X(o.vline)}" y1="${T}" y2="${H - B}" stroke="var(--ink)" stroke-width="1.5"/><text x="${X(o.vline) + 5}" y="${T + 12}" fill="var(--ink)" font-weight="700">onset</text>`;
-      for (const t of o.xticks) g += `<text x="${X(t)}" y="${H - B + 18}" text-anchor="middle" fill="var(--soft)">${o.xfmt(t)}</text>`;
-      g += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" fill="var(--soft)">${o.xlab}</text>`;
-      g += `<text x="12" y="${(T + H - B) / 2}" text-anchor="middle" fill="var(--soft)" transform="rotate(-90 12 ${(T + H - B) / 2})">${o.ylab}</text>`;
-      for (const line of o.lines) {
-        const pts = line.vals.map((v, j) => v == null ? null : [o.xs[j], v, line.band?.[j], j]).filter(Boolean);
-        const banded = pts.filter(p => p[2]);
-        if (banded.length) g += `<polygon fill="${line.colour}" opacity=".15" points="${[...banded.map(p => `${X(p[0])},${Y(p[2][1])}`), ...banded.slice().reverse().map(p => `${X(p[0])},${Y(p[2][0])}`)].join(" ")}"/>`;
-        g += `<polyline fill="none" stroke="${line.colour}" stroke-width="2" points="${pts.map(p => `${X(p[0])},${Y(p[1])}`).join(" ")}"/>`;
-        for (const [x, v, band] of pts) g += `<circle cx="${X(x)}" cy="${Y(v)}" r="${o.dots}" fill="${line.colour}" stroke="var(--bg)" stroke-width="1.5"/><circle cx="${X(x)}" cy="${Y(v)}" r="10" fill="transparent"><title>${esc(line.name)}, ${o.xfmt(x)}: ${v.toFixed(2)}${band ? ` (${band[0].toFixed(2)}–${band[1].toFixed(2)})` : ""}</title></circle>`;
-      }
-      document.getElementById(id).innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.ylab)} over time, hallucination box against normal moving boxes">${g}</svg>`;
-    };
-    const axis = (vals, step) => { const lo = Math.floor(Math.min(...vals) / step) * step, hi = Math.ceil(Math.max(...vals) / step) * step;
-      return {lo, hi, ticks: Array.from({length: Math.round((hi - lo) / step) + 1}, (_, i) => +(lo + i * step).toFixed(2))}; };
     const ofs = C2.reach.map(o => o * 4);
     const ffmt = x => x === 0 ? "onset" : `${x > 0 ? "+" : "−"}${Math.abs(x)}`;
     for (const [m, step, ylab] of [["change", 0.05, "change from 4 frames earlier"], ["score", 1, "detector score"]]) {
@@ -243,7 +257,7 @@ if (D.stream) {
   document.getElementById("stream-findings").innerHTML = [
     `<b>When:</b> the middle blocks rise from about ${f2(pre)} before the onset to ${f2(Math.max(mid[j0], mid[j0 + 1]))} at the onset and the 4 frames after, then fall back within about 12 frames: the stream shows the hallucination as it happens.`,
     `<b>Where:</b> the middle blocks carry it most (best: block ${best[1]} at ${fr(best[2])}, ${f2(best[0])}); the first and last blocks are weaker.`,
-    `<b>Maybe earlier:</b> blocks 8&ndash;10 already rise 4&ndash;8 frames before the labelled onset (an early sign, or labels a few frames late).`,
+    `<b>Maybe earlier:</b> a small rise starts about 4 frames before the labelled onset (an early sign, or labels a frame or two late).`,
   ].filter(Boolean).map(x => `<li>${x}</li>`).join("");
   const allPre = mean(S.blocks.flatMap(r => r.slice(0, j0 - 1)).filter(x => x != null));
   document.getElementById("stream-note").innerHTML = `Normal boxes are the same size and at the same moments as the hallucination boxes. Long before the onset the cells average ${f2(allPre)} (0.5 = nothing to see), so the signal is the <b>rise</b> at the onset. About ${S.events[j0]} events per cell (&plusmn;0.04); the best of 270 cells is somewhat lucky.`;
@@ -254,12 +268,66 @@ if (D.bags) {
   document.getElementById("bags").innerHTML = `<thead><tr><th>Detector</th><th>Reads</th><th>AUROC: mean (each training)</th></tr></thead><tbody>` +
     D.bags.map(r => `<tr class="${r.best ? "best" : ""}"><td>${esc(r.name)}</td><td>${esc(r.reads)}</td><td>${auc(r)}</td></tr>`).join("") + "</tbody>";
 }
+const PAL = ["#2f6fd6", "#e07b28", "#8e5bd0", "var(--grey)"];
+if (D.bag_details && D.bag_details.roc.length) {
+  const R0 = D.bag_details.roc, W = 440, H = 380, L = 72, R = 26, T = 12, B = 44;
+  const X = x => L + x * (W - L - R), Y = y => T + (1 - y) * (H - T - B);
+  let g = "";
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end" fill="var(--soft)">${Math.round(v * 100)}%</text><text x="${X(v)}" y="${H - B + 18}" text-anchor="middle" fill="var(--soft)">${Math.round(v * 100)}%</text>`;
+  g += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="var(--soft)" stroke-dasharray="4 4"/><text x="${X(0.62)}" y="${Y(0.55)}" fill="var(--soft)">coin flip</text>`;
+  g += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" fill="var(--soft)">normal boxes wrongly flagged</text>`;
+  g += `<text x="12" y="${(T + H - B) / 2}" text-anchor="middle" fill="var(--soft)" transform="rotate(-90 12 ${(T + H - B) / 2})">hallucinations caught</text>`;
+  R0.slice().reverse().forEach((r, k) => { const i = R0.length - 1 - k;
+    g += `<polyline fill="none" stroke="${PAL[i]}" stroke-width="${i ? 2 : 3}" ${r.name.startsWith("No LSTM") ? 'stroke-dasharray="5 4"' : ""} points="${r.points.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ")}"><title>${esc(r.name)}: AUROC ${f2(r.auc)}</title></polyline>`; });
+  document.getElementById("bag-roc").innerHTML = `<div class="legend" style="flex-direction:column;align-items:flex-start;gap:4px">${R0.map((r, i) => `<span><i class="sw" style="background:${PAL[i]}"></i>${esc(r.name)} (${f2(r.auc)})</span>`).join("")}</div>` +
+    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ROC curves of the group detectors">${g}</svg>`;
+  document.getElementById("roc-note").innerHTML = `Each training's scores averaged (so the AUROC in brackets is a little higher than the table's mean). Higher and further left is better; the dashed diagonal is guessing.`;
+  const Bt = D.bag_details.beats;
+  if (Bt) {
+    const c = Bt.counts, n = c.reduce((a, b) => a + b, 0), top = Math.max(...c), W2 = 420, H2 = 300, L2 = 40, B2 = 44, T2 = 22;
+    const bw = (W2 - L2 - 10) / c.length;
+    let h = "";
+    c.forEach((k, i) => { const bh = k / top * (H2 - T2 - B2), x = L2 + i * bw + 3, y = H2 - B2 - bh;
+      h += `<rect x="${x}" y="${y}" width="${bw - 6}" height="${Math.max(bh, 1)}" rx="3" fill="${i === c.length - 1 ? "#2f6fd6" : "var(--grey)"}"><title>${k} events out-score ${i} of their 8 normal boxes</title></rect>` +
+        `<text x="${x + (bw - 6) / 2}" y="${y - 5}" text-anchor="middle" fill="var(--ink)">${k}</text><text x="${x + (bw - 6) / 2}" y="${H2 - B2 + 18}" text-anchor="middle" fill="var(--soft)">${i}</text>`; });
+    h += `<text x="${(L2 + W2) / 2}" y="${H2 - 6}" text-anchor="middle" fill="var(--soft)">normal boxes it out-scores (of 8)</text><text x="12" y="${(T2 + H2 - B2) / 2}" text-anchor="middle" fill="var(--soft)" transform="rotate(-90 12 ${(T2 + H2 - B2) / 2})">events</text>`;
+    document.getElementById("bag-beats").innerHTML = `<svg viewBox="0 0 ${W2} ${H2}" role="img" aria-label="How many of its 8 normal boxes each hallucination out-scores">${h}</svg>`;
+    document.getElementById("beats-note").innerHTML = `${esc(Bt.name)}. Every hallucination is compared with the 8 normal moving boxes of the same size <b>at the same moment</b>: <b>${c[c.length - 1]} of ${n}</b> (${Math.round(100 * c[c.length - 1] / n)}%) score above all 8; ${c.slice(0, 4).reduce((a, b) => a + b, 0)} score above fewer than half.`;
+  }
+}
+if (D.frames) {
+  const F = D.frames, done = F.versions.filter(v => v.runs.length);
+  document.getElementById("frames-part").hidden = false;
+  const m = (v, k) => mean(v.runs.map(r => r[k]));
+  const cell = (v, k, pc) => v.runs.length ? `<b>${pc ? Math.round(100 * m(v, k)) + "%" : f2(m(v, k))}</b>` + (v.runs.length > 1 ? ` <span class="soft">(${v.runs.map(r => pc ? Math.round(100 * r[k]) + "%" : f2(r[k])).join(", ")})</span>` : "") : "running…";
+  document.getElementById("frames").innerHTML = `<thead><tr><th>Detector</th><th>Reads</th><th>Moments: hallucination vs clean (AUROC)</th><th>Points into the box</th><th>Videos: hallucinated vs clean (AUROC)</th></tr></thead><tbody>` +
+    F.versions.map(v => `<tr class="${v.name === F.best && done.length > 1 ? "best" : ""}"><td>${esc(v.name)}</td><td>${esc(v.reads)}</td><td>${cell(v, "moments")}</td><td>${v.runs.length ? cell(v, "pointing", true) + ` <span class="soft">chance ${Math.round(100 * m(v, "chance"))}%</span>` : "running…"}</td><td>${cell(v, "videos")}</td></tr>`).join("") + "</tbody>";
+  document.getElementById("frames-note").innerHTML = `<b>Points into the box:</b> the patch it attends to most (scanner: the centre of its most suspicious box) lies inside the labelled box (chance = the box's share of the frame). <b>Videos:</b> every moment of every new video scored; a video counts by its highest moment. Each training in brackets.` +
+    F.versions.filter(v => v.runs.length === 1).map(v => ` <b>${esc(v.name)}</b> was trained once: clearly worse than the plain version (whose 4 trainings agree within 0.02), so not repeated.`).join("");
+  const ofs = F.offsets, all = ["box", "clean"].flatMap(k => F.aligned[k].filter(Boolean).flatMap(v => [v[1], v[2]]));
+  plot("frame-time", {xs: ofs, ...axis(all, 0.5), ylab: "score", vline: 0, dots: 3, xlab: "frames from the onset",
+    xticks: ofs.filter(x => x % 8 === 0), xfmt: x => x === 0 ? "onset" : `${x > 0 ? "+" : "−"}${Math.abs(x)}`, aria: "Whole-frame score around the onset against clean videos",
+    lines: [{name: "clean videos", colour: "var(--grey)", vals: F.aligned.clean.map(v => v && v[0]), band: F.aligned.clean.map(v => v && [v[1], v[2]])},
+            {name: "frames with a hallucination", colour: "var(--green)", vals: F.aligned.box.map(v => v && v[0]), band: F.aligned.box.map(v => v && [v[1], v[2]])}]});
+  if (F.looks) {
+    const L0 = F.looks, k = L0.examples.filter(e => e.inside).length, N = L0.examples.length;
+    document.getElementById("frame-looks").innerHTML = `<h3 style="font-size:15px;margin-top:22px">Where it looks: ${esc(L0.detector)}</h3>` +
+      `<p class="soft">${N} hallucinations picked at random (not chosen to look good) from new scenes, at their onset. Green: the labelled box (never given to the detector). ` +
+      (L0.scanner ? `Colour: how suspicious the best box over each patch is (bright = most suspicious in this frame); white: its most suspicious box, the place it would report. Its centre is inside the label in ${k} of ${N}.</p>`
+                  : `Colour: the detector's attention (bright = where it looks). Its brightest patch is inside the label in ${k} of ${N}.</p>`) +
+      `<img src="${esc(L0.file)}" alt="Where the detector looks at ${N} hallucinations" style="width:100%;max-width:1220px;border-radius:6px">`;
+  }
+  document.getElementById("frame-time-note").innerHTML = `${esc(F.best)}, ${F.events} events. The score of the whole frame, moved along the video, lined up on each event's onset; clean videos scored at the same moments of their own videos. Lines are means, bands hold the middle half. Scores are standardised per training on the clean videos (0 = a typical clean moment, 1 = their usual spread).`;
+}
 if (D.stream) {
   const S = D.stream, O = S.offsets, j0 = O.indexOf(0);
   const best = S.blocks.flatMap((r, b) => r.map((x, j) => [x ?? 0, b + 1, O[j]])).sort((a, b) => b[0] - a[0])[0];
   const lstmBest = D.bags ? Math.max(...D.bags.filter(r => r.runs.length && r.lstm).map(r => mean(r.runs))) : null;
   document.getElementById("answer").innerHTML = `Yes, at the moment it happens. One block alone (block ${best[1]}) tells a hallucination's box from a normal moving box at the onset with AUROC ${f2(best[0])}, on scenes it never saw; the middle blocks carry it most. ` +
-    (lstmBest ? `An LSTM that reads a whole box through time scores ${f2(lstmBest)}.` : "");
+    (lstmBest ? `An LSTM that reads a whole box through time scores ${f2(lstmBest)}. ` : "") +
+    (() => { const v = D.frames && D.frames.versions.find(v => v.name === D.frames.best); if (!v) return "";
+      const m = k => mean(v.runs.map(r => r[k]));
+      return `With no box given, searching the whole frame is harder: AUROC ${f2(m("moments"))}, and it points into the right place ${Math.round(100 * m("pointing"))}% of the time (chance ${Math.round(100 * m("chance"))}%).`; })();
 }
 const verdict = x => x >= 0.85 ? "Detector works well here." : x >= 0.7 ? "Detector works partly here." : "Detector mostly fails here.";
 const n = t => scored.filter(v => verdict(v.auc) === t).length;

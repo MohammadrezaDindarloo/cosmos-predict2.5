@@ -29,7 +29,14 @@ research/
 │   ├── shortcut.py        audit: do pixel cues (motion, place, time) explain the detector?
 │   ├── relative.py        now / past / input frame / neighbours / motion features, leave-one-scene-out
 │   ├── lstm.py            causal LSTM over time vs the simple detectors, 5 scene-group folds
-│   └── checks.py          block sets, denoising steps, same-scene seeds, classifier numbers
+│   ├── checks.py          block sets, denoising steps, same-scene seeds, classifier numbers
+│   ├── videos.py          every labelled video with a token dataset (the set all analyses below use)
+│   ├── events.py          per event and per video; the 5 scene-group folds (events.folds) used everywhere
+│   ├── boxes.py           per-token detector judged on boxes: an event's box vs the same box elsewhere
+│   ├── stream_map.py      block x time map: what each block writes, one detector per block and moment
+│   ├── stream_curves.py   the stream followed through the whole video, event boxes vs normal moving boxes
+│   ├── bags.py            group LSTM on a box (all its tokens through time) vs normal boxes, same size and moment
+│   └── frames.py          the same group LSTM on whole frames: anywhere in the frame? where? over whole videos
 ├── views/                 figures and pages for people
 │   ├── review/            review page: every labelled video with its label box and detector map
 │   ├── stream_figure.py   activation change over blocks x time at a hallucination (3D figure)
@@ -85,48 +92,57 @@ python -m research.data.scan               # generate videos to screen (video on
 python -m research.data.scan_sheets        # contact sheets; label by eye in data/labels/scan.json
 python -m research.data.scan_record        # record the labelled ones (~13 min each)
 python -m research.detectors.scan          # builds missing token datasets, then the detector on new scenes
-python -m research.detectors.checks        # best detector so far: all 28 blocks + motion, step 20
-python -m research.views.review.videos     # review page of every labelled video
+python -m research.detectors.stream_map    # block x time map (activations only)
+python -m research.detectors.stream_curves # the stream through whole videos
+python -m research.detectors.bags --input writes [--after 0] [--seed N]   # group LSTM on boxes (GPU)
+python -m research.detectors.frames [--relative] [--seed N]               # group LSTM on whole frames (GPU)
+python -m research.views.review.videos     # review page: map, LSTM results, every labelled video
 ```
 Every analysis runs on CPU (`CUDA_VISIBLE_DEVICES=`, 8 threads) unless the GPU is free.
 
-## Results so far (new scenes, hallucinated vs normal moving-object tokens)
+## Results so far (activations only, new scenes)
 
-Trained and tested on the videos the user checked on the review page (numbers 1-130, `detectors/videos.py`
-REVIEWED) plus the 8 first scenes: 128 videos, 72 with a hallucination, 66 new scenes tested. Hallucinated
-tokens = each event's box from 1 frame before its first frame to 3 after (`data/labels.py` onset; the rest of the
-event is left out). 2026-12-11; in brackets the same run with every labelled frame of an event hallucinated.
+2026-12-11. Only the activation stream is used (no pixel or motion cues). Videos the user checked on the review
+page (1-130, `detectors/videos.py` REVIEWED) plus the 8 first scenes; scenes split into 5 folds
+(`events.folds`), every number on scenes the detector never saw, pooled over the folds. A hallucination = its
+**onset**: the labelled box from 1 frame before its first frame to 3 after (`data/labels.py`); the rest of the
+event is left out. Normal = **moving** objects only (no background), at the **same moments** as the
+hallucinations (so the place in the video tells nothing). 95 events in new scenes. Page: `views/review`.
 
-Per event, fair for the box size (`detectors/boxes.py`, blocks 4-24 + motion, 95 events in new scenes): each
-event's onset box against the very same box (same size and place) at quiet moments of its video and in the clean
-videos of its fold (1403 control boxes). "Found" = any red token in the box grows with the box's size, so the
-events' boxes (median 816 tokens) must not be compared with normal objects (median 2 tokens): at the same size
-58% of normal objects get a red token (`detectors/events.py`).
+**Where and when (`stream_map`).** One detector per block and moment, on what the block writes into the stream
+(h(n) - h(n-1)), hallucination box vs normal moving boxes of the same size: best block 12 at the onset, AUROC
+0.84 (0.845; block 10: 0.84). The middle blocks (9-13) carry it most; long before the onset the cells sit near 0.61,
+so the signal is the rise at the onset; it fades within about 12 frames.
 
-| Box summary | AUROC event box vs same box elsewhere |
+**On a box (`bags`, group LSTM: every token of the box through time, attention over the tokens).** Event box vs
+8 normal moving boxes of the same size at the same moment; 4 trainings each:
+
+| Detector | AUROC (each training) |
 |---|---|
-| peak (reddest token) | 0.79 |
-| share of the box red | 0.81 |
-| mean rank in the box | 0.80 |
+| LSTM, what blocks 6-20 write, 8 frames before to 8 after the onset | **0.85** (0.84, 0.86, 0.86, 0.85) |
+| the same, live: only up to the onset | 0.82 (0.83, 0.79, 0.81, 0.84) |
+| LSTM, the stream at 6 blocks (4-24), up to the onset | 0.81 (0.78, 0.82, 0.80, 0.82) |
+| no LSTM: per-token linear detector, a box = its top 10% tokens | 0.73 |
 
-At the review page's cut-off (0.99) 88% of the event boxes get a red token, and so do 51% of the same boxes
-where nothing happens; the event box is redder than all of its controls for 38% of the events.
+74% of the events score above all 8 of their normal boxes; the normal boxes from elsewhere in hallucinated
+videos are told apart as well as those from clean videos (0.89 vs 0.86): the detector reads the place, not the
+video.
 
-Per token (AUROC; checks and lstm: 5 scene-group folds; relative and shortcut: one scene held out):
+**On the whole frame, no box given (`frames`, `scanner`).** Hallucination moments (the frame around each onset)
+vs the same moments in videos where nothing is wrong in the frame; 4 trainings each:
 
-| Detector | AUROC | false alarms at 80% caught |
-|---|---|---|
-| pixel motion only (3 cues) | 0.68 (0.72) | 44% |
-| pixel cues: motion, brightness, texture, place, time (shortcut) | 0.77 (0.79) | |
-| direction, blocks 4-24, step 20 | 0.79 (0.78) | 37% |
-| direction, all 28 blocks, step 20 + motion | 0.83 (0.82) | 30% |
-| causal LSTM over time + motion | 0.82 (0.82) | 31% |
-| now + past + input frame + neighbours + motion (relative) | **0.84** (0.83) | |
+| Detector | moments AUROC | points into the box (chance 19%) | videos AUROC (highest moment) |
+|---|---|---|---|
+| the LSTM trained on whole frames | 0.69 | 44% | 0.63 |
+| the same, each token minus the frame's median (1 training; clearly worse, not repeated) | 0.57 | 17% | 0.55 |
+| the box LSTM as a scanner (301 boxes of 5 sizes, the most suspicious box) | **0.74** | **66%** | 0.62 |
 
-Counting only the onset weakens the pixel cues and strengthens the activations. Same scene, other seeds
-(balls: hallucinated places vs the same places in clean seeds): blocks 4-24 0.90 (0.86), motion 0.81 (0.74).
-Step 1 (video still noise): 0.65; step 15 as good as step 20; step 35 0.78; deep blocks 20-27 alone 0.74.
-Per video (hallucinated vs clean videos, share of red tokens): AUROC 0.68.
+The frame score rises at the onset and falls back (page: score through time). Whole videos stay hard: a clean
+video gets 23 moments x 301 boxes of chances to look suspicious. Several of the strongest alarms in "clean"
+videos look wrong by eye (#129, #77, #82, #57, #119): to be checked by the user.
+
+Per token (each token alone, pooled AUROC): all 28 blocks 0.78, blocks 4-24 0.77, per-token LSTM 0.76. Older
+per-token tables with pixel cues are in git history (before commit aeffc05).
 
 ## Early experiments (`archive/`)
 

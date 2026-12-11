@@ -224,6 +224,160 @@ def group_models() -> list[dict]:
     return [{**r, "best": r is best} for r in rows]
 
 
+def roc(scores, labels, points: int = 60) -> list[list[float]]:
+    """[false-alarm rate, hit rate] along the threshold, thinned to about `points` points."""
+    order = np.argsort(-np.asarray(scores))
+    y = np.asarray(labels, bool)[order]
+    hit, alarm = np.cumsum(y) / y.sum(), np.cumsum(~y) / (~y).sum()
+    keep = np.unique(np.linspace(0, len(y) - 1, points).round().astype(int))
+    return [[0.0, 0.0]] + [[round(float(alarm[i]), 3), round(float(hit[i]), 3)] for i in keep]
+
+
+def group_details(models: list[dict]) -> dict:
+    """For the group detectors: ROC of the score averaged over the finished trainings, and for the best one how
+    many of its 8 normal boxes (same size, same moment) each event's box out-scores."""
+    files = {"LSTM, what middle blocks write": "groups_writes_seed*.csv", "LSTM, what middle blocks write, live": "groups_writes_after0_seed*.csv",
+             "LSTM, the stream": "groups_seed*.csv", "No LSTM: each patch alone": "groups_seed0.csv"}
+    out = {"roc": [], "beats": None}
+    for m in models:
+        if not m["runs"]:
+            continue
+        column = "lstm + attention" if m["lstm"] else "linear, top 10%"
+        runs = [list(csv.DictReader(p.open())) for p in sorted(bags.OUT.glob(files[m["name"]]))][: len(m["runs"])]
+        score = np.mean([[float(r[column]) for r in run] for run in runs], 0)
+        label = [r["label"] == "1" for r in runs[0]]
+        out["roc"].append({"name": m["name"], "auc": round(auroc(torch.tensor(score), torch.tensor(label)), 3), "points": roc(score, label)})
+        if m["best"]:
+            starts = [i for i, y in enumerate(label) if y] + [len(label)]
+            beaten = [int((score[a] > score[a + 1 : b]).sum()) for a, b in zip(starts, starts[1:])]
+            out["beats"] = {"name": m["name"], "counts": [beaten.count(k) for k in range(bags.NEGATIVES + 1)]}
+    return out
+
+
+def frame_model() -> dict | None:
+    """The full-frame detector (detectors/frames), every finished training: AUROC of hallucination moments vs
+    clean moments, pointing, AUROC of videos by their highest moment; and for the best version the score around
+    each event's onset (mean over trainings) against every clean video at the same moments (standardised per
+    training and fold on the clean videos: 0 = a typical clean moment, 1 = their spread)."""
+    from research.detectors import frames
+
+    events = int(next(csv.DictReader((stream_map.OUT / "counts.csv").open()))["slot +0"])
+    versions = []
+    for name, tag, reads in [("Whole frame", "", "what blocks 6–20 write, every patch of the frame, 8 frames before to 8 after"),
+                             ("Whole frame, relative", "_relative", "the same, each patch minus the frame's median (what stands out in the scene)"),
+                             ("Box LSTM as a scanner", "_scanner", "the box LSTM (trained on boxes) slid over the frame, 301 boxes of 5 sizes; score = the most suspicious box")]:
+        runs = []
+        for path in sorted(frames.OUT.glob(f"windows{tag}_seed*.csv")):
+            rows = list(csv.DictReader(path.open()))
+            line = frames.OUT / path.name.replace("windows", "timeline")
+            if sum(r["label"] == "1" for r in rows) < events or not line.exists():
+                continue
+            timeline = list(csv.DictReader(line.open()))
+            if {r["fold"] for r in timeline} != {r["fold"] for r in rows}:
+                continue
+            y = torch.tensor([r["label"] == "1" for r in rows])
+            hits = [r for r in rows if r["label"] == "1"]
+            peak = {}
+            for r in timeline:
+                peak[r["video"]] = max(peak.get(r["video"], -1e9), float(r["score"]))
+            bad = {r["video"]: r["hallucinated"] == "True" for r in timeline}
+            runs.append({"moments": round(auroc(torch.tensor([float(r["score"]) for r in rows]), y), 3),
+                         "pointing": round(np.mean([r["points into the box"] == "True" for r in hits]), 3),
+                         "chance": round(np.mean([float(r["box share of the frame"]) for r in hits]), 3),
+                         "videos": round(auroc(torch.tensor(list(peak.values())), torch.tensor([bad[v] for v in peak])), 3),
+                         "rows": rows, "timeline": timeline})
+        versions.append({"name": name, "reads": reads, "runs": runs})
+    done = [v for v in versions if v["runs"]]
+    if not done:
+        return None
+    best = max(done, key=lambda v: np.mean([r["moments"] for r in v["runs"]]))
+    offsets = list(range(-8, 9))
+    per_event = {}  # (video, slot) -> {"box": [...], "clean": [...]} summed over trainings
+    for run in best["runs"]:
+        z, clean = {}, {}
+        for k in {r["fold"] for r in run["timeline"]}:
+            ref = [float(r["score"]) for r in run["timeline"] if r["fold"] == k and r["hallucinated"] == "False"]
+            mu, sd = np.mean(ref), np.std(ref) + 1e-6
+            for r in run["timeline"]:
+                if r["fold"] == k:
+                    z[r["video"], int(r["slot"])] = (float(r["score"]) - mu) / sd
+                    if r["hallucinated"] == "False":
+                        clean.setdefault((k, int(r["slot"])), []).append(z[r["video"], int(r["slot"])])
+        for r in run["rows"]:
+            if r["label"] != "1":
+                continue
+            o = int(r["slot"])
+            e = per_event.setdefault((r["video"], o), {"box": [[] for _ in offsets], "clean": [[] for _ in offsets]})
+            for j, d in enumerate(offsets):
+                if (r["video"], o + d) in z:
+                    e["box"][j].append(z[r["video"], o + d])
+                    e["clean"][j].extend(clean[r["fold"], o + d])  # every clean video at that moment
+    stats = lambda xs: [round(float(np.mean(xs)), 2), round(float(np.percentile(xs, 25)), 2), round(float(np.percentile(xs, 75)), 2)] if len(xs) >= 20 else None  # noqa: E731
+    aligned = {"box": [stats([np.mean(e["box"][j]) for e in per_event.values() if e["box"][j]]) for j in range(len(offsets))],
+               "clean": [stats([x for e in per_event.values() for x in e["clean"][j]]) for j in range(len(offsets))]}
+    for v in versions:
+        v["runs"] = [{k: r[k] for k in ["moments", "pointing", "chance", "videos"]} for r in v["runs"]]
+    return {"versions": versions, "best": best["name"], "offsets": [4 * d for d in offsets], "aligned": aligned, "events": len(per_event)}
+
+
+def frame_looks(best: str, examples: int = 6) -> dict | None:
+    """frame_looks.png: where the best whole-frame detector looks, for `examples` hallucinations picked at random
+    (seed 0), on the video frame in the middle of the onset slot, with the labelled box in green. The scanner: every
+    patch coloured by the best box over it (scaled from the frame's lowest to highest box) and its most suspicious
+    box in white; the full-frame LSTM: its attention (summed over slots, scaled to its peak). From the middle (by
+    seed) of the trainings that saved them."""
+    import random
+
+    from matplotlib import colormaps
+
+    from research.detectors import frames, scanner
+
+    scan = "scanner" in best
+    pattern = "looks_scanner_seed*.pt" if scan else f"attention{'_relative' if best.endswith('relative') else ''}_seed*.pt"
+    found = sorted(frames.OUT.glob(pattern))
+    if not found:
+        return None
+    looks = torch.load(found[len(found) // 2])
+    masks, where = scanner.boxes()
+    run_dirs = {v.name: run_dir for v, _, run_dir, *_ in sources()}
+    numbers = json.loads(NUMBERS.read_text())
+    picked = random.Random(0).sample(looks, min(examples, len(looks)))
+    width, height, columns, caption = 400, 220, 3, 34
+    sx, sy = width / GRID_W, height / GRID_H
+    sheet = Image.new("RGB", (columns * width + (columns - 1) * 10, ((len(picked) + columns - 1) // columns) * (height + caption + 10)), "white")
+    draw, font, heat, out = ImageDraw.Draw(sheet), ImageFont.load_default(14), colormaps["inferno"], []
+    rect = lambda x, y, r0, r1, c0, c1, colour: draw.rectangle([x + c0 * sx, y + caption + r0 * sy, x + c1 * sx, y + caption + r1 * sy], outline=colour, width=3)  # noqa: E731
+    for i, look in enumerate(picked):
+        frame = iio.imread(run_dirs[look["video"]] / "video.mp4", index=4 * look["slot"] - 1)
+        grey = np.asarray(Image.fromarray(frame).convert("L").resize((width, height)), float)[..., None] / 255
+        if scan:
+            s = look["scores"].float()
+            s = (s - s.min()) / (s.max() - s.min()).clamp_min(1e-9)
+            a = torch.where(masks, s[:, None], torch.tensor(0.0)).max(0).values.view(GRID_H, GRID_W).numpy()
+            r, c, h, w = where[int(look["scores"].float().argmax())]
+            inside = bool(look["box"][r + h // 2, c + w // 2])
+        else:
+            a = look["attention"].float().numpy()
+            a = a / max(a.max(), 1e-9)
+            inside = bool(look["box"].flatten()[int(look["attention"].float().flatten().argmax())])
+        a = np.asarray(Image.fromarray(a.astype(np.float32)).resize((width, height), Image.BILINEAR))
+        tile = (0.45 * grey + 0.55 * heat(a)[..., :3]) * 255
+        x, y = (i % columns) * (width + 10), (i // columns) * (height + caption + 10)
+        sheet.paste(Image.fromarray(tile.clip(0, 255).astype(np.uint8)), (x, y + caption))
+        rows, cols = look["box"].any(1).nonzero().squeeze(1), look["box"].any(0).nonzero().squeeze(1)
+        rect(x, y, int(rows[0]), int(rows[-1]) + 1, int(cols[0]), int(cols[-1]) + 1, (0, 200, 120))
+        if scan:
+            rect(x, y, r, r + h, c, c + w, (255, 255, 255))
+        n = next((k for name, k in numbers.items() if name == look["video"]), None)
+        what = "its most suspicious box centred" if scan else "brightest patch"
+        draw.text((x, y + 2), f"{'#' + str(n) + ' ' if n else ''}{look['video']}"[:50], fill=(16, 20, 24), font=font)
+        draw.text((x, y + 18), f"frames {4 * look['slot'] - 3}-{4 * look['slot']}: {what} {'inside' if inside else 'outside'} the label",
+                  fill=(0, 140, 80) if inside else (200, 40, 40), font=font)
+        out.append({"video": look["video"], "n": n, "inside": inside})
+    sheet.save(OUT / "frame_looks.png")
+    return {"file": "frame_looks.png", "examples": out, "detector": best, "scanner": scan}
+
+
 def page():
     """index.html from page.html: the block x time map and the stream curves (stream_table), the group detectors
     (group_models) and the per-video results (<name>.json)."""
@@ -232,7 +386,11 @@ def page():
         "videos": numbered([json.loads(p.read_text()) for p in OUT.glob("*.json")]),
         "stream": stream_table(),
         "bags": group_models(),
+        "frames": frame_model(),
     }
+    data["bag_details"] = group_details(data["bags"])
+    if data["frames"]:
+        data["frames"]["looks"] = frame_looks(data["frames"]["best"])
     for v in data["videos"]:  # each video as a script: the artifact frame lets scripts load, not fetch() or range requests
         mp4, js = OUT / v["file"], OUT / "js" / f'{v["file"]}.js'
         if not js.exists() or js.stat().st_mtime < mp4.stat().st_mtime:
