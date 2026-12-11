@@ -10,14 +10,10 @@ and slot, by the mean and the max over its tokens of the write's direction (writ
 (|write| / |h|). One logistic regression per cell (block, slot), the 5 folds of detectors/events: AUROC of event
 groups vs normal groups from new scenes, held out, pooled over the folds. Activations only.
 
-With --pixels, the same map from the 3 pixel-motion cues of the final video instead (one row): does the
-activations' rise at the onset only mirror a visible change?
-
-    python -m research.detectors.stream_map [--pixels]      # GPU if free
-Output: outputs/research/results/stream_map/auroc.csv (block x slot), counts.csv; pixels.csv with --pixels
+    python -m research.detectors.stream_map      # GPU if free
+Output: outputs/research/results/stream_map/auroc.csv (block x slot), counts.csv
 """
 
-import argparse
 import random
 
 import torch
@@ -56,23 +52,8 @@ def describe(g: dict, cache: dict) -> torch.Tensor:
     return cache[key].float()
 
 
-def pixels(g: dict, cache: dict) -> torch.Tensor:
-    """(1, len(OFFSETS), 6) mean and max over the group's tokens of the 3 pixel-motion cues; NaN outside slots 1-23."""
-    anchor = g["last"] - g["onset"] + 1
-    out = torch.full((1, len(OFFSETS), 6), float("nan"))
-    for j, o in enumerate(OFFSETS):
-        if 1 <= anchor + o < 24:
-            m = g["video"].g["motion"][anchor + o - 1, g["rows"], g["cols"]].flatten(0, 1).float()
-            out[0, j] = torch.cat([m.mean(0), m.amax(0)])
-    return out
-
-
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--pixels", action="store_true", help="pixel-motion cues instead of the activations")
-    args = parser.parse_args()
-    describe_ = pixels if args.pixels else describe
-    rows_ = 1 if args.pixels else BLOCKS - 1
+    rows_ = BLOCKS - 1
     torch.set_num_threads(8)
     OUT.mkdir(parents=True, exist_ok=True)
     videos = []
@@ -92,8 +73,8 @@ def main():
         test_videos = [v for v in videos if v.stem in held_out and not v.name.startswith(("balls", "domino"))]
         train = bags.groups(train_videos, [v for v in train_videos if v.positive.any()], rng, after=AFTER)
         test = bags.groups(test_videos, [v for v in test_videos if v.positive.any()], rng, after=AFTER)
-        x_train = torch.stack([describe_(g, cache) for g in train])
-        x_test = torch.stack([describe_(g, cache) for g in test])
+        x_train = torch.stack([describe(g, cache) for g in train])
+        x_test = torch.stack([describe(g, cache) for g in test])
         y_train = torch.tensor([g["label"] == 1 for g in train])
         fold = torch.full((len(test), rows_, len(OFFSETS)), float("nan"))
         for b in range(rows_):
@@ -109,18 +90,15 @@ def main():
         print(f"fold {k}: {int(y_train.sum())} event groups for training ({len(train)} in all), {sum(g['label'] for g in test)} to test", flush=True)
     table, counts = [], []
     for b in range(rows_):
-        row, count = {"block": "pixels" if args.pixels else b + 1}, {"block": "pixels" if args.pixels else b + 1}
+        row, count = {"block": b + 1}, {"block": b + 1}
         for j, o in enumerate(OFFSETS):
             have = ~scores[:, b, j].isnan()
             row[f"slot {o:+d}"] = auroc(scores[have, b, j], labels[have]) if labels[have].any() and (~labels[have]).any() else float("nan")
             count[f"slot {o:+d}"] = int(labels[have].sum())
         table.append(row)
         counts.append(count)
-    if args.pixels:
-        four.write_csv(table, OUT / "pixels.csv")
-    else:
-        four.write_csv(table, OUT / "auroc.csv")
-        four.write_csv(counts, OUT / "counts.csv")
+    four.write_csv(table, OUT / "auroc.csv")
+    four.write_csv(counts, OUT / "counts.csv")
     print("event groups per slot:", {k_: x for k_, x in counts[0].items() if k_ != "block"}, flush=True)
     print("block  " + " ".join(f"{o:+d}".rjust(5) for o in OFFSETS), flush=True)
     for row in table:

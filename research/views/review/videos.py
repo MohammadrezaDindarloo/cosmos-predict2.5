@@ -175,12 +175,12 @@ def numbered(videos: list[dict]) -> list[dict]:
 
 
 def stream_table() -> dict | None:
-    """The block x time map (detectors/stream_map): AUROC per block's write and slot, and the pixel-motion row."""
+    """The block x time map (detectors/stream_map) and the stream curves (detectors/stream_curves)."""
     if not (stream_map.OUT / "auroc.csv").exists():
         return None
     read = lambda name: list(csv.DictReader((stream_map.OUT / name).open()))  # noqa: E731
     cells = lambda row: [None if row[f"slot {o:+d}"] in ("", "nan") else round(float(row[f"slot {o:+d}"]), 3) for o in stream_map.OFFSETS]  # noqa: E731
-    pixels, curves = stream_map.OUT / "pixels.csv", stream_map.OUT / "curves.csv"
+    curves = stream_map.OUT / "curves.csv"
 
     def summary(rows, kind, measure):  # mean and quartiles per slot
         out = []
@@ -191,7 +191,6 @@ def stream_table() -> dict | None:
 
     curve_rows = read("curves.csv") if curves.exists() else []
     return {"offsets": stream_map.OFFSETS, "blocks": [cells(r) for r in read("auroc.csv")],
-            "pixels": cells(read("pixels.csv")[0]) if pixels.exists() else None,
             "events": [int(read("counts.csv")[0][f"slot {o:+d}"]) for o in stream_map.OFFSETS],
             "curves": {m: {k: summary(curve_rows, k, m) for k in ["hallucination", "normal moving"]} for m in ["change", "score"]} if curve_rows else None}
 
