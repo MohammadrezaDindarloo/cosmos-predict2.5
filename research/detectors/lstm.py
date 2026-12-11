@@ -28,7 +28,7 @@ from research.detectors import first_scenes as four
 from research.detectors import relative, scan
 from research.detectors.shortcut import surface_features
 from research.detectors.videos import sources
-from research.probe.linear_probe import auroc, train_probe
+from research.probe.linear_probe import auroc, pooled_auroc, train_probe
 from research.probe.token_grid import GRID_H, GRID_W
 
 OUT = RESULTS / "lstm"
@@ -82,13 +82,15 @@ def train(videos: list, motion: bool, device) -> Detector:
     random.seed(0)
     model = Detector(motion).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-2)
-    pos = sum(int((v.g["target"] == 1).sum()) for v in videos)
-    neg = sum(int((v.g["target"] == 0).sum()) for v in videos)
+    pos = sum(int(v.positive.sum()) for v in videos)
+    neg = sum(int((v.data["moving"] & ~v.positive).sum()) for v in videos)
     weight = torch.tensor(neg / pos, device=device)
     for _ in range(EPOCHS):
         for v in random.sample(videos, len(videos)):  # one video per step
             target = v.g["target"].to(device)
-            keep = target >= 0
+            keep = torch.zeros(target.numel(), dtype=torch.bool)
+            keep[v.data["index"][v.positive | v.data["moving"]]] = True  # normal = moving objects only, no background
+            keep = keep.view(target.shape).to(device)
             score = model(v.g["x"].to(device), v.g["motion"].to(device))
             loss = F.binary_cross_entropy_with_logits(score[keep], target[keep].float(), pos_weight=weight)
             opt.zero_grad(), loss.backward(), opt.step()
@@ -131,7 +133,7 @@ def main():
     if args.grids:
         return
     device = torch.device("cuda")
-    rows = []
+    rows, pooled = [], {}
     for k, held_out in enumerate(folds(videos)):
         train_videos = [v for v in videos if v.stem not in held_out]
         test = [v for v in videos if v.stem in held_out and v.positive.any()]
@@ -151,6 +153,9 @@ def main():
                 for negatives in ["moving", "random"]:
                     keep = v.positive | v.data[negatives]
                     row[f"vs {negatives}"] = auroc(score[keep], v.positive[keep])
+                if row["new scene"]:
+                    keep = v.positive | v.data["moving"]
+                    pooled.setdefault(name, []).append((score[keep], v.positive[keep]))
                 moving = score[v.data["moving"]]
                 row["false alarms at 80% caught"] = float((moving >= score[v.positive].quantile(0.2)).float().mean())
                 rows.append(row)
@@ -161,6 +166,8 @@ def main():
             mine = [r for r in rows if r["detector"] == name and (r["new scene"] or not new)]
             keys = ["vs moving", "vs random", "false alarms at 80% caught"]
             print("new scenes" if new else "all", name, {k_: round(float(np.mean([r[k_] for r in mine])), 3) for k_ in keys}, flush=True)
+    for name, parts in pooled.items():
+        print("pooled over new scenes, vs moving:", name, round(pooled_auroc(parts), 3), flush=True)
 
 
 if __name__ == "__main__":

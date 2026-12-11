@@ -73,6 +73,18 @@ video{width:100%;max-width:1296px;border-radius:6px;background:#000;display:bloc
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;max-width:1296px}
 .ctl input[type=range]{flex:1;min-width:160px;accent-color:var(--ink)}
 .ctl output{font:700 15px Manrope,sans-serif;font-variant-numeric:tabular-nums;min-width:8.5em}
+#stream{--h0:light-dark(#eef3fb,#18212c);--h1:light-dark(#1d4ea8,#8ab8ff);--hot:light-dark(#ffffff,#101418)}
+.heat{display:grid;grid-template-columns:6.5em repeat(10,minmax(3.3em,1fr));gap:2px;font-size:13px;min-width:600px;font-variant-numeric:tabular-nums}
+.heat span{padding:5px 0;text-align:center;border-radius:2px}
+.heat .rh{text-align:left;color:var(--soft);padding-left:2px}
+.heat .ch{color:var(--soft);font-size:12.5px}
+.heat .on{font-weight:800;color:var(--ink)}
+.heat .px{margin-top:8px}
+.heat [data-tip]{cursor:default}
+.heat [data-tip]:hover{outline:2px solid var(--ink);outline-offset:-1px}
+.ramp{display:inline-block;width:140px;height:12px;border-radius:2px;vertical-align:-1px;margin:0 6px;background:linear-gradient(90deg,var(--h0),var(--h1))}
+#curve svg{width:100%;height:auto;font:13px Manrope,sans-serif}
+#curve .tip{pointer-events:none}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:minmax(0,1fr);gap:4px}.route::before{left:10px;right:auto;top:12px;bottom:12px;border-top:0;border-left:4px solid var(--ink)}.stop{padding:0 0 8px 40px}}
 @media(prefers-reduced-motion:no-preference){.track i{transition:width .6s ease-out}}
 </style>
@@ -110,6 +122,23 @@ video{width:100%;max-width:1296px;border-radius:6px;background:#000;display:bloc
   <p>Averages over the new scenes, each tested once by a detector that never saw it. <b>Pairs score</b> (AUROC): pick one hallucinated and one normal moving patch; how often the hallucinated one scores higher. <b>As a yes/no classifier</b> (cut-off set on the training scenes): the share of hallucinated patches caught, the share of normal moving patches wrongly flagged, and of the flagged patches how many really are hallucinated.</p>
   <div style="overflow-x:auto"><table id="compare"></table></div>
   <p class="soft" style="margin-top:10px">Not 80% accuracy: normal patches outnumber hallucinated ones about 20 to 1, so plain accuracy would reward a detector that never says &ldquo;hallucination&rdquo;. The spread between scenes is wide (best near 0.99, worst near 0.58), and ~37 labelled events are behind these numbers.</p>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--rule)" id="stream" hidden><div class="wrap">
+  <h2>One block, one moment: where in the network and when does a hallucination show?</h2>
+  <p>The network is a stream: each of its 28 blocks <b>adds</b> something to every patch's numbers. What block <i>n</i> adds (the stream after block <i>n</i> minus the stream after block <i>n</i>&minus;1) is what that block decides about the patch at that moment. Here each block and each moment is tested <b>alone</b>, from the activations only (no pixels go in).</p>
+  <div class="two" style="margin:14px 0 6px">
+    <div class="panel"><h3>The test</h3><p style="margin:0">Compare a hallucination's green box at its onset with a <b>normal box of exactly the same size and shape</b>, placed where nothing is wrong and with as much moving content (8 per event, mostly from clean videos). Describe a box by what one block adds to its patches at one moment (the average and the maximum over its patches), train one small classifier per cell on the other scenes and test it on unseen scenes. <span id="stream-n"></span></p></div>
+    <div class="panel"><h3>How to read a cell</h3><p style="margin:0">AUROC: pick one hallucination box and one normal box; how often the hallucination box scores higher. 0.5 = coin flip. Columns are moments in steps of 4 frames; <b>0 = the onset</b> (the slot of the hallucination's first frames). The last row is the same test with 3 numbers of pixel motion instead of the activations.</p></div>
+  </div>
+  <div class="legend" id="stream-legend"></div>
+  <div style="overflow-x:auto"><div class="heat" id="heat" role="table" aria-label="AUROC per block and moment"></div></div>
+  <h3 style="margin-top:28px">Over time: activations against pixel motion</h3>
+  <div class="legend"><span><i class="sw" style="background:#2f6fd6"></i>Activations: middle blocks 10&ndash;12 (average of their cells)</span><span><i class="sw" style="background:var(--grey)"></i>Activations: all 27 blocks (average of their cells)</span><span><i class="sw" style="border:2px dashed #c26a00;background:transparent"></i>Pixel motion only</span></div>
+  <div id="curve" style="max-width:820px"></div>
+  <h3 style="margin-top:22px">What it shows</h3>
+  <ul id="stream-findings" style="max-width:90ch"></ul>
+  <p class="note">Cautions: before the onset the cells are at about 0.6, not 0.5 (hallucination places differ a little from normal places even before anything happens), so the signal is the <b>rise</b> from about 0.6 to about 0.85. Each cell rests on about 95 events and is uncertain by about &plusmn;0.04; the best of 270 cells is somewhat lucky. The pixel cues are simple (change from the still background and from the previous frame).</p>
 </div></section>
 
 <section class="band" style="border-top:1px solid var(--rule)"><div class="wrap">
@@ -173,6 +202,58 @@ const bar = (label, x, colour, target) => `<span class="lab" ${target ? `data-go
   `<span class="track"><i style="width:${x == null ? 0 : Math.max(0, (x - 0.5) / 0.5 * 100)}%;background:${colour}"></i></span><span class="val">${f2(x)}</span>`;
 document.getElementById("steps").innerHTML = D.by_step.map(r => bar(`step ${r.detector.split("step ")[1]}`, r["vs moving"], "var(--ink)")).join("") +
   `<span></span><span class="axis"><span>0.5</span><span>0.75</span><span>1.0</span></span><span></span>`;
+
+if (D.stream) {
+  const S = D.stream, O = S.offsets;
+  document.getElementById("stream").hidden = false;
+  const fr = o => o === 0 ? "onset" : `${o > 0 ? "+" : "−"}${Math.abs(o) * 4} fr`;
+  const p = x => Math.min(1, Math.max(0, (x - 0.5) / 0.35));
+  const cell = (x, tip) => x == null ? `<span role="cell">·</span>` :
+    `<span role="cell" data-tip title="${esc(tip)}" style="background:color-mix(in oklab,var(--h1) ${Math.round(p(x) * 100)}%,var(--h0));color:${p(x) > 0.55 ? "var(--hot)" : "var(--ink)"}">${x.toFixed(2)}</span>`;
+  let h = `<span class="rh" role="columnheader">block</span>` + O.map(o => `<span class="ch ${o === 0 ? "on" : ""}" role="columnheader">${fr(o)}</span>`).join("");
+  S.blocks.forEach((r, b) => { h += `<span class="rh" role="rowheader">block ${b + 1}</span>` + r.map((x, j) => cell(x, `block ${b + 1}, ${fr(O[j])}: AUROC ${x?.toFixed(3)} (${S.events[j]} events)`)).join(""); });
+  if (S.pixels) h += `<span class="rh px" role="rowheader"><b>pixel motion</b></span>` + S.pixels.map((x, j) => cell(x, `pixel motion, ${fr(O[j])}: AUROC ${x?.toFixed(3)}`).replace('role="cell"', 'role="cell" class="px"')).join("");
+  document.getElementById("heat").innerHTML = h;
+  document.getElementById("stream-legend").innerHTML = `<span>AUROC 0.50<i class="ramp"></i>0.85 or more</span><span class="soft">Hover a cell for its exact value.</span>`;
+  document.getElementById("stream-n").textContent = `${S.events[O.indexOf(0)]} events from new scenes; fewer at the earliest moments, where some videos have no frames yet.`;
+  const avg = rows => O.map((_, j) => mean(rows.map(r => r[j]).filter(x => x != null)));
+  const series = [
+    {name: "middle blocks 10–12", vals: avg(S.blocks.slice(9, 12)), colour: "#2f6fd6", dash: ""},
+    {name: "all 27 blocks", vals: avg(S.blocks), colour: "var(--grey)", dash: ""},
+  ];
+  if (S.pixels) series.push({name: "pixel motion", vals: S.pixels, colour: "#c26a00", dash: "6 5"});
+  const W = 820, H = 320, L = 52, R = 150, T = 16, B = 44, lo = 0.4, hi = 0.9;
+  const X = j => L + j * (W - L - R) / (O.length - 1), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  let g = "";
+  for (let v = 0.4; v <= 0.901; v += 0.1) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" fill="var(--soft)">${v.toFixed(1)}</text>`;
+  g += `<line x1="${L}" x2="${W - R}" y1="${Y(0.5)}" y2="${Y(0.5)}" stroke="var(--soft)" stroke-dasharray="3 4"/><text x="${L + 6}" y="${Y(0.5) - 6}" fill="var(--soft)">coin flip</text>`;
+  const j0 = O.indexOf(0);
+  g += `<line x1="${X(j0)}" x2="${X(j0)}" y1="${T}" y2="${H - B}" stroke="var(--ink)" stroke-width="1.5"/><text x="${X(j0) + 5}" y="${T + 12}" fill="var(--ink)" font-weight="700">onset</text>`;
+  O.forEach((o, j) => g += `<text x="${X(j)}" y="${H - B + 18}" text-anchor="middle" fill="var(--soft)">${fr(o)}</text>`);
+  g += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" fill="var(--soft)">frames before / after the hallucination's onset</text>`;
+  g += `<text x="14" y="${(T + H - B) / 2}" text-anchor="middle" fill="var(--soft)" transform="rotate(-90 14 ${(T + H - B) / 2})">AUROC</text>`;
+  const ends = [];
+  for (const s of series) {
+    const pts = s.vals.map((v, j) => v == null ? null : [X(j), Y(v), v, j]).filter(Boolean);
+    g += `<polyline fill="none" stroke="${s.colour}" stroke-width="2" stroke-dasharray="${s.dash}" points="${pts.map(q => q[0] + "," + q[1]).join(" ")}"/>`;
+    for (const [x, y, v, j] of pts) g += `<circle cx="${x}" cy="${y}" r="4.5" fill="${s.colour}" stroke="var(--bg)" stroke-width="2"><title>${esc(s.name)}, ${fr(O[j])}: ${v.toFixed(2)}</title></circle><circle cx="${x}" cy="${y}" r="12" fill="transparent"><title>${esc(s.name)}, ${fr(O[j])}: ${v.toFixed(2)}</title></circle>`;
+    const last = pts[pts.length - 1]; ends.push([last[1], s]);
+  }
+  ends.sort((a, b) => a[0] - b[0]);
+  let prev = -1e9;
+  for (const [y, s] of ends) { const yy = Math.max(y, prev + 16); prev = yy; g += `<text x="${W - R + 10}" y="${yy + 4}" fill="var(--ink)">${esc(s.name)}</text>`; }
+  document.getElementById("curve").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="AUROC over time around the onset: activations rise at the onset, pixel motion does not">${g}</svg>`;
+  const mid = series[0].vals, px = S.pixels;
+  const best = S.blocks.flatMap((r, b) => r.map((x, j) => [x ?? 0, b + 1, O[j]])).sort((a, b) => b[0] - a[0])[0];
+  const pre = mean(mid.slice(0, j0 - 1).filter(x => x != null));
+  document.getElementById("stream-findings").innerHTML = [
+    `<b>When:</b> the middle blocks rise from about ${f2(pre)} long before the onset to ${f2(Math.max(mid[j0], mid[j0 + 1]))} at the onset and the 4 frames after it, then fall back within about 12 frames. The stream shows the hallucination at the moment it happens, not afterwards.`,
+    `<b>Where:</b> the middle of the network carries it most: the best single cell is block ${best[1]} at ${fr(best[2])} (${f2(best[0])}); the first and the last blocks are weaker.`,
+    `<b>Maybe a little earlier:</b> some middle blocks (8&ndash;10) already rise 4&ndash;8 frames before the labelled onset. This may be an early sign in the stream, or our onset labels being a few frames late.`,
+    px ? `<b>Not just motion:</b> the same test with pixel motion stays near a coin flip (${f2(Math.min(...px.filter(x => x != null)))}&ndash;${f2(Math.max(...px.filter(x => x != null)))}) and does not rise at the onset (${f2(px[j0])}). The rise in the activations is not a mirror of visible movement.` : "",
+    `<b>One block at one moment is already strong:</b> better than the group model reading 6 blocks together over time (0.80 on average over 4 trainings, 0.78&ndash;0.83). Choosing the right blocks and moment matters more than a bigger model.`,
+  ].filter(Boolean).map(x => `<li>${x}</li>`).join("");
+}
 
 const verdict = x => x >= 0.85 ? "Detector works well here." : x >= 0.7 ? "Detector works partly here." : "Detector mostly fails here.";
 const n = t => scored.filter(v => verdict(v.auc) === t).length;

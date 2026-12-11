@@ -30,7 +30,7 @@ from PIL import Image, ImageDraw, ImageFont
 from research.data.labels import entry
 from research.data.paths import RESULTS, SOURCE
 from research.data.record import BLOCKS
-from research.detectors import checks, lstm, relative, scan
+from research.detectors import checks, lstm, relative, scan, stream_map
 from research.detectors import first_scenes as four
 from research.detectors.shortcut import surface_features
 from research.detectors.videos import FIRST_LABELS, STEP, sources
@@ -174,6 +174,18 @@ def numbered(videos: list[dict]) -> list[dict]:
     return sorted([{**v, "n": numbers[v["name"]]} for v in videos], key=lambda v: v["n"])
 
 
+def stream_table() -> dict | None:
+    """The block x time map (detectors/stream_map): AUROC per block's write and slot, and the pixel-motion row."""
+    if not (stream_map.OUT / "auroc.csv").exists():
+        return None
+    read = lambda name: list(csv.DictReader((stream_map.OUT / name).open()))  # noqa: E731
+    cells = lambda row: [None if row[f"slot {o:+d}"] in ("", "nan") else round(float(row[f"slot {o:+d}"]), 3) for o in stream_map.OFFSETS]  # noqa: E731
+    pixels = stream_map.OUT / "pixels.csv"
+    return {"offsets": stream_map.OFFSETS, "blocks": [cells(r) for r in read("auroc.csv")],
+            "pixels": cells(read("pixels.csv")[0]) if pixels.exists() else None,
+            "events": [int(read("counts.csv")[0][f"slot {o:+d}"]) for o in stream_map.OFFSETS]}
+
+
 def page():
     """index.html from page.html: the per-video results (<name>.json), the latest detector comparison
     (results/checks, results/lstm) and the first scenes' map figure."""
@@ -187,6 +199,7 @@ def page():
         "videos": numbered([json.loads(p.read_text()) for p in OUT.glob("*.json")]),
         "compare": compare,
         "by_step": [mean_by(checks_rows, f"all 28, step {s}") for s in [1, 15, 20, 35]],
+        "stream": stream_table(),
     }
     for v in data["videos"]:  # each video as a script: the artifact frame lets scripts load, not fetch() or range requests
         mp4, js = OUT / v["file"], OUT / "js" / f'{v["file"]}.js'

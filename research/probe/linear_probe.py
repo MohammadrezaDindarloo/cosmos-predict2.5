@@ -20,6 +20,11 @@ def train_probe(x: torch.Tensor, y: torch.Tensor, steps: int = 300, weight_decay
     return lambda z: ((z - mean) / std) @ w + b
 
 
+def pooled_auroc(parts: list[tuple[torch.Tensor, torch.Tensor]]) -> float:
+    """AUROC over the (score, y) of several videos together: one cut-off for every video."""
+    return auroc(torch.cat([s for s, _ in parts]), torch.cat([y for _, y in parts]))
+
+
 def auroc(score: torch.Tensor, y: torch.Tensor) -> float:
     """Probability that a random positive scores above a random negative (0.5 = chance, 1 = perfect)."""
     rank = score.argsort().argsort().double() + 1

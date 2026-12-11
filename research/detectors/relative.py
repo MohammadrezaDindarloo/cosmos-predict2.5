@@ -24,13 +24,13 @@ from research.detectors import first_scenes as four
 from research.detectors import scan
 from research.detectors.shortcut import surface_features
 from research.detectors.videos import STEP, sources
-from research.probe.linear_probe import auroc, train_probe
+from research.probe.linear_probe import auroc, pooled_auroc, train_probe
 
 OUT = RESULTS / "relative"
 FEATURES = CACHE / "relative_features"
 BLOCKS = four.STREAM_BLOCKS
 RADIUS = 4  # tokens: 64 px
-CAP = 1500  # training tokens per video and negative kind (all hallucinated tokens are kept)
+CAP = 3000  # normal moving-object tokens per video for training (all hallucinated tokens are kept)
 
 
 def directions(run_dir, projection) -> torch.Tensor:
@@ -76,6 +76,7 @@ GROUPS = {
     "motion": ["motion"],
     "now": ["now"],
     "relative": ["past", "input", "around", "match"],
+    "now + relative": ["now", "past", "input", "around", "match"],  # activations only
     "relative + motion": ["past", "input", "around", "match", "motion"],
     "all": ["now", "past", "input", "around", "match", "motion"],
 }
@@ -86,13 +87,11 @@ def stack(f: dict, groups: list[str], rows=slice(None)) -> torch.Tensor:
 
 
 def training_rows(video) -> torch.Tensor:
-    """All hallucinated tokens and up to CAP moving and CAP random ones (fixed choice per video)."""
+    """All hallucinated tokens and up to CAP normal moving-object ones (fixed choice per video). Background
+    tokens are not used: the question is hallucinated vs normal moving objects."""
     g = torch.Generator().manual_seed(0)
-    rows = [torch.nonzero(video.positive).squeeze(1)]
-    for kind in ["moving", "random"]:
-        idx = torch.nonzero(video.data[kind] & ~video.positive).squeeze(1)
-        rows.append(idx[torch.randperm(len(idx), generator=g)[:CAP]])
-    return torch.cat(rows)
+    idx = torch.nonzero(video.data["moving"] & ~video.positive).squeeze(1)
+    return torch.cat([torch.nonzero(video.positive).squeeze(1), idx[torch.randperm(len(idx), generator=g)[:CAP]]])
 
 
 def columns(f: dict) -> dict[str, slice]:
@@ -122,7 +121,7 @@ def main():
     stems = [v.stem for v in videos]
     owner = torch.cat([torch.full((len(v.rows),), i) for i, v in enumerate(videos)])
     cols = columns(videos[0].f)
-    rows = []
+    rows, pooled = [], {name: [] for name in GROUPS}
     for scene in sorted(set(stems)):
         test = [v for v in videos if v.stem == scene and v.positive.any()]
         if not test:
@@ -136,6 +135,9 @@ def main():
                 for negatives in ["moving", "random"]:
                     keep = v.positive | v.data[negatives]
                     row[f"vs {negatives}"] = auroc(score[keep], v.positive[keep])
+                if row["new scene"]:
+                    keep = v.positive | v.data["moving"]
+                    pooled[name].append((score[keep], v.positive[keep]))
                 rows.append(row)
                 print({k: (round(x, 3) if isinstance(x, float) else x) for k, x in row.items()}, flush=True)
         four.write_csv(rows, OUT / "per_scene.csv")
@@ -143,6 +145,8 @@ def main():
         for name in GROUPS:
             mine = [r for r in rows if r["features"] == name and (r["new scene"] or not new)]
             print("new scenes" if new else "all", name, {k: round(float(np.mean([r[k] for r in mine])), 3) for k in ["vs moving", "vs random"]}, flush=True)
+    for name in GROUPS:
+        print("pooled over new scenes, vs moving:", name, round(pooled_auroc(pooled[name]), 3), flush=True)
 
 
 if __name__ == "__main__":

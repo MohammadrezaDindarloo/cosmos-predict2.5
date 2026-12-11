@@ -21,7 +21,7 @@ from research.data.paths import RESULTS
 from research.detectors import first_scenes as four
 from research.detectors import lstm, relative
 from research.detectors.videos import sources
-from research.probe.linear_probe import auroc, train_probe
+from research.probe.linear_probe import auroc, pooled_auroc, train_probe
 
 OUT = RESULTS / "checks"
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -113,19 +113,24 @@ def main():
         video.g = torch.load(lstm.GRIDS / name, mmap=True)
         video.run_dir, video.projection = run_dir, projection
         videos.append(video)
-    rows = []
+    rows, pooled = [], {name: [] for name, _ in variants()}
     for k, held_out in enumerate(lstm.folds(videos)):
         train = [v for v in videos if v.stem not in held_out]
         test = [v for v in videos if v.stem in held_out and v.positive.any()]
         for name, features in variants():
             probe = fit(features, train)
             for v in test:
-                rows.append({"fold": k, "scene": v.name, "new scene": not v.name.startswith(("balls", "domino")), "detector": name, **scored(probe(features(v)), v)})
+                score = probe(features(v))
+                rows.append({"fold": k, "scene": v.name, "new scene": not v.name.startswith(("balls", "domino")), "detector": name, **scored(score, v)})
+                if rows[-1]["new scene"]:
+                    keep = v.positive | v.data["moving"]
+                    pooled[name].append((score[keep], v.positive[keep]))
             print(k, name, flush=True)
         four.write_csv(rows, OUT / "per_scene.csv")
     for name, _ in variants():
         mine = [r for r in rows if r["detector"] == name and r["new scene"]]
         print("new scenes", name, {k: round(float(np.mean([r[k] for r in mine])), 3) for k in ["vs moving", "false alarms at 80% caught", "caught", "moving flagged", "flagged that are hallucinated"]}, flush=True)
+        print("pooled over new scenes, vs moving:", name, round(pooled_auroc(pooled[name]), 3), flush=True)
     seeds = seeds_check(videos)
     four.write_csv(seeds, OUT / "seeds.csv")
     for name in ["motion", *BLOCK_SETS]:

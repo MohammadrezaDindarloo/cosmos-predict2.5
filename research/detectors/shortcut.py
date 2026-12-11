@@ -25,7 +25,7 @@ from research.data.tokens import MOTION_THRESHOLD
 from research.detectors import first_scenes as four
 from research.detectors.videos import STEP, sources
 from research.probe.detectors import direction
-from research.probe.linear_probe import auroc, train_probe
+from research.probe.linear_probe import auroc, pooled_auroc, train_probe
 from research.probe.token_grid import FRAMES_PER_TOKEN, GRID_H, GRID_T, GRID_W, PIXELS_PER_TOKEN
 
 OUT = RESULTS / "shortcut"
@@ -89,12 +89,12 @@ def main():
         "both": (slice(0, None), lambda v: torch.cat([v.surface, activations(v)], 1)),
     }
     # the training tokens of every video, built once; a held-out scene drops its rows, a feature set takes its columns
-    tokens = torch.cat([torch.cat([v.surface, activations(v)], 1)[v.labelled()] for v in videos])
-    labels = torch.cat([v.positive[v.labelled()] for v in videos])
+    tokens = torch.cat([torch.cat([v.surface, activations(v)], 1)[v.labelled(("moving",))] for v in videos])
+    labels = torch.cat([v.positive[v.labelled(("moving",))] for v in videos])
     scenes = [v.scene for v in videos]
-    owner = torch.cat([torch.full((int(v.labelled().sum()),), i) for i, v in enumerate(videos)])
+    owner = torch.cat([torch.full((int(v.labelled(("moving",)).sum()),), i) for i, v in enumerate(videos)])
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    rows = []
+    rows, pooled = [], {name: [] for name in features}
     for scene in sorted(set(scenes)):
         test = [v for v in videos if v.scene == scene and v.positive.any()]
         if not test:
@@ -109,13 +109,17 @@ def main():
                 for negatives in ["moving", "random"]:
                     keep = v.positive | v.data[negatives]
                     row[f"vs {negatives}"] = auroc(score[keep], v.positive[keep])
+                keep = v.positive | v.data["moving"]
+                if not v.name.startswith(("balls", "domino")):
+                    pooled[name].append((score[keep], v.positive[keep]))
                 row["vs moving, motion-matched"] = motion_matched(score, motion, v.positive, v.data["moving"])
                 rows.append(row)
                 print({k: (round(x, 3) if isinstance(x, float) else x) for k, x in row.items()}, flush=True)
     four.write_csv(rows, OUT / "per_scene.csv")
     for name in features:
         mine = [r for r in rows if r["features"] == name]
-        print(name, {k: round(float(np.nanmean([r[k] for r in mine])), 3) for k in mine[0] if k.startswith("vs")}, flush=True)
+        print(name, {k: round(float(np.nanmean([r[k] for r in mine])), 3) for k in mine[0] if k.startswith("vs")},
+              "pooled over new scenes, vs moving:", round(pooled_auroc(pooled[name]), 3), flush=True)
 
 
 if __name__ == "__main__":
