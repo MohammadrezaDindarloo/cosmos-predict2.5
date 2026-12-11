@@ -93,23 +93,35 @@ Every analysis runs on CPU (`CUDA_VISIBLE_DEVICES=`, 8 threads) unless the GPU i
 ## Results so far (new scenes, hallucinated vs normal moving-object tokens)
 
 Trained and tested on the videos the user checked on the review page (numbers 1-130, `detectors/videos.py`
-REVIEWED) plus the 8 first scenes: 128 videos, 72 with a hallucination (248k hallucinated tokens), 66 new
-scenes tested. 2026-12-11; the 2026-12-09 numbers (36 new scenes, labels by Claude) in brackets.
+REVIEWED) plus the 8 first scenes: 128 videos, 72 with a hallucination, 66 new scenes tested. Hallucinated
+tokens = each event's box from 1 frame before its first frame to 3 after (`data/labels.py` onset; the rest of the
+event is left out). 2026-12-11; in brackets the same run with every labelled frame of an event hallucinated.
+
+Per event (`detectors/events.py`, best detector, 90 events in new scenes, 4707 normal moving objects). A token is
+red when it is more unusual than the cut-off share of the training videos' normal moving-object tokens:
+
+| Cut-off | events found | found in their first ~4 frames | normal moving objects marked |
+|---|---|---|---|
+| 0.95 | 97% | 93% | 11% |
+| 0.974 | 94% | 91% | 7% |
+| 0.99 (review page) | 89% (87%) | 82% (76%) | 4% (6%) |
+| 0.999 | 66% | 54% | 2% |
+
+Per token (AUROC; checks and lstm: 5 scene-group folds; relative and shortcut: one scene held out):
 
 | Detector | AUROC | false alarms at 80% caught |
 |---|---|---|
-| pixel motion only (3 cues) | 0.72 (0.66) | 41% |
-| pixel cues: motion, brightness, texture, place, time (shortcut) | 0.79 | |
-| direction, blocks 4-24, step 20 | 0.78 (0.76) | 39% |
-| direction, all 28 blocks, step 20 | 0.80 | 35% |
-| direction, all 28 blocks, step 20 + motion | 0.82 (0.81) | 32% |
-| causal LSTM over time + motion | 0.82 (0.79) | 32% |
-| now + past + input frame + neighbours + motion (relative, one scene held out) | **0.83** | |
+| pixel motion only (3 cues) | 0.68 (0.72) | 44% |
+| pixel cues: motion, brightness, texture, place, time (shortcut) | 0.77 (0.79) | |
+| direction, blocks 4-24, step 20 | 0.79 (0.78) | 37% |
+| direction, all 28 blocks, step 20 + motion | 0.83 (0.82) | 30% |
+| causal LSTM over time + motion | 0.82 (0.82) | 31% |
+| now + past + input frame + neighbours + motion (relative) | **0.84** (0.83) | |
 
-Step 1 (video still noise): 0.65; step 15 as good as step 20; step 35 worse (0.77); deep blocks 20-27 alone
-0.74. Motion-matched (hallucinated and moving tokens of the same motion): activations 0.78, with pixel
-cues 0.83. Same scene, other seeds (balls: hallucinated places vs the same places in clean seeds): blocks
-4-24 0.86, motion 0.74. Checks and LSTM: 5 scene-group folds; relative and shortcut: one scene held out.
+Counting only the onset weakens the pixel cues and strengthens the activations. Same scene, other seeds
+(balls: hallucinated places vs the same places in clean seeds): blocks 4-24 0.90 (0.86), motion 0.81 (0.74).
+Step 1 (video still noise): 0.65; step 15 as good as step 20; step 35 0.78; deep blocks 20-27 alone 0.74.
+Per video (hallucinated vs clean videos, share of red tokens): AUROC 0.68.
 
 ## Early experiments (`archive/`)
 
