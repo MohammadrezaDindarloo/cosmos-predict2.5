@@ -10,14 +10,13 @@ Below: a timeline of the whole video, the share of each frame's tokens that are 
 
     python -m research.views.review.videos      # GPU if free; about 1 min per video
 Output: outputs/research/results/review/<name>.mp4 (8 fps, half size), <name>.json (labels, AUROC) and index.html,
-a page that explains the detector, the latest results (results/checks, results/lstm) and shows every video
-(template: page.html here). Delete a video's .json to render it again (e.g. after a label change).
+a page with the block x time map (detectors/stream_map, stream_curves), the group detectors (detectors/bags)
+and every video (template: page.html here). Delete a video's .json to render it again (e.g. after a label change).
 """
 
 import base64
 import csv
 import json
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -30,11 +29,10 @@ from PIL import Image, ImageDraw, ImageFont
 from research.data.labels import entry
 from research.data.paths import RESULTS, SOURCE
 from research.data.record import BLOCKS
-from research.detectors import checks, lstm, relative, scan, stream_map
-from research.detectors import first_scenes as four
+from research.detectors import bags, checks, lstm, relative, scan, stream_map
 from research.detectors.shortcut import surface_features
 from research.detectors.videos import FIRST_LABELS, STEP, sources
-from research.probe.linear_probe import train_probe
+from research.probe.linear_probe import auroc, train_probe
 from research.probe.token_grid import GRID_H, GRID_W, PIXELS_PER_TOKEN, frame_to_t
 
 OUT = RESULTS / "review"
@@ -154,12 +152,6 @@ def render(frames: np.ndarray, maps: torch.Tensor, label: dict, title: str) -> n
     return np.stack(out)
 
 
-def mean_by(rows, detector: str) -> dict:
-    mine = [r for r in rows if r["detector"] == detector and r.get("new scene", "True") == "True"]
-    keys = [k for k in mine[0] if k not in ("fold", "scene", "new scene", "detector")]
-    return {"detector": detector, "scenes": len(mine), **{k: float(np.mean([float(r[k]) for r in mine])) for k in keys}}
-
-
 NUMBERS = scan.LABEL_DIR / "numbers.json"  # video name -> fixed number the user quotes in comments
 
 
@@ -206,20 +198,40 @@ def stream_table() -> dict | None:
     return out
 
 
+def group_models() -> list[dict]:
+    """The group detectors (detectors/bags): AUROC of every finished training run, event boxes vs normal moving boxes."""
+    events = int(next(csv.DictReader((stream_map.OUT / "counts.csv").open()))["slot +0"])  # every held-out event
+    def runs(pattern, column):
+        out = []
+        for path in sorted(bags.OUT.glob(pattern)):
+            rows = list(csv.DictReader(path.open()))
+            if sum(r["label"] == "1" for r in rows) < events:  # still training: not every fold written yet
+                continue
+            y = torch.tensor([r["label"] == "1" for r in rows])
+            out.append(round(auroc(torch.tensor([float(r[column]) for r in rows]), y), 3))
+        return out
+    rows = [
+        {"name": "LSTM, what middle blocks write", "reads": "blocks 6–20 (writes), 8 frames before to 8 after the onset",
+         "runs": runs("groups_writes_seed*.csv", "lstm + attention"), "lstm": True},
+        {"name": "LSTM, what middle blocks write, live", "reads": "the same, but only up to the onset (no future frames)",
+         "runs": runs("groups_writes_after0_seed*.csv", "lstm + attention"), "lstm": True},
+        {"name": "LSTM, the stream", "reads": "6 blocks (4–24), 12 frames before up to the onset",
+         "runs": runs("groups_seed*.csv", "lstm + attention"), "lstm": True},
+        {"name": "No LSTM: each patch alone", "reads": "linear detector per patch; a box = its top 10% patches",
+         "runs": runs("groups_seed0.csv", "linear, top 10%"), "lstm": False},
+    ]
+    best = max((r for r in rows if r["runs"]), key=lambda r: np.mean(r["runs"]), default=None)
+    return [{**r, "best": r is best} for r in rows]
+
+
 def page():
-    """index.html from page.html: the per-video results (<name>.json), the latest detector comparison
-    (results/checks, results/lstm) and the first scenes' map figure."""
-    checks_rows = list(csv.DictReader((checks.OUT / "per_scene.csv").open()))
-    lstm_rows = list(csv.DictReader((lstm.OUT / "per_scene.csv").open()))
-    compare = [mean_by(checks_rows, d) for d in ["motion", "blocks 4-24, step 20", "blocks 4-24, step 20 + motion",
-                                                 "deep 20-27, step 20", "all 28, step 20", "all 28, step 20 + motion"]]
-    compare += [mean_by(lstm_rows, d) for d in sorted({r["detector"] for r in lstm_rows}) if "lstm" in d.lower()]
+    """index.html from page.html: the block x time map and the stream curves (stream_table), the group detectors
+    (group_models) and the per-video results (<name>.json)."""
     data = {
         "step": STEP,
         "videos": numbered([json.loads(p.read_text()) for p in OUT.glob("*.json")]),
-        "compare": compare,
-        "by_step": [mean_by(checks_rows, f"all 28, step {s}") for s in [1, 15, 20, 35]],
         "stream": stream_table(),
+        "bags": group_models(),
     }
     for v in data["videos"]:  # each video as a script: the artifact frame lets scripts load, not fetch() or range requests
         mp4, js = OUT / v["file"], OUT / "js" / f'{v["file"]}.js'
@@ -230,8 +242,6 @@ def page():
                             "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(small)], check=True)
             js.write_text(f'__video({json.dumps(v["file"])}, "data:video/mp4;base64,{base64.b64encode(small.read_bytes()).decode()}");\n')
             small.unlink()
-    for figure in ["fig5_maps.png"]:
-        shutil.copy(four.ANALYSIS / figure, OUT / figure)
     template = Path(__file__).with_name("page.html").read_text()
     (OUT / "index.html").write_text(template.replace("/*DATA*/null", json.dumps(data).replace("</", "<\\/")))
 
