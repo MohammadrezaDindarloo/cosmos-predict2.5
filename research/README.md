@@ -136,9 +136,10 @@ vs the same moments in videos where nothing is wrong in the frame; 4 trainings e
 | the LSTM trained on whole frames | 0.69 | 44% | 0.63 |
 | the same, each token minus the frame's median (1 training; clearly worse, not repeated) | 0.57 | 17% | 0.55 |
 | the box LSTM as a scanner (301 boxes of 5 sizes, the most suspicious box) | **0.74** | **66%** | 0.62 |
+| the scanner, trained also on 8 random clean boxes per event (moving or not) | **0.75** | **66%** | 0.65 |
 
 The frame score rises at the onset and falls back (page: score through time). Whole videos stay hard: a clean
-video gets 23 moments x 301 boxes of chances to look suspicious. Several of the strongest alarms in "clean"
+video gets 23 moments x 301 boxes of chances to look suspicious; random clean boxes in training help a little. Several of the strongest alarms in "clean"
 videos look wrong by eye (#129, #77, #82, #57, #119): to be checked by the user.
 
 Per token (each token alone, pooled AUROC): all 28 blocks 0.78, blocks 4-24 0.77, per-token LSTM 0.76. Older

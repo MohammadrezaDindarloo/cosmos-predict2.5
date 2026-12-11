@@ -265,7 +265,8 @@ def frame_model() -> dict | None:
     versions = []
     for name, tag, reads in [("Whole frame", "", "what blocks 6–20 write, every patch of the frame, 8 frames before to 8 after"),
                              ("Whole frame, relative", "_relative", "the same, each patch minus the frame's median (what stands out in the scene)"),
-                             ("Box LSTM as a scanner", "_scanner", "the box LSTM (trained on boxes) slid over the frame, 301 boxes of 5 sizes; score = the most suspicious box")]:
+                             ("Box LSTM as a scanner", "_scanner", "the box LSTM (trained on boxes) slid over the frame, 301 boxes of 5 sizes; score = the most suspicious box"),
+                             ("Scanner, also trained on random boxes", "_scanner_random", "the same, trained also on 8 boxes per event placed anywhere clean (not only moving objects)")]:
         runs = []
         for path in sorted(frames.OUT.glob(f"windows{tag}_seed*.csv")):
             rows = list(csv.DictReader(path.open()))
@@ -332,8 +333,8 @@ def frame_looks(best: str, examples: int = 6) -> dict | None:
 
     from research.detectors import frames, scanner
 
-    scan = "scanner" in best
-    pattern = "looks_scanner_seed*.pt" if scan else f"attention{'_relative' if best.endswith('relative') else ''}_seed*.pt"
+    scan = "scanner" in best.lower()
+    pattern = f"looks_scanner{'_random' if 'random' in best else ''}_seed*.pt" if scan else f"attention{'_relative' if best.endswith('relative') else ''}_seed*.pt"
     found = sorted(frames.OUT.glob(pattern))
     if not found:
         return None

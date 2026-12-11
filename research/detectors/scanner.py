@@ -11,9 +11,11 @@ Tested on the same windows and videos as detectors/frames (same folds, same clea
     timeline   every moment of every held-out video; per video its highest score: AUROC hallucinated vs clean
 Activations only.
 
-    python -m research.detectors.scanner [--seed N]      # GPU
-Output: outputs/research/results/frames/windows_scanner_seed<N>.csv, timeline_scanner_seed<N>.csv,
-        looks_scanner_seed<N>.pt (per hallucination window: its box and the score of every box of boxes())
+--random N: also train on N boxes per event placed anywhere clean (not only on moving objects).
+
+    python -m research.detectors.scanner [--random N] [--seed N]      # GPU
+Output: outputs/research/results/frames/windows_scanner[_random]_seed<N>.csv, timeline_scanner[_random]_seed<N>.csv,
+        looks_scanner[_random]_seed<N>.pt (per hallucination window: its box and the score of every box of boxes())
 """
 
 import argparse
@@ -46,6 +48,25 @@ def boxes() -> tuple[torch.Tensor, list[tuple[int, int, int, int]]]:
     return torch.stack(masks), where
 
 
+def random_boxes(videos: list, train_groups: list, rng: random.Random, n: int) -> list[dict]:
+    """For each event group, n more normal boxes of its size at its moment, anywhere nothing is wrong (moving or
+    not: a scanner meets every kind of box)."""
+    out = []
+    for g in [g for g in train_groups if g["label"] == 1]:
+        h, w, found = g["rows"].stop - g["rows"].start, g["cols"].stop - g["cols"].start, 0
+        for _ in range(bags.TRIES):
+            c = rng.choice(videos)
+            r0, c0 = rng.randrange(0, 44 - h + 1), rng.randrange(0, 80 - w + 1)
+            r, k = slice(r0, r0 + h), slice(c0, c0 + w)
+            if c.left_out[: g["last"] + bags.AROUND + 1, r, k].any():
+                continue
+            out.append({**g, "video": c, "event": -1, "rows": r, "cols": k, "label": 0})
+            found += 1
+            if found == n:
+                break
+    return out
+
+
 def scan(model: bags.Detector, x: torch.Tensor, masks: torch.Tensor) -> torch.Tensor:
     """Every box's score: the model's own attention pooling restricted to the box's tokens (all slots)."""
     out, _ = model.lstm(model.mix(x.to(bags.DEVICE).float()))  # (3520, slots, width)
@@ -59,7 +80,9 @@ def scan(model: bags.Detector, x: torch.Tensor, masks: torch.Tensor) -> torch.Te
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=0, help="the model's start and the order of training")
+    parser.add_argument("--random", type=int, default=0, help="per event, this many more normal boxes for training placed anywhere clean")
     args = parser.parse_args()
+    tag = f"_scanner{'_random' if args.random else ''}_seed{args.seed}"
     torch.set_num_threads(8)
     videos = []
     for video, labels, run_dir, _, _ in sources():
@@ -76,6 +99,7 @@ def main():
         test_videos = [v for v in videos if v.stem in held_out and not v.name.startswith(("balls", "domino"))]
         rng = random.Random(k)  # the training groups exactly as detectors/bags --input writes
         train_groups = bags.groups(train_videos, [v for v in train_videos if v.positive.any()], rng, bags.AROUND)
+        train_groups += random_boxes(train_videos, train_groups, random.Random(1000 + k), args.random)
         cut, cached = random.Random(k), {}
         for i, g in enumerate(train_groups):
             x = bags.writes(g)
@@ -104,9 +128,9 @@ def main():
                                      "clean so far": frames.clean_until(v, min(anchor + bags.AROUND, 23))})
         print(f"fold {k}: {sum(g['label'] for g in train_groups)} event boxes for training; {sum(g['label'] for g in test)} hallucination "
               f"windows to test ({len(test)}); {len(masks)} boxes per frame", flush=True)
-        four.write_csv(rows, frames.OUT / f"windows_scanner_seed{args.seed}.csv")
-        four.write_csv(timeline, frames.OUT / f"timeline_scanner_seed{args.seed}.csv")
-        torch.save(looks, frames.OUT / f"looks_scanner_seed{args.seed}.pt")
+        four.write_csv(rows, frames.OUT / f"windows{tag}.csv")
+        four.write_csv(timeline, frames.OUT / f"timeline{tag}.csv")
+        torch.save(looks, frames.OUT / f"looks{tag}.pt")
     y = torch.tensor([r["label"] == 1 for r in rows])
     print(f"{int(y.sum())} hallucination windows vs {int((~y).sum())} clean windows (new scenes, held out): "
           f"AUROC {auroc(torch.tensor([r['score'] for r in rows]), y):.3f}", flush=True)
