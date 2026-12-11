@@ -97,15 +97,20 @@ REVIEWED) plus the 8 first scenes: 128 videos, 72 with a hallucination, 66 new s
 tokens = each event's box from 1 frame before its first frame to 3 after (`data/labels.py` onset; the rest of the
 event is left out). 2026-12-11; in brackets the same run with every labelled frame of an event hallucinated.
 
-Per event (`detectors/events.py`, best detector, 90 events in new scenes, 4707 normal moving objects). A token is
-red when it is more unusual than the cut-off share of the training videos' normal moving-object tokens:
+Per event, fair for the box size (`detectors/boxes.py`, blocks 4-24 + motion, 95 events in new scenes): each
+event's onset box against the very same box (same size and place) at quiet moments of its video and in the clean
+videos of its fold (1403 control boxes). "Found" = any red token in the box grows with the box's size, so the
+events' boxes (median 816 tokens) must not be compared with normal objects (median 2 tokens): at the same size
+58% of normal objects get a red token (`detectors/events.py`).
 
-| Cut-off | events found | found in their first ~4 frames | normal moving objects marked |
-|---|---|---|---|
-| 0.95 | 97% | 93% | 11% |
-| 0.974 | 94% | 91% | 7% |
-| 0.99 (review page) | 89% (87%) | 82% (76%) | 4% (6%) |
-| 0.999 | 66% | 54% | 2% |
+| Box summary | AUROC event box vs same box elsewhere |
+|---|---|
+| peak (reddest token) | 0.79 |
+| share of the box red | 0.81 |
+| mean rank in the box | 0.80 |
+
+At the review page's cut-off (0.99) 88% of the event boxes get a red token, and so do 51% of the same boxes
+where nothing happens; the event box is redder than all of its controls for 38% of the events.
 
 Per token (AUROC; checks and lstm: 5 scene-group folds; relative and shortcut: one scene held out):
 
