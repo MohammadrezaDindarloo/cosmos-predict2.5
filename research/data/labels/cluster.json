@@ -1828,7 +1828,39 @@
   "seed0": "clean"
  },
  "collision_145": {
-  "seed0": "unsure: the standing pin falls towards the camera (f6-12) and lands much bigger and fatter, its body like a bowling ball with a pin neck (f12-20, x 300-850, y 250-704); no ball is ever seen; could be the pin coming close to the lens"
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      10,
+      15
+     ],
+     "box": [
+      280,
+      250,
+      720,
+      704
+     ],
+     "description": "the falling pin suddenly changes: its bottom swells into a bowling-ball body and its end becomes a small knob (user: f10-15)"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      48,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear (user): not used as clean or moving"
+    }
+   ]
+  }
  },
  "collision_196": {
   "seed0": {
