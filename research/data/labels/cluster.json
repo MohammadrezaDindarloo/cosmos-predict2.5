@@ -1554,7 +1554,24 @@
   "seed0": "clean"
  },
  "0074_perspective-center_trimmed-light-on-block": {
-  "seed0": "unsure: the shadow of the rectangular block takes a bottle shape with a slanted neck (f40-64, x 450-560, y 250-480) that the block cannot cast; the block itself stays the same"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      34,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear (user): not a hallucination, not used as clean or moving"
+    }
+   ]
+  }
  },
  "0110_perspective-center_trimmed-match": {
   "seed0": {
