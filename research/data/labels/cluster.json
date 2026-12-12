@@ -1639,7 +1639,7 @@
   "seed0": "unsure: a small dark-blue object shows between her hands at her lap (f38-47, x 380-560, y 420-620) and is gone again when she lifts her arms; very dark and maybe held from before, too faint to call"
  },
  "mechanics_242": {
-  "seed0": "unsure: a tiny faint ball shows beside the near player's head (f10-14, x 280-340, y 240-300), maybe from behind him, then floats around the upper wall for 80 frames without anyone hitting it; too small and faint to call an appear"
+  "seed0": "clean"
  },
  "0029_perspective-center_trimmed-ball-train": {
   "seed0": "clean"
