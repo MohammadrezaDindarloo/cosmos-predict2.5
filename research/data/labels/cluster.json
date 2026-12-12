@@ -558,10 +558,27 @@
   }
  },
  "mechanics_81": {
-  "seed0": "clean"
+  "seed0": "exclude (user decision): messy"
  },
  "ttTPAWrn110_45_0to227": {
-  "seed0": "unsure: once water pours in (f14), the whole oranges dissolve into orange juice within about 20 frames (f16-36, x 280-900, y 0-704) with no blades seen turning; a fast morph inside a splash, no clean onset"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      0,
+      39
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear (user): not a hallucination, not used as clean or moving"
+    }
+   ]
+  }
  },
  "collision_399": {
   "seed0": "clean"
