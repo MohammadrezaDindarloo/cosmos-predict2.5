@@ -2504,39 +2504,7 @@
   }
  },
  "Pmq00R5zrEo_9_0to107": {
-  "seed0": {
-   "events": [
-    {
-     "type": "appear",
-     "frames": [
-      2,
-      6
-     ],
-     "box": [
-      560,
-      170,
-      900,
-      310
-     ],
-     "description": "the blue car fades in on the middle of the bridge (faint f3, solid f6) instead of driving in from an edge"
-    }
-   ],
-   "ignore": [
-    {
-     "frames": [
-      7,
-      92
-     ],
-     "box": [
-      0,
-      0,
-      1280,
-      450
-     ],
-     "description": "the car crosses the bridge trailing a growing cloud of spray and leaves at the left edge (f72); the spray stays"
-    }
-   ]
-  }
+  "seed0": "clean"
  },
  "PNs68O5JSKg_160_0to156": {
   "seed0": "clean"
@@ -2746,7 +2714,7 @@
   }
  },
  "QfWrBHgD9go_5_0to145": {
-  "seed0": "unsure: the bottle comes in at the top edge and pours onto the honey dispenser instead of the mug; the stream runs down the outside of the dispenser, and its faceted glass slowly turns into a smooth jar full of orange syrup (f40-70, x 650-850); gradual, no clear onset"
+  "seed0": "exclude (user decision): the bottle comes in at the top edge and pours onto the honey dispenser instead of the mug; the stream runs down the outside of the dispenser, and its faceted glass slowly turns into a smooth jar full of orange syrup (f40-70, x 650-850); gradual, no clear onset"
  },
  "VJ82LkozoT0_60_0to175": {
   "seed0": "clean"
