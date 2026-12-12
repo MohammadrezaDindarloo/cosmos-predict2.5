@@ -1,12 +1,14 @@
-% One-page IEEE conference report. Build: python -m research.report.make_figure (from repo root), then pdflatex main.tex
+% IEEE conference report, three pages. Build (from the repo root): python -m research.report.make_figure,
+% then in research/report: pdflatex main.tex (twice).
 \documentclass[conference]{IEEEtran}
 \usepackage{graphicx}
 \usepackage{amsmath}
 \usepackage{capt-of}
+\usepackage{booktabs}
 
 \begin{document}
 
-\title{Where Does a World Model Hallucinate?}
+\title{Where Does a World Model Hallucinate?\\ Reading Hallucinations from the Activation Stream of Cosmos}
 
 \author{}
 
@@ -20,11 +22,9 @@
 the image with the bus sign erased (row 2, cyan box; only the input image is edited, all later
 frames are generated). Rows 3--4: per token, how much the \emph{activations} (not the pixels) of the
 first and last DiT block differ between the two runs (bright = large), at the first denoising step.
-There, all generated frames are still the same random noise in both runs, so block 0 changes only
-at the sign in the input image, while block 27 has already carried the change forward in time
-through attention. In block 27 the sign's reflection on the left lights up too, although its pixels are
-identical: attention has linked it to the sign. As the prompt names the sign ``87D'', the model redraws
-it from frame 1 on with invented text (frame 92): a hallucination at the tokens that changed.}
+Block 0 changes only at the sign; block 27 has carried the change forward in time and also marks the
+sign's reflection on the left, whose pixels are identical. As the prompt names the sign ``87D'', the
+model redraws it with invented text (frame 92): a hallucination at the tokens that changed.}
 \label{fig:locality}
 \vspace{0.2\baselineskip}}
 \makeatother
@@ -32,59 +32,199 @@ it from frame 1 on with invented text (frame 92): a hallucination at the tokens 
 \maketitle
 
 \begin{abstract}
-Video world models sometimes \emph{hallucinate}: objects vanish, duplicate, or appear.
-We propose to detect hallucinations from inside the model, by treating the
-activations of its diffusion transformer as features and flagging the ones that look unusual
-(out-of-distribution). An experiment on Cosmos-Predict2.5 shows the key property this needs: a change in
-one part of the video stays in the activations of that part (deeper layers also link related content).
+Video world models sometimes \emph{hallucinate}: objects vanish, appear, merge or change shape.
+We ask whether such a hallucination can be read from inside the model, from the activations of its
+diffusion transformer, at the place and the moment where it happens. On Cosmos-Predict2.5 we first show
+that a local change in the video stays in the activations of that place. We then label 110
+hallucinations in 128 generated videos and compare each with normal moving objects of the same size at
+the same moment. On scenes never seen in training, what a single middle block writes at the onset
+separates the two with AUROC 0.85, and a small LSTM that reads a whole region through time also reaches
+0.85. Without being told where to look, the same detector slid over the frame finds the hallucinated
+moment with AUROC 0.75 and points into the hallucinated region in 66\% of cases (chance: 19\%).
 \end{abstract}
 
 \begin{IEEEkeywords}
-world models, video generation, hallucination, out-of-distribution detection
+world models, video generation, hallucination detection, interpretability, activations
 \end{IEEEkeywords}
 
 \section{Idea}
-A world model such as Cosmos-Predict2.5~\cite{cosmos} turns an image into a video by denoising it
-with a diffusion transformer (DiT). Inside the DiT the video is a $24\times44\times80$ grid of
-\emph{tokens}, each a $16\times16$ pixel patch over about 4 frames; each of the 28 blocks gives
-every token a 2048-number activation vector.
+A world model turns an image into a video of what happens next. When it hallucinates, the video often
+still looks sharp; what is wrong is the physics or the identity of things. We propose to detect this from
+the inside: to make an object vanish, the network has to \emph{decide} it, so the decision should leave a
+trace in its activations, in the tokens of that place and at that moment. The paper follows four
+questions. (1)~Does a change in one place stay in the activations of that place
+(Sec.~\ref{sec:locality})? (2)~Do hallucinations leave a trace, and in which block and at which moment
+(Sec.~\ref{sec:map})? (3)~Can a detector read it from a given region (Sec.~\ref{sec:box})? (4)~Can it
+find the region by itself (Sec.~\ref{sec:frame})?
 
-We collect token activations from many \emph{clean} videos to learn what ``normal'' looks like.
-In a new video we score each token by its distance from normal, e.g.\ a Mahalanobis
-distance~\cite{lee2018}. High-scoring tokens form a map of \emph{where} and \emph{when} the model
-hallucinated. The key assumption is \emph{locality}: a
-hallucination in one region must show up in the tokens of that region.
+\section{Cosmos-Predict2.5 and What We Record}
+\label{sec:cosmos}
+Cosmos-Predict2.5~\cite{cosmos} (2B parameters, image-to-video) generates 93 frames at
+$704\times1280$ from one image and a text prompt. A video autoencoder compresses the video $4\times$
+in time and $8\times$ in space, and the diffusion transformer (DiT) cuts the result into $2\times2$
+patches. The DiT therefore sees the video as a grid of $24\times44\times80=84{,}480$ \emph{tokens},
+each a $16\times16$ pixel patch over about 4 frames; time slot 0 is the input image. The DiT has 28
+blocks. In each block every token attends to all other tokens of the video (space and time together)
+and to the text, then passes an MLP. The block's result is \emph{added} to the token's vector of 2048
+numbers, the \emph{residual stream}: $h_n = h_{n-1} + f_n(h_{n-1})$. Generation takes 36 denoising
+steps from noise to video.
 
-\section{Example: Erasing a Bus Sign}
-We need two videos that differ in one known place: we erase the illuminated sign
-of a bus in the input image (Fig.~\ref{fig:locality}, $6\times2$ tokens) and generate a video from
-the original and from the edited image with the same seed and prompt. For each token we compute the
-relative change $\lVert a_\text{orig}-a_\text{edit}\rVert / \lVert a_\text{orig}\rVert$ in five
-blocks at three denoising steps.
+We attach forward hooks to the loaded model (no weight is changed) and store, for every token, the
+output of all 28 blocks at a few denoising steps, compressed from 2048 to 256 numbers by one fixed random
+projection (it approximately keeps lengths and angles). The detectors use step 20 of 36, when the
+content of the video is decided but not yet fixed. As the feature of a token we use what block $n$
+\emph{writes} into the stream, $w_n=h_n-h_{n-1}$: its direction $w_n/\lVert w_n\rVert$ and its size
+relative to the stream, $\lVert w_n\rVert/\lVert h_n\rVert$ (257 numbers per block). A box labelled in
+pixels maps directly to its tokens.
 
-\textbf{Results.} (1)~Running the original twice gives zero change, so all differences come from
-the edit. (2)~In the input frame at the first denoising step the change is $\approx1.0$ inside the sign in
-every block, $0.006$--$0.03$ outside on average. (3)~Deeper blocks carry the change forward in time: in
-the first generated frames it is $0.87$ inside the sign in block 27, below $0.06$ outside. (4)~Attention mixes tokens: the sign's reflection
-(pixels unchanged) changes by $0.006$ in block 0, like the background, but by $0.21$ in block 27
-(Fig.~\ref{fig:locality}, row 4). Early blocks locate sharply; deep blocks also mark related
-content, so the block choice matters.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_map.pdf}
+\caption{One block, one moment. Each cell: AUROC of a classifier that sees only what one block writes,
+at one 4-frame step around the onset; hallucination box vs.\ normal moving boxes of the same size at the
+same moment, new scenes. The rise at the onset (black frame) is strongest in the middle blocks.}
+\label{fig:map}
+\end{figure}
 
-\section{Why the Example Helps}
-The intuition: \emph{the network thinks about a region of the video in the tokens of that
-region}. A local change in the picture caused a local change inside the network. A
-hallucination is also a local change, only one the model makes by itself, so it should leave the
-same trace; the invented sign text appears exactly where the tokens light up.
+\section{Locality: Erasing a Bus Sign}
+\label{sec:locality}
+We erase the illuminated sign of a bus in the input image (Fig.~\ref{fig:locality}, $6\times2$ tokens)
+and generate from the original and the edited image with the same seed and prompt (running the original
+twice changes nothing: generation is deterministic). Per token we compute the relative change
+$\lVert a_\text{orig}-a_\text{edit}\rVert / \lVert a_\text{orig}\rVert$. In the input frame at the first
+step it is $\approx1.0$ inside the sign in every block and $0.006$--$0.03$ outside. Deeper blocks carry
+the change forward in time ($0.87$ inside the sign in block 27 in the first generated frames, below
+$0.06$ outside) and also mark related content: the sign's reflection, whose pixels are unchanged,
+changes by $0.006$ in block 0 but by $0.21$ in block 27. A local change in the picture causes a local
+change inside the network. A hallucination is a local change the model makes by itself, so it should
+leave the same kind of trace.
 
-Any pixel box maps to its tokens, so a hallucination labelled in pixels (a vanishing object, four
-pears becoming five) becomes a set of ``hallucinated'' tokens, and detecting them is a standard
-out-of-distribution problem. Next, we build about 100 robot-scene videos with labelled, simple
-hallucinations to test this.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_scanner.pdf}
+\caption{Where the scanner looks, for six hallucinations picked at random from new scenes, at their onset.
+Green: the labelled box (never given to the detector). Colour: how suspicious the best box over each
+place is. White: the most suspicious box, the place the scanner reports; ``found'' if its centre lies in
+the label. Top: a skater's legs turn into a second skater; a car's front melts like tar at a wall; a
+water jet appears under a distant boat (missed). Bottom: balls of a Newton's cradle vanish (missed, but
+the reported box overlaps the label); a second ball comes out of a ball on a pillow; rolling balls
+multiply and merge.}
+\label{fig:scanner}
+\end{figure*}
 
-\begin{thebibliography}{1}
+\section{Data and a Fair Test}
+\label{sec:data}
+\textbf{Videos.} We generated videos from the first frames and prompts of PhyGround~\cite{phyground}
+(collisions, mechanics, fluids; real and staged scenes) and from two Physics-IQ~\cite{physicsiq}
+scenes at four seeds, screened them by eye and kept 128: 72 with at least one hallucination and 56
+clean. Each of the 110 hallucinations (an object appears, vanishes, duplicates, merges or deforms) is
+labelled with a box and a frame range and checked by a person.
+
+\textbf{What counts as hallucinated.} Only the \emph{onset}: the box from one frame before the first
+wrong frame to three frames after. Later the model just continues its own mistake, and the activations
+look ordinary again.
+
+\textbf{What it is compared with.} A detector could win by finding motion, or by learning \emph{when}
+hallucinations tend to happen. So every hallucination box is compared with 8 \emph{normal} boxes of the
+same size at \emph{the same moment} (in the same or other videos), placed where nothing is wrong and on
+about as much moving content as the hallucination box. The scenes are split into 5 groups; every number
+below is on scenes the detector never saw (95 hallucinations), pooled over the groups. We report the
+AUROC: the chance that a random hallucination scores higher than a random normal example (0.5 =
+guessing, 1 = perfect).
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Where and when the stream shows a hallucination}
+\label{sec:map}
+For each block and each moment around the onset we train one simple classifier (logistic regression)
+on what that single block writes in the box (mean and maximum over the box's tokens). Fig.~\ref{fig:map}
+shows the result. Long before the onset the cells sit near 0.6. At the onset they rise sharply, most in
+the middle blocks (9--13): block 12 at the onset reaches 0.85, block 10 0.84. The signal fades within
+about 12 frames, when the hallucination has become part of the scene. The trace is therefore
+\emph{local in time} and concentrated in \emph{the middle of the network}.
+
+
+\subsection{A detector for a given region}
+\label{sec:box}
+Not every token inside a labelled box is hallucinated (part of the box is background), so labels per
+token are noisy. We therefore label the \emph{box}. A small network reads every token of the box
+through time (an LSTM with 64 units), weighs the tokens by attention and gives one score for the
+box~\cite{ilse2018}; it learns by itself which tokens matter. Reading what the middle blocks 6--20
+write from 8 frames before to 8 frames after the onset gives 0.85, stable over four trainings
+(0.84--0.86; Table~\ref{tab:results}, top). A \emph{live} version that sees only frames up to the onset,
+as a detector running during generation would, still reaches 0.82. Judging each token alone and
+pooling afterwards gives only 0.73. For 74\% of the hallucinations, the box scores higher than all 8
+of its normal boxes. Normal boxes from elsewhere in hallucinated videos are told apart as well as those
+from clean videos (0.89 vs.\ 0.86): the detector responds to the place, not to the video.
+
+\begin{table}[t]
+\caption{Detectors on new scenes (AUROC, mean of four trainings)}
+\label{tab:results}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lc@{}}
+\toprule
+\multicolumn{2}{@{}l}{\emph{A box is given: hallucination vs.\ normal moving boxes}} \\
+\midrule
+LSTM, what blocks 6--20 write, $-8$ to $+8$ frames & \textbf{0.85} \\
+\quad the same, live (frames up to the onset only) & 0.82 \\
+LSTM, full stream of 6 blocks, up to the onset & 0.81 \\
+No LSTM: each token alone, box = its top 10\% & 0.73 \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{No box: hallucinated vs.\ clean moments (points into the box)}} \\
+\midrule
+LSTM trained on whole frames & 0.69 (44\%) \\
+Box LSTM as a scanner, 301 boxes & 0.74 (66\%) \\
+\quad also trained on random clean boxes & \textbf{0.75} (66\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Finding the region without a box}
+\label{sec:frame}
+In practice nobody gives the box. We compare a hallucinated moment (the whole frame around an onset) with
+the same moment in videos where nothing is wrong. Training the same LSTM on whole frames
+(3{,}520 tokens) works only moderately (0.69): with fewer than 100 examples it is hard to learn
+\emph{where} to look in such a large input. It works better to train on boxes and then \emph{search}:
+we slide the box detector over the frame with 301 boxes of 5 sizes and keep the most suspicious one
+(Table~\ref{tab:results}, bottom). Adding random clean boxes, moving or not, to its training (a
+scanner also meets background) gives AUROC 0.75, and the centre of its most suspicious box lies in the
+labelled region for 66\% of the hallucinations, against 19\% by chance (Fig.~\ref{fig:scanner}). Over
+the video its score rises at the onset and falls back afterwards, while clean videos stay flat
+(Fig.~\ref{fig:time}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_time.pdf}
+\caption{The scanner over time: the score of the whole frame lined up on each hallucination's onset
+(94 events), against clean videos at the same moments. Lines: means; bands: the middle half. Scores are
+standardised on the clean videos (0 = a typical clean moment).}
+\label{fig:time}
+\end{figure}
+
+
+\section{Discussion and Next Steps}
+The activation stream of Cosmos shows a hallucination where and when it happens: the trace is local
+(Sec.~\ref{sec:locality}), appears at the onset, mainly in the middle blocks (Fig.~\ref{fig:map}), and
+is strong enough for a detector on new scenes (0.85 with a box, 0.75 without). This holds against the
+hardest fair comparison we could build: normal objects that move as much, at the same moment.
+
+\textbf{Limits.} The test has 95 hallucinations, so each AUROC carries about $\pm0.04$. Deciding for a
+\emph{whole video} is still weak (AUROC 0.65 from its highest-scoring moment): a clean video has
+$23$ moments $\times$ 301 boxes of chances to look suspicious once. Several of the strongest alarms in
+``clean'' videos look wrong by eye (a ball vanishing into a climber, objects appearing from nowhere), so
+part of these false alarms may be missed labels. We used one model and one denoising step.
+
+\textbf{Next.} Recheck the flagged clean videos, label more hallucinations (the main limit), require a
+few suspicious moments in a row before flagging a video, and test whether the signal appears early
+enough in the denoising to stop or repair a hallucination during generation.
+
+\begin{thebibliography}{4}
 \bibitem{cosmos} NVIDIA, ``Cosmos-Predict2.5,'' 2025.
-\bibitem{lee2018} K. Lee, K. Lee, H. Lee, and J. Shin, ``A simple unified framework for detecting
-out-of-distribution samples and adversarial attacks,'' in \emph{NeurIPS}, 2018.
+\bibitem{phyground} ``PhyGround,'' arXiv:2605.10806, 2026.
+\bibitem{physicsiq} S. Motamed \emph{et al.}, ``Do generative video models understand physical principles?'' arXiv:2501.09038, 2025.
+\bibitem{ilse2018} M. Ilse, J. Tomczak, and M. Welling, ``Attention-based deep multiple instance learning,'' in \emph{ICML}, 2018.
 \end{thebibliography}
 
 \end{document}

@@ -158,7 +158,7 @@ video{width:100%;max-width:1296px;border-radius:6px;background:#000;display:bloc
 {
 const D = /*DATA*/null;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const f2 = x => x == null ? "–" : x.toFixed(2);
+const f2 = x => x == null ? "–" : (Math.round(x * 100 + 1e-9) / 100).toFixed(2);  // toFixed alone rounds 0.845 down
 const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
 const step = D.step;
 document.querySelectorAll(".stepn").forEach(e => e.textContent = step);

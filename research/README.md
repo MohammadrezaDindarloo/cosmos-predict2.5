@@ -111,7 +111,7 @@ hallucinations (so the place in the video tells nothing). 95 events in new scene
 
 **Where and when (`stream_map`).** One detector per block and moment, on what the block writes into the stream
 (h(n) - h(n-1)), hallucination box vs normal moving boxes of the same size: best block 12 at the onset, AUROC
-0.84 (0.845; block 10: 0.84). The middle blocks (9-13) carry it most; long before the onset the cells sit near 0.61,
+0.85 (block 10: 0.84). The middle blocks (9-13) carry it most; long before the onset the cells sit near 0.61,
 so the signal is the rise at the onset; it fades within about 12 frames.
 
 **On a box (`bags`, group LSTM: every token of the box through time, attention over the tokens).** Event box vs
