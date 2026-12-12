@@ -2745,7 +2745,24 @@
   "seed0": "clean"
  },
  "mechanics_278": {
-  "seed0": "unsure: the athlete hangs mid-air beside the pole for 60 frames with one foot stuck to it, and the body turns from a back view to a front view (f28-40, x 300-1000, y 0-500) before sliding down to sit; strange motion and a gradual change, no clear appear/vanish"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      35,
+      75
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear (user): not a hallucination, not used as clean or moving"
+    }
+   ]
+  }
  },
  "mechanics_449": {
   "seed0": {
