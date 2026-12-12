@@ -695,8 +695,8 @@
     {
      "type": "vanish",
      "frames": [
-      49,
-      52
+      48,
+      50
      ],
      "box": [
       820,
@@ -704,7 +704,7 @@
       960,
       540
      ],
-     "description": "the mug handle on the right fades away (f49-50) although the mug is turning it towards the camera"
+     "description": "the mug handle on the right shrinks (f48) and is gone (f50) although the mug is turning it towards the camera"
     },
     {
      "type": "duplicate",
@@ -722,6 +722,19 @@
     }
    ],
    "ignore": [
+    {
+     "frames": [
+      51,
+      52
+     ],
+     "box": [
+      790,
+      370,
+      1000,
+      590
+     ],
+     "description": "unclear (user): between the two events, a ghostly handle forms"
+    },
     {
      "frames": [
       57,
@@ -757,13 +770,27 @@
       190
      ],
      "description": "a second yellow marble appears under the green ramp (faint f70, clear f72) while the first marble still sits at the top"
+    },
+    {
+     "type": "duplicate",
+     "frames": [
+      83,
+      87
+     ],
+     "box": [
+      490,
+      190,
+      680,
+      360
+     ],
+     "description": "the marble in the purple cup doubles (user: f83): a faint copy stays in the cup while another falls through the cup bottom (f86-88)"
     }
    ],
    "ignore": [
     {
      "frames": [
       74,
-      92
+      82
      ],
      "box": [
       350,
@@ -772,6 +799,19 @@
       704
      ],
      "description": "the copy falls down through the ramps while the original stays at the top"
+    },
+    {
+     "frames": [
+      88,
+      92
+     ],
+     "box": [
+      350,
+      60,
+      900,
+      704
+     ],
+     "description": "after both duplications: the copies keep falling"
     }
    ]
   }
