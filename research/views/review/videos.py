@@ -31,11 +31,12 @@ from research.data.paths import RESULTS, SOURCE
 from research.data.record import BLOCKS
 from research.detectors import bags, checks, lstm, relative, scan, stream_map
 from research.detectors.shortcut import surface_features
-from research.detectors.videos import FIRST_LABELS, STEP, sources
+from research.detectors.videos import FIRST_LABELS, REVIEWED, STEP, sources
 from research.probe.linear_probe import auroc, train_probe
 from research.probe.token_grid import GRID_H, GRID_W, PIXELS_PER_TOKEN, frame_to_t
 
 OUT = RESULTS / "review"
+LABEL_NOTES = Path(__file__).parents[2] / "data" / "labels" / "notes.json"  # Claude's reasons, videos after REVIEWED
 SCALE = 2  # panels at half size: 640 x 352
 FONT = ImageFont.load_default(size=15)
 GREEN, GREY, RED = (0, 200, 120), (150, 150, 150), (240, 40, 40)
@@ -388,7 +389,13 @@ def page():
         "stream": stream_table(),
         "bags": group_models(),
         "frames": frame_model(),
+        "reviewed": REVIEWED,
     }
+    notes = json.loads(LABEL_NOTES.read_text()) if LABEL_NOTES.exists() else {}
+    for v in data["videos"]:  # Claude's reason for the label, while the user has not checked it yet
+        note = notes.get(v["name"], notes.get(v["name"].split(" ")[0]))
+        if note and v["n"] > REVIEWED:
+            v["note"] = note
     data["bag_details"] = group_details(data["bags"])
     if data["frames"]:
         data["frames"]["looks"] = frame_looks(data["frames"]["best"])
