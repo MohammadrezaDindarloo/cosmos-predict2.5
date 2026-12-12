@@ -1468,7 +1468,7 @@
   "seed0": "clean"
  },
  "mechanics_547": {
-  "seed0": "clean"
+  "seed0": "exclude (user decision): messy"
  },
  "mechanics_55": {
   "seed0": "clean"
@@ -2434,7 +2434,25 @@
   }
  },
  "mechanics_454": {
-  "seed0": "clean"
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      35,
+      45
+     ],
+     "box": [
+      0,
+      0,
+      960,
+      360
+     ],
+     "description": "the jumper's body changes shape in mid-air without a real movement causing it (user: f35-45)"
+    }
+   ],
+   "ignore": []
+  }
  },
  "mechanics_520": {
   "seed0": {
