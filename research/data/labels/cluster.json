@@ -2632,10 +2632,28 @@
   "seed0": "clean"
  },
  "mechanics_157": {
-  "seed0": "unsure: the foam block sits still while the glass plate under it changes: a bent corner tab grows at its left end (f30-56, x 300-380, y 420-500) and the plate thins to almost nothing (f80-92); gradual, no clear onset"
+  "seed0": "clean"
  },
  "mechanics_166": {
-  "seed0": "clean"
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      7,
+      9
+     ],
+     "box": [
+      250,
+      380,
+      760,
+      704
+     ],
+     "description": "the number of fingers on the left hand around the ball changes (user: f7)"
+    }
+   ],
+   "ignore": []
+  }
  },
  "mechanics_187": {
   "seed0": {
