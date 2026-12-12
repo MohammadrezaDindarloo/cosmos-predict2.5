@@ -974,7 +974,24 @@
   "seed0": "clean"
  },
  "collision_264": {
-  "seed0": "clean"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      20,
+      30
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear (user): not a hallucination, not used as clean or moving"
+    }
+   ]
+  }
  },
  "collision_292": {
   "seed0": {
@@ -1976,7 +1993,24 @@
   }
  },
  "collision_283": {
-  "seed0": "clean"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      30,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear (user): not a hallucination, not used as clean or moving"
+    }
+   ]
+  }
  },
  "collision_298": {
   "seed0": {
