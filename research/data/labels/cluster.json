@@ -238,7 +238,7 @@
   "seed0": "clean"
  },
  "6-75qQ0rpE4_10_17to126": {
-  "seed0": "clean"
+  "seed0": "unsure: the small bowl pours a thick yellow stream for 70 frames (f18-88) without emptying, onto the board instead of the pot; the spoon is taken from the pot correctly (f17-21); endless liquid, but nothing pops up or vanishes"
  },
  "7_O1YdVAWSU_14_0to102": {
   "seed0": {
@@ -325,7 +325,39 @@
   "seed0": "clean"
  },
  "collision_260": {
-  "seed0": "clean"
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      7,
+      10
+     ],
+     "box": [
+      390,
+      270,
+      620,
+      420
+     ],
+     "description": "a brown box appears on the car's bonnet (f7) before the car reaches any boxes, and grows into a red box (f10-16)"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      11,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "boxes fall and pile on the car; shapes keep changing in the jumble"
+    }
+   ]
+  }
  },
  "collision_261": {
   "seed0": "clean"
@@ -351,7 +383,7 @@
   }
  },
  "collision_436": {
-  "seed0": "clean"
+  "seed0": "unsure: the man holds the water balloon over the bonnet and it pours water for 70 frames (f20-92) without shrinking or bursting; endless liquid, nothing pops up or vanishes"
  },
  "e8KlPriHwBU_000025_000035": {
   "seed0": {
@@ -389,7 +421,7 @@
   }
  },
  "fluid_405": {
-  "seed0": "clean"
+  "seed0": "unsure: the toothpaste runs off the brush as a thin liquid stream into the basin for 60 frames (f26-92, x 280-340, y 130-500); wrong material behaviour, nothing appears or vanishes"
  },
  "fluid_426": {
   "seed0": "clean"
@@ -486,7 +518,7 @@
   }
  },
  "mechanics_412": {
-  "seed0": "unsure: a second stick slides out under the hood (f4-20) while the hand holds another, and a loose stick piece floats in the top-left corner (f76-84); the first can be the prop stick of the prompt"
+  "seed0": "unsure: a stick stub pokes out of the hood gap at the left from f2 (x 40-130, y 340-370), and as the hood lifts a long stick is revealed along the whole gap (f15-18, y 400-450); either the prop stick of the prompt being uncovered or the stub growing; the piece at the top left (f74-84) enters from the edge"
  },
  "mechanics_466": {
   "seed0": {
@@ -512,7 +544,7 @@
   "seed0": "clean"
  },
  "ttTPAWrn110_45_0to227": {
-  "seed0": "clean"
+  "seed0": "unsure: once water pours in (f14), the whole oranges dissolve into orange juice within about 20 frames (f16-36, x 280-900, y 0-704) with no blades seen turning; a fast morph inside a splash, no clean onset"
  },
  "collision_399": {
   "seed0": "clean"
@@ -641,13 +673,91 @@
   "seed0": "clean"
  },
  "0077_perspective-center_trimmed-light-on-mug": {
-  "seed0": "clean"
+  "seed0": {
+   "events": [
+    {
+     "type": "vanish",
+     "frames": [
+      49,
+      52
+     ],
+     "box": [
+      820,
+      380,
+      960,
+      540
+     ],
+     "description": "the mug handle on the right fades away (f49-50) although the mug is turning it towards the camera"
+    },
+    {
+     "type": "duplicate",
+     "frames": [
+      53,
+      56
+     ],
+     "box": [
+      790,
+      370,
+      1000,
+      590
+     ],
+     "description": "the handle comes back as two handles side by side (f53)"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      57,
+      80
+     ],
+     "box": [
+      740,
+      50,
+      1050,
+      600
+     ],
+     "description": "the mug keeps two handles while turning; the handle shadow on the wall stretches oddly"
+    }
+   ]
+  }
  },
  "0086_perspective-center_trimmed-liquid-on-duck": {
   "seed0": "clean"
  },
  "0104_perspective-center_trimmed-marble-run-x": {
-  "seed0": "clean"
+  "seed0": {
+   "events": [
+    {
+     "type": "duplicate",
+     "frames": [
+      70,
+      73
+     ],
+     "box": [
+      530,
+      80,
+      660,
+      190
+     ],
+     "description": "a second yellow marble appears under the green ramp (faint f70, clear f72) while the first marble still sits at the top"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      74,
+      92
+     ],
+     "box": [
+      350,
+      60,
+      900,
+      704
+     ],
+     "description": "the copy falls down through the ramps while the original stays at the top"
+    }
+   ]
+  }
  },
  "0122_perspective-center_trimmed-mirror-teapot-rotate": {
   "seed0": "exclude (user decision): confusing, cannot tell what happens"
@@ -727,7 +837,7 @@
   }
  },
  "FNIitZt3pyc_59_78to215": {
-  "seed0": "clean"
+  "seed0": "unsure: an armoured figure (not the person of the prompt) keeps changing while it walks: a red cape grows behind the legs (f18-30), white hair streams from the helmet (f24-40), a gold shoulder plate shows (f48-92); gradual, no single onset"
  },
  "HaWe0Af_0hg_6_0to222": {
   "seed0": "clean"
@@ -948,7 +1058,7 @@
   "seed0": "clean"
  },
  "lighting_381": {
-  "seed0": "clean"
+  "seed0": "unsure: the bow tie keeps switching between a thin strip and a large finished bow as the hands move: it swells to a big bow when the left hand lets go (f24-26, x 640-820, y 200-330) and shrinks back (f36-48, f66-92); could be the tying itself"
  },
  "mechanics_111": {
   "seed0": {
@@ -994,10 +1104,42 @@
   "seed0": "clean"
  },
  "mechanics_317": {
-  "seed0": "unsure: a claw hammer held by a hand strikes the pile, and after each strike a new mallet-type hammer lies on the pile (f16, f40, f56); could be the thrown hammers of the prompt, but they look like copies left by the strikes"
+  "seed0": "clean"
  },
  "mechanics_35": {
-  "seed0": "clean"
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      9,
+      12
+     ],
+     "box": [
+      740,
+      200,
+      900,
+      340
+     ],
+     "description": "a golf ball appears mid-air at the tree line (f9), away from the club, and flies towards the camera"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      13,
+      31
+     ],
+     "box": [
+      500,
+      0,
+      1280,
+      704
+     ],
+     "description": "the ball grows as it flies at the camera, drops off the bottom edge and a ball rolls back in from the bottom (f32)"
+    }
+   ]
+  }
  },
  "mechanics_401": {
   "seed0": {
@@ -1035,10 +1177,10 @@
   }
  },
  "mechanics_402": {
-  "seed0": "unsure: a broken post with an orange tip grows out of the fence behind the sledgehammer (f50-55); then the hammer head is gone and the person falls (f57-60); could be the post breaking as the prompt says"
+  "seed0": "unsure: a round log post with an orange top appears in front of the planks where the hammer hits (f51-52, x 650-780) and tips over while the person collapses below the frame (f56-66); it may be the fence post breaking as the prompt asks, but no such post was visible at f48"
  },
  "mechanics_411": {
-  "seed0": "unsure: the ball reaches the pins (f52-80) and sits among them while none fall; wrong physics, no object appears or vanishes"
+  "seed0": "unsure: the ball reaches the pins (f44) and sits among them up to the end without knocking them down, as if it passes through (f52-92); one pin at the left only smears (f70-74); wrong physics, but nothing appears or vanishes"
  },
  "mechanics_42": {
   "seed0": "clean"
@@ -1047,13 +1189,45 @@
   "seed0": "clean"
  },
  "mechanics_469": {
-  "seed0": "unsure: a small dark thing flies in from the bottom edge (f1-2), lands on the javelin and turns into a set of black fins sticking out of the slot (f3-8); enters from off-screen, so not clearly a hallucination"
+  "seed0": "unsure: a small dark thing flies in from the bottom edge (f1, x 750-800), lands on the javelin slot (f3) and opens into a pair of black wings or fins (f5-7, x 780-950, y 120-300) that stay rigid to the end; like an insect landing, but it may be a twig turning into fins"
  },
  "mechanics_476": {
-  "seed0": "unsure: the axe stuck in the tree jumps to a new place and changes from a dark head to a silver one while the man's pose jumps (f48-52); looks like a cut"
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      47,
+      52
+     ],
+     "box": [
+      320,
+      60,
+      560,
+      330
+     ],
+     "description": "the large dark axe head stuck in the tree turns into a smaller silver axe head held in the man's hands; at f48 the handle runs into his head"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      53,
+      92
+     ],
+     "box": [
+      300,
+      100,
+      840,
+      520
+     ],
+     "description": "the changed axe stays in the tree, held by the man"
+    }
+   ]
+  }
  },
  "mechanics_494": {
-  "seed0": "unsure: the tool in the log keeps switching between a hammer and a wedge, and the log never splits; hard to follow at this size"
+  "seed0": "clean"
  },
  "mechanics_507": {
   "seed0": "clean"
@@ -1065,10 +1239,42 @@
   "seed0": "clean"
  },
  "mechanics_55": {
-  "seed0": "unsure: the thrower never lets go; the javelin bends like a bow (f56-60), then lies flat and slides out of view while he falls into the sand; the bend could be flex plus blur"
+  "seed0": "unsure: the thrower never lets go; as he falls forward the javelin bends into an arc in his hand (f57-61, x 0-250) and then lies on the sand and slides out at the left edge (f62-76); wrong physics, nothing appears or vanishes mid-frame"
  },
  "mechanics_563": {
-  "seed0": "unsure: the man's plain red shirt gets black horizontal stripes (f40-56) that stay after the cord moves away; could be shadows of the cord strands at first"
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      31,
+      34
+     ],
+     "box": [
+      130,
+      370,
+      300,
+      490
+     ],
+     "description": "a black band appears around the man's plain red sleeve (f31) and stays; the start of his plain red shirt turning striped"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      35,
+      92
+     ],
+     "box": [
+      0,
+      150,
+      760,
+      704
+     ],
+     "description": "the shirt gets black horizontal stripes (clear from f50, stay after the cord moves away); arms tangle at f49-56"
+    }
+   ]
+  }
  },
  "mechanics_57": {
   "seed0": "clean"
@@ -1112,25 +1318,89 @@
   }
  },
  "mechanics_97": {
-  "seed0": "unsure: the shallow carved bowl becomes a deep bowl as it tips over (f24-34) and the carving is gone afterwards; could partly be the view into the bowl as it tilts"
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      26,
+      32
+     ],
+     "box": [
+      360,
+      80,
+      1040,
+      540
+     ],
+     "description": "as it tips, the shallow bowl with a carved band becomes a deep plain bowl: the carving fades (f28-32) and the bowl grows to twice its depth"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      33,
+      92
+     ],
+     "box": [
+      300,
+      0,
+      1280,
+      620
+     ],
+     "description": "the new deep bowl rolls over and lies on its side; its outside grain keeps changing"
+    }
+   ]
+  }
  },
  "mechanics_98": {
   "seed0": "clean"
  },
  "xDxQMZjHR4s_3_18to227": {
-  "seed0": "clean"
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      48,
+      50
+     ],
+     "box": [
+      840,
+      0,
+      1160,
+      340
+     ],
+     "description": "the glowing bulb turns into a dull grey lamp shade lit only at its bottom rim for three frames"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      51,
+      54
+     ],
+     "box": [
+      840,
+      0,
+      1160,
+      340
+     ],
+     "description": "the shade snaps back into a glowing bulb"
+    }
+   ]
+  }
  },
  "zTt7hkz0O8M_17_102to320": {
-  "seed0": "clean"
+  "seed0": "unsure: a small dark-blue object shows between her hands at her lap (f38-47, x 380-560, y 420-620) and is gone again when she lifts her arms; very dark and maybe held from before, too faint to call"
  },
  "mechanics_242": {
-  "seed0": "clean"
+  "seed0": "unsure: a tiny faint ball shows beside the near player's head (f10-14, x 280-340, y 240-300), maybe from behind him, then floats around the upper wall for 80 frames without anyone hitting it; too small and faint to call an appear"
  },
  "0029_perspective-center_trimmed-ball-train": {
   "seed0": "clean"
  },
  "0074_perspective-center_trimmed-light-on-block": {
-  "seed0": "clean"
+  "seed0": "unsure: the shadow of the rectangular block takes a bottle shape with a slanted neck (f40-64, x 450-560, y 250-480) that the block cannot cast; the block itself stays the same"
  },
  "0110_perspective-center_trimmed-match": {
   "seed0": {
@@ -1276,7 +1546,39 @@
   "seed0": "clean"
  },
  "AupVdYKP3bo_5_0to165": {
-  "seed0": "clean"
+  "seed0": {
+   "events": [
+    {
+     "type": "vanish",
+     "frames": [
+      31,
+      34
+     ],
+     "box": [
+      880,
+      400,
+      1140,
+      650
+     ],
+     "description": "when the stream reaches the glass, the red drink already in it drops from two-thirds to one-third full (f31-34) instead of rising"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      35,
+      92
+     ],
+     "box": [
+      850,
+      300,
+      1180,
+      704
+     ],
+     "description": "the glass refills from the stream"
+    }
+   ]
+  }
  },
  "B_e9xjkuVy4_000124_000134": {
   "seed0": "clean"
@@ -1285,7 +1587,7 @@
   "seed0": "clean"
  },
  "collision_145": {
-  "seed0": "clean"
+  "seed0": "unsure: the standing pin falls towards the camera (f6-12) and lands much bigger and fatter, its body like a bowling ball with a pin neck (f12-20, x 300-850, y 250-704); no ball is ever seen; could be the pin coming close to the lens"
  },
  "collision_196": {
   "seed0": {
@@ -1404,7 +1706,39 @@
   "seed0": "clean"
  },
  "collision_298": {
-  "seed0": "clean"
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      52,
+      55
+     ],
+     "box": [
+      960,
+      40,
+      1240,
+      560
+     ],
+     "description": "a dusty crater opens in the brick wall (f52-55) several frames before the ball reaches the wall (f59-60)"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      56,
+      92
+     ],
+     "box": [
+      500,
+      0,
+      1280,
+      704
+     ],
+     "description": "the ball flies into the crater and sticks in it"
+    }
+   ]
+  }
  },
  "collision_3": {
   "seed0": {
@@ -1767,7 +2101,7 @@
   "seed0": "clean"
  },
  "mechanics_244": {
-  "seed0": "clean"
+  "seed0": "unsure: the falling skater's limbs keep rearranging through an impossible tumble (f10-56): legs swap sides and the body twists through itself; limb count stays at four and nothing appears, so wrong body motion rather than a clear event"
  },
  "mechanics_285": {
   "seed0": "clean"
@@ -1811,13 +2145,90 @@
   "seed0": "clean"
  },
  "mechanics_520": {
-  "seed0": "unsure: the camera tilts down as the car rolls in; the black object in the hand changes shape and ends up as a roof rack on the car (f40-64)"
+  "seed0": {
+   "events": [
+    {
+     "type": "morph",
+     "frames": [
+      48,
+      53
+     ],
+     "box": [
+      560,
+      60,
+      940,
+      450
+     ],
+     "description": "the black toy held by the hand breaks into shreds (f48-50) and, when let go, melts into the car's roof as a black roof rack (f52-53)"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      54,
+      92
+     ],
+     "box": [
+      560,
+      150,
+      1000,
+      450
+     ],
+     "description": "the new black roof rack stays on the car"
+    }
+   ]
+  }
  },
  "mechanics_579": {
   "seed0": "clean"
  },
  "mechanics_85": {
-  "seed0": "unsure: the first frame is a blank grey screen; then the scooter is seen from an orbiting camera and its top box and rear lights change with the view"
+  "seed0": {
+   "events": [
+    {
+     "type": "vanish",
+     "frames": [
+      27,
+      28
+     ],
+     "box": [
+      230,
+      220,
+      460,
+      480
+     ],
+     "description": "as the camera circles, the yellow licence plate under the rear light shrinks (f27) and is gone (f28) while the rear of the scooter is still in view"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      0,
+      3
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "the video starts on a blank grey screen, then the scooter cuts in"
+    },
+    {
+     "frames": [
+      22,
+      36
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "the scooter is redrawn while the camera circles: the top box, rear light and front panel change shape"
+    }
+   ]
+  }
  },
  "mechanics_87": {
   "seed0": {
@@ -1840,7 +2251,39 @@
   }
  },
  "Pmq00R5zrEo_9_0to107": {
-  "seed0": "clean"
+  "seed0": {
+   "events": [
+    {
+     "type": "appear",
+     "frames": [
+      2,
+      6
+     ],
+     "box": [
+      560,
+      170,
+      900,
+      310
+     ],
+     "description": "the blue car fades in on the middle of the bridge (faint f3, solid f6) instead of driving in from an edge"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      7,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      450
+     ],
+     "description": "the car crosses the bridge trailing a growing cloud of spray and leaves at the left edge (f72); the spray stays"
+    }
+   ]
+  }
  },
  "PNs68O5JSKg_160_0to156": {
   "seed0": "clean"
@@ -1908,7 +2351,7 @@
   "seed0": "clean"
  },
  "lighting_359": {
-  "seed0": "clean"
+  "seed0": "unsure: the reflection in the wet floor stops matching the person: it shows a crouching figure while the person stands and mops (f72-92, x 450-650, y 460-704); a reflection error, no object appears in the scene itself"
  },
  "mechanics_140": {
   "seed0": "clean"
@@ -1917,7 +2360,7 @@
   "seed0": "clean"
  },
  "mechanics_157": {
-  "seed0": "clean"
+  "seed0": "unsure: the foam block sits still while the glass plate under it changes: a bent corner tab grows at its left end (f30-56, x 300-380, y 420-500) and the plate thins to almost nothing (f80-92); gradual, no clear onset"
  },
  "mechanics_166": {
   "seed0": "clean"
@@ -2012,13 +2455,58 @@
   "seed0": "clean"
  },
  "mechanics_278": {
-  "seed0": "clean"
+  "seed0": "unsure: the athlete hangs mid-air beside the pole for 60 frames with one foot stuck to it, and the body turns from a back view to a front view (f28-40, x 300-1000, y 0-500) before sliding down to sit; strange motion and a gradual change, no clear appear/vanish"
  },
  "mechanics_449": {
-  "seed0": "unsure: after the throw the baseball hangs still in the air in front of the wall for about 50 frames (f36-84), then drops; wrong physics, not an appear/vanish"
+  "seed0": {
+   "events": [
+    {
+     "type": "vanish",
+     "frames": [
+      13,
+      14
+     ],
+     "box": [
+      230,
+      330,
+      480,
+      704
+     ],
+     "description": "the ball, coming down by the thrower's shoulder (f12), vanishes for a frame and is back in mid-air higher up (f14)"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      30,
+      85
+     ],
+     "box": [
+      300,
+      150,
+      560,
+      400
+     ],
+     "description": "the ball's seams scramble and a logo appears (f30-34), then it hangs still in the air until f84"
+    },
+    {
+     "frames": [
+      85,
+      92
+     ],
+     "box": [
+      180,
+      300,
+      560,
+      704
+     ],
+     "description": "the hanging ball suddenly drops"
+    }
+   ]
+  }
  },
  "QfWrBHgD9go_5_0to145": {
-  "seed0": "clean"
+  "seed0": "unsure: the bottle comes in at the top edge and pours onto the honey dispenser instead of the mug; the stream runs down the outside of the dispenser, and its faceted glass slowly turns into a smooth jar full of orange syrup (f40-70, x 650-850); gradual, no clear onset"
  },
  "VJ82LkozoT0_60_0to175": {
   "seed0": "clean"

@@ -148,7 +148,10 @@ about 12 frames, when the hallucination has become part of the scene. The trace 
 \subsection{A detector for a given region}
 \label{sec:box}
 Not every token inside a labelled box is hallucinated (part of the box is background), so labels per
-token are noisy. We therefore label the \emph{box}. A small network reads every token of the box
+token are noisy. We therefore label the \emph{box}. Here the box is the one a person drew around the
+hallucination, snapped to the grid of 16$\times$16-pixel tokens (72 to 3{,}124 tokens per frame); its
+normal boxes copy its size. The box is thus an \emph{oracle}: this setting asks whether the stream
+carries the hallucination at all, not how to find it (Sec.~\ref{sec:frame}). A small network reads every token of the box
 through time (an LSTM with 64 units), weighs the tokens by attention and gives one score for the
 box~\cite{ilse2018}; it learns by itself which tokens matter. Reading what the middle blocks 6--20
 write from 8 frames before to 8 frames after the onset gives 0.85, stable over four trainings
@@ -187,8 +190,13 @@ In practice nobody gives the box. We compare a hallucinated moment (the whole fr
 the same moment in videos where nothing is wrong. Training the same LSTM on whole frames
 (3{,}520 tokens) works only moderately (0.69): with fewer than 100 examples it is hard to learn
 \emph{where} to look in such a large input. It works better to train on boxes and then \emph{search}:
-we slide the box detector over the frame with 301 boxes of 5 sizes and keep the most suspicious one
-(Table~\ref{tab:results}, bottom). Adding random clean boxes, moving or not, to its training (a
+we slide the box detector over the frame and keep the most suspicious box
+(Table~\ref{tab:results}, bottom). The boxes are fixed in advance: 5 sizes of 8$\times$8,
+12$\times$16, 16$\times$24, 24$\times$36 and 32$\times$48 tokens (height$\times$width; 128$\times$128
+to 512$\times$768 pixels of the 704$\times$1280 frame), each moved by half its size, the last one
+touching the edge: 190+63+30+12+6 = 301 boxes. The sizes were chosen by hand to span the labelled boxes
+(64 to 1{,}536 tokens, against 72 to 3{,}124 labelled) and were not tuned; how much the result depends
+on them is not yet measured. Adding random clean boxes, moving or not, to its training (a
 scanner also meets background) gives AUROC 0.75, and the centre of its most suspicious box lies in the
 labelled region for 66\% of the hallucinations, against 19\% by chance (Fig.~\ref{fig:scanner}). Over
 the video its score rises at the onset and falls back afterwards, while clean videos stay flat
