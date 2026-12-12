@@ -2013,39 +2013,7 @@
   }
  },
  "collision_298": {
-  "seed0": {
-   "events": [
-    {
-     "type": "appear",
-     "frames": [
-      52,
-      55
-     ],
-     "box": [
-      960,
-      40,
-      1240,
-      560
-     ],
-     "description": "a dusty crater opens in the brick wall (f52-55) several frames before the ball reaches the wall (f59-60)"
-    }
-   ],
-   "ignore": [
-    {
-     "frames": [
-      56,
-      92
-     ],
-     "box": [
-      500,
-      0,
-      1280,
-      704
-     ],
-     "description": "the ball flies into the crater and sticks in it"
-    }
-   ]
-  }
+  "seed0": "clean"
  },
  "collision_3": {
   "seed0": {
@@ -2121,7 +2089,7 @@
   }
  },
  "collision_414": {
-  "seed0": "clean"
+  "seed0": "exclude (user decision): messy"
  },
  "collision_446": {
   "seed0": "clean"
