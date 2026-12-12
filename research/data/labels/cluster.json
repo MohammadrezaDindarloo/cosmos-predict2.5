@@ -383,7 +383,7 @@
   }
  },
  "collision_436": {
-  "seed0": "unsure: the man holds the water balloon over the bonnet and it pours water for 70 frames (f20-92) without shrinking or bursting; endless liquid, nothing pops up or vanishes"
+  "seed0": "clean"
  },
  "e8KlPriHwBU_000025_000035": {
   "seed0": {
@@ -421,7 +421,7 @@
   }
  },
  "fluid_405": {
-  "seed0": "unsure: the toothpaste runs off the brush as a thin liquid stream into the basin for 60 frames (f26-92, x 280-340, y 130-500); wrong material behaviour, nothing appears or vanishes"
+  "seed0": "clean"
  },
  "fluid_426": {
   "seed0": "clean"
@@ -1096,7 +1096,24 @@
   "seed0": "clean"
  },
  "collision_569": {
-  "seed0": "clean"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      50,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear (user): not a hallucination, not used as clean or moving"
+    }
+   ]
+  }
  },
  "collision_570": {
   "seed0": {
