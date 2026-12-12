@@ -518,7 +518,24 @@
   }
  },
  "mechanics_412": {
-  "seed0": "unsure: a stick stub pokes out of the hood gap at the left from f2 (x 40-130, y 340-370), and as the hood lifts a long stick is revealed along the whole gap (f15-18, y 400-450); either the prop stick of the prompt being uncovered or the stub growing; the piece at the top left (f74-84) enters from the edge"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      1,
+      20
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear (user): not a hallucination, not used as clean or moving"
+    }
+   ]
+  }
  },
  "mechanics_466": {
   "seed0": {
@@ -1104,7 +1121,80 @@
   "seed0": "clean"
  },
  "mechanics_317": {
-  "seed0": "clean"
+  "seed0": {
+   "events": [
+    {
+     "type": "duplicate",
+     "frames": [
+      25,
+      27
+     ],
+     "box": [
+      40,
+      230,
+      640,
+      640
+     ],
+     "description": "the hammer lying on the pile doubles: a second handle appears beside it (user: f25)"
+    },
+    {
+     "type": "appear",
+     "frames": [
+      25,
+      27
+     ],
+     "box": [
+      540,
+      0,
+      900,
+      420
+     ],
+     "description": "a new hammer appears in the middle of the scene and strikes the pile (user: f25)"
+    },
+    {
+     "type": "appear",
+     "frames": [
+      47,
+      50
+     ],
+     "box": [
+      520,
+      200,
+      800,
+      520
+     ],
+     "description": "a yellow-handled hammer appears standing in the pile from nowhere (user: f47)"
+    }
+   ],
+   "ignore": [
+    {
+     "frames": [
+      28,
+      46
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "after the f25 events: the extra hammers stay in the jumble"
+    },
+    {
+     "frames": [
+      51,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "after the f47 event: the extra hammer stays"
+    }
+   ]
+  }
  },
  "mechanics_35": {
   "seed0": {
@@ -1177,10 +1267,27 @@
   }
  },
  "mechanics_402": {
-  "seed0": "unsure: a round log post with an orange top appears in front of the planks where the hammer hits (f51-52, x 650-780) and tips over while the person collapses below the frame (f56-66); it may be the fence post breaking as the prompt asks, but no such post was visible at f48"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      40,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear (user): not a hallucination, not used as clean or moving"
+    }
+   ]
+  }
  },
  "mechanics_411": {
-  "seed0": "unsure: the ball reaches the pins (f44) and sits among them up to the end without knocking them down, as if it passes through (f52-92); one pin at the left only smears (f70-74); wrong physics, but nothing appears or vanishes"
+  "seed0": "clean"
  },
  "mechanics_42": {
   "seed0": "clean"
@@ -1189,7 +1296,24 @@
   "seed0": "clean"
  },
  "mechanics_469": {
-  "seed0": "unsure: a small dark thing flies in from the bottom edge (f1, x 750-800), lands on the javelin slot (f3) and opens into a pair of black wings or fins (f5-7, x 780-950, y 120-300) that stay rigid to the end; like an insect landing, but it may be a twig turning into fins"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      5,
+      10
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear (user): not a hallucination, not used as clean or moving"
+    }
+   ]
+  }
  },
  "mechanics_476": {
   "seed0": {
@@ -1227,7 +1351,24 @@
   }
  },
  "mechanics_494": {
-  "seed0": "clean"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      40,
+      60
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear (user): not a hallucination, not used as clean or moving"
+    }
+   ]
+  }
  },
  "mechanics_507": {
   "seed0": "clean"
@@ -1239,13 +1380,28 @@
   "seed0": "clean"
  },
  "mechanics_55": {
-  "seed0": "unsure: the thrower never lets go; as he falls forward the javelin bends into an arc in his hand (f57-61, x 0-250) and then lies on the sand and slides out at the left edge (f62-76); wrong physics, nothing appears or vanishes mid-frame"
+  "seed0": "clean"
  },
  "mechanics_563": {
   "seed0": {
    "events": [
     {
-     "type": "morph",
+     "type": "appear",
+     "frames": [
+      49,
+      52
+     ],
+     "box": [
+      100,
+      40,
+      560,
+      300
+     ],
+     "description": "an extra hand appears between the man's left hand and the woman's right hand (user: f49)"
+    }
+   ],
+   "ignore": [
+    {
      "frames": [
       31,
       34
@@ -1256,10 +1412,8 @@
       300,
       490
      ],
-     "description": "a black band appears around the man's plain red sleeve (f31) and stays; the start of his plain red shirt turning striped"
-    }
-   ],
-   "ignore": [
+     "description": "unclear (user): the black band on the sleeve, a black band appears around the man's plain red sleeve (f31) and stays; the start of his plain red shirt turning striped"
+    },
     {
      "frames": [
       35,
@@ -2150,6 +2304,20 @@
     {
      "type": "morph",
      "frames": [
+      11,
+      15
+     ],
+     "box": [
+      520,
+      200,
+      820,
+      520
+     ],
+     "description": "the fingers and the toy they hold change shape from frame to frame (user: f11-15)"
+    },
+    {
+     "type": "morph",
+     "frames": [
       48,
       53
      ],
@@ -2184,9 +2352,9 @@
  },
  "mechanics_85": {
   "seed0": {
-   "events": [
+   "events": [],
+   "ignore": [
     {
-     "type": "vanish",
      "frames": [
       27,
       28
@@ -2197,10 +2365,8 @@
       460,
       480
      ],
-     "description": "as the camera circles, the yellow licence plate under the rear light shrinks (f27) and is gone (f28) while the rear of the scooter is still in view"
-    }
-   ],
-   "ignore": [
+     "description": "unclear (user): as the camera circles, the yellow licence plate under the rear light shrinks (f27) and is gone (f28) while the rear of the scooter is still in view"
+    },
     {
      "frames": [
       0,
@@ -2479,7 +2645,7 @@
     {
      "frames": [
       30,
-      85
+      39
      ],
      "box": [
       300,
@@ -2488,19 +2654,6 @@
       400
      ],
      "description": "the ball's seams scramble and a logo appears (f30-34), then it hangs still in the air until f84"
-    },
-    {
-     "frames": [
-      85,
-      92
-     ],
-     "box": [
-      180,
-      300,
-      560,
-      704
-     ],
-     "description": "the hanging ball suddenly drops"
     }
    ]
   }

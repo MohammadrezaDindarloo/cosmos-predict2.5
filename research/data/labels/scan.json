@@ -257,7 +257,24 @@
   }
  },
  "collision_0": {
-  "seed0": "clean"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      34,
+      60
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear (user): not a hallucination, not used as clean or moving"
+    }
+   ]
+  }
  },
  "collision_144": {
   "seed0": "clean"

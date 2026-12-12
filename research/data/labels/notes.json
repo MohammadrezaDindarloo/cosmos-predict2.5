@@ -1,7 +1,5 @@
 {
  "_note": "Claude's reason for each label of videos 131-236 (shown on the review page under the video); the labels themselves are in cluster.json / scan.json / first_scenes.json.",
- "mechanics_317": "hammers thrown in from the top/left edges (f13, f32, f50), as the prompt says",
- "mechanics_494": "hammer swung in and out at the bottom edge again and again (f0-92); the log face cracks (f38-92) as the prompt says; nothing appears mid-frame",
  "A3y_x1XMu-4_17_227to407": "almost static: the spoon sways a little, no syrup stream (no hallucination)",
  "collision_0": "a striped ball floats in front of the wall, its pattern turns as it spins; the soft dark patch on the wall (f48-60) moves like its shadow",
  "collision_144": "bat enters and leaves at the top edge (f4-54); the dark crease on the ball top is the bat shadow (f4-14, f52-56)",
