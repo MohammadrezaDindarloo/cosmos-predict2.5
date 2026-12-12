@@ -894,7 +894,24 @@
   }
  },
  "FNIitZt3pyc_59_78to215": {
-  "seed0": "unsure: an armoured figure (not the person of the prompt) keeps changing while it walks: a red cape grows behind the legs (f18-30), white hair streams from the helmet (f24-40), a gold shoulder plate shows (f48-92); gradual, no single onset"
+  "seed0": {
+   "events": [],
+   "ignore": [
+    {
+     "frames": [
+      71,
+      92
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear (user): not a hallucination, not used as clean or moving"
+    }
+   ]
+  }
  },
  "HaWe0Af_0hg_6_0to222": {
   "seed0": "clean"
@@ -1777,16 +1794,29 @@
    "ignore": [
     {
      "frames": [
-      35,
-      92
+      20,
+      30
      ],
      "box": [
-      850,
-      300,
-      1180,
+      0,
+      0,
+      1280,
       704
      ],
-     "description": "the glass refills from the stream"
+     "description": "unclear (user): not used as clean or moving"
+    },
+    {
+     "frames": [
+      35,
+      50
+     ],
+     "box": [
+      0,
+      0,
+      1280,
+      704
+     ],
+     "description": "unclear (user): not used as clean or moving"
     }
    ]
   }
